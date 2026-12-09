@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
 import { useDash } from "@/lib/useDash";
+import { normalizeSearchText } from "@/lib/dashboard-search";
 import { Panel, PanelTabs, TabPane } from "./ui/Panel";
 import { EmptyState } from "./ui/EmptyState";
 import { eyebrow, divider, btnGhost } from "./ui/styles";
@@ -11,11 +12,20 @@ import { eyebrow, divider, btnGhost } from "./ui/styles";
 type Tab = "overview" | "reviews";
 
 /** Customer base + product reviews in one card. */
-export const CustomersPanel: React.FC = () => {
+export const CustomersPanel: React.FC<{ externalFilter?: string }> = ({
+  externalFilter = "",
+}) => {
   const { t, tr } = useDash();
   const { totalCustomers, orders } = useStoreOwnerData();
   const [tab, setTab] = useState<Tab>("overview");
-  const [showDirectory, setShowDirectory] = useState(false);
+  const [showDirectory, setShowDirectory] = useState(Boolean(externalFilter.trim()));
+
+  useEffect(() => {
+    if (externalFilter.trim()) {
+      setTab("overview");
+      setShowDirectory(true);
+    }
+  }, [externalFilter]);
 
   const reviews: unknown[] = [];
   const growth = totalCustomers > 0 ? "+0.0% MoM" : "0% MoM";
@@ -43,6 +53,16 @@ export const CustomersPanel: React.FC = () => {
     }
     return Array.from(map.values()).sort((a, b) => b.spent - a.spent);
   }, [orders, tr]);
+
+  const filteredCustomerRows = React.useMemo(() => {
+    const needle = normalizeSearchText(externalFilter);
+    if (!needle) return customerRows;
+    return customerRows.filter(
+      (c) =>
+        normalizeSearchText(c.name).includes(needle) ||
+        normalizeSearchText(c.phone).includes(needle)
+    );
+  }, [customerRows, externalFilter]);
 
   return (
     <Panel title={t.customerBase.title} subtitle={t.customerBase.subtitle} icon="bi-people" collapsible={false}>
@@ -106,15 +126,23 @@ export const CustomersPanel: React.FC = () => {
 
             {showDirectory && (
               <div className={`rounded-xl border ${divider} overflow-hidden`}>
-                {customerRows.length === 0 ? (
+                {filteredCustomerRows.length === 0 ? (
                   <EmptyState
                     icon="bi-people"
-                    title={tr("No customers yet", "لا يوجد عملاء بعد")}
-                    desc={tr("Customers will appear automatically once orders are placed.", "سيظهر العملاء تلقائياً بمجرد إنشاء الطلبات.")}
+                    title={
+                      externalFilter.trim()
+                        ? tr(`No customers match "${externalFilter.trim()}"`, `لا يوجد عملاء يطابقون "${externalFilter.trim()}"`)
+                        : tr("No customers yet", "لا يوجد عملاء بعد")
+                    }
+                    desc={
+                      externalFilter.trim()
+                        ? tr("Try clearing or adjusting your search query.", "جرّب مسح البحث أو تعديله.")
+                        : tr("Customers will appear automatically once orders are placed.", "سيظهر العملاء تلقائياً بمجرد إنشاء الطلبات.")
+                    }
                   />
                 ) : (
                   <ul className={`divide-y ${divider}`}>
-                    {customerRows.slice(0, 15).map((c, idx) => (
+                    {filteredCustomerRows.slice(0, 25).map((c, idx) => (
                       <li key={idx} className="flex items-center justify-between px-3 py-2.5 text-xs">
                         <div>
                           <p className="font-bold text-[var(--color-text-primary)]">{c.name}</p>

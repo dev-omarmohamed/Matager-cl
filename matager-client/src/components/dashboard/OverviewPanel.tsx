@@ -4,6 +4,14 @@ import React, { useState, useMemo } from "react";
 import { useDash } from "@/lib/useDash";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
 import { Collapse } from "./ui/Collapse";
+import { OverviewSalesChart } from "./OverviewSalesChart";
+import { OverviewInsightsGrid } from "./OverviewInsightsGrid";
+import {
+  buildOverviewAnalytics,
+  type DashboardSectionId,
+  type OverviewAnalytics,
+  type OverviewTimeRange,
+} from "./overview-analytics";
 import { surface, divider, eyebrow, btnPrimary, btnGhost, focusRing } from "./ui/styles";
 
 /* Strip leading numbers from translation strings (e.g. "14 Pending Orders" -> "Pending Orders") */
@@ -38,9 +46,9 @@ interface HubKpiTileProps {
   subtitle: string;
   icon: string;
   index: number;
+  tone?: "default" | "amber" | "red" | "green";
   badge?: string;
   livePulse?: boolean;
-  isExpanded?: boolean;
   onClick?: () => void;
 }
 
@@ -50,9 +58,9 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
   subtitle,
   icon,
   index,
+  tone = "default",
   badge,
   livePulse,
-  isExpanded,
   onClick,
 }) => {
   const marginClasses =
@@ -64,11 +72,25 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
           ? "-ms-px -mt-px sm:mt-0"
           : "";
 
-  const baseClasses = `glass-panel bg-[var(--color-glass-card-bg)] border border-[var(--color-glass-card-border)] transition-colors duration-200 ease-out p-3.5 sm:p-4 min-w-0 flex flex-col justify-between group rounded-none text-start ${marginClasses} ${onClick
-    ? `cursor-pointer hover:bg-[var(--color-surface-elevated)]/70 ${focusRing} ${isExpanded ? "bg-[var(--color-surface-elevated)]/80" : ""
-    }`
-    : ""
-    }`;
+  const iconToneCls =
+    tone === "amber"
+      ? "text-[var(--color-status-amber)]"
+      : tone === "red"
+        ? "text-[var(--color-status-red)]"
+        : tone === "green"
+          ? "text-[var(--color-status-green)]"
+          : "text-[var(--color-text-muted)] group-hover:text-[var(--color-primary-light)]";
+
+  const badgeToneCls =
+    tone === "amber"
+      ? "bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)] border-[var(--color-status-amber-border)]"
+      : tone === "red"
+        ? "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)] border-[var(--color-status-red-border)]"
+        : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] border-[var(--color-status-green-border)]";
+
+  const baseClasses = `glass-panel bg-[var(--color-glass-card-bg)] border border-[var(--color-glass-card-border)] transition-colors duration-200 ease-out p-3.5 sm:p-4 min-w-0 flex flex-col justify-between group rounded-none text-start ${marginClasses} ${
+    onClick ? `cursor-pointer hover:bg-[var(--color-surface-elevated)]/70 ${focusRing}` : ""
+  }`;
 
   const content = (
     <>
@@ -82,10 +104,7 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
           </span>
         </span>
         <span
-          className={`w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] transition-colors shrink-0 ${livePulse
-            ? "text-[var(--color-status-green)]"
-            : "text-[var(--color-text-muted)] group-hover:text-[var(--color-primary-light)]"
-            }`}
+          className={`w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] transition-colors shrink-0 ${iconToneCls}`}
         >
           <i className={`bi ${icon} text-xs`} aria-hidden="true" />
         </span>
@@ -93,7 +112,7 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
 
       <div className="mt-3 flex items-end justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xl sm:text-2xl font-bold font-heading leading-none text-[var(--color-text-primary)] truncate">
+          <p className="text-xl sm:text-2xl font-bold font-heading leading-none text-[var(--color-text-primary)] tabular-nums truncate">
             {value}
           </p>
           <p className="text-[10px] font-subtitle text-[var(--color-text-muted)] mt-1.5 truncate">
@@ -102,14 +121,10 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
         </div>
 
         {badge && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold font-ui bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] border border-[var(--color-status-green-border)] shrink-0">
+          <span
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold font-ui border shrink-0 ${badgeToneCls}`}
+          >
             <span>{badge}</span>
-            {onClick && (
-              <i
-                className={`bi bi-chevron-down text-[9px] transition-transform duration-300 ${isExpanded ? "rotate-180" : ""
-                  }`}
-              />
-            )}
           </span>
         )}
       </div>
@@ -118,12 +133,7 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
 
   if (onClick) {
     return (
-      <button
-        type="button"
-        onClick={onClick}
-        aria-expanded={isExpanded}
-        className={baseClasses}
-      >
+      <button type="button" onClick={onClick} className={baseClasses}>
         {content}
       </button>
     );
@@ -132,45 +142,59 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
   return <div className={baseClasses}>{content}</div>;
 };
 
-const CompactBreakdownRow: React.FC<{
-  dot?: string;
-  icon?: string;
-  iconClass?: string;
-  label: string;
-  value: string;
-  last?: boolean;
-}> = ({ dot, icon, iconClass = "", label, value, last }) => (
-  <div
-    className={`flex items-center justify-between gap-2 py-1 text-[11px] ${last ? "" : `border-b ${divider}`
-      }`}
-  >
-    <span className="flex items-center gap-1.5 min-w-0 text-[var(--color-text-secondary)]">
-      {dot && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dot}`} />}
-      {icon && (
-        <i className={`bi ${icon} text-[11px] shrink-0 ${iconClass}`} aria-hidden="true" />
-      )}
-      <span className="truncate">{label}</span>
-    </span>
-    <span className="font-bold font-ui text-[var(--color-text-primary)] shrink-0">{value}</span>
-  </div>
-);
+export interface OverviewPanelProps {
+  range?: OverviewTimeRange;
+  analytics?: OverviewAnalytics;
+  onNavigate?: (section: DashboardSectionId) => void;
+}
 
-/** Combined Immediate Action Hub (with Live Visitors & Domain), Plan & Storage Counter. */
-export const OverviewPanel: React.FC = () => {
-  const { t, tr } = useDash();
-  const { orders, storeConfig, subscription, products } = useStoreOwnerData();
-  const [liveOpen, setLiveOpen] = useState(false);
+/**
+ * Executive Merchant Overview:
+ * 1. Sales & Omnichannel Performance Chart + Payment Methods
+ * 2. Actionable Operations Hub + Fulfillment Pipeline + Plan & Storage Counter + Readiness Checklist
+ * 3. Business Intelligence Grid (Top Products, Inventory Health, Recent Orders, POS & Promos)
+ */
+export const OverviewPanel: React.FC<OverviewPanelProps> = ({
+  range = "30d",
+  analytics: providedAnalytics,
+  onNavigate,
+}) => {
+  const { t, tr, locale } = useDash();
+  const { orders, storeConfig, subscription, products, discounts, posNodes, teamMembers } =
+    useStoreOwnerData();
+  const [checklistOpen, setChecklistOpen] = useState(true);
 
-  const pendingOrdersCount = orders.filter((o) => o.status === "Pending").length;
-  const refundRequestsCount = orders.filter((o) => o.status === "Cancelled").length;
-  const stuckCartsCount = 0;
-  const liveVisitorsCount = 0;
+  const analytics = useMemo(
+    () =>
+      providedAnalytics ??
+      buildOverviewAnalytics({
+        orders,
+        products,
+        discounts,
+        posNodes,
+        teamMembers,
+        storeConfig,
+        range,
+        locale,
+      }),
+    [
+      providedAnalytics,
+      orders,
+      products,
+      discounts,
+      posNodes,
+      teamMembers,
+      storeConfig,
+      range,
+      locale,
+    ],
+  );
+
+  const currency = storeConfig?.currency || "EGP";
   const currentDomain = storeConfig?.subdomain || t.actionHub.domainValue;
 
   const planId = (subscription?.plan_id || "pro").toLowerCase();
-  const planName = subscription?.plan_id
-    ? subscription.plan_id.toUpperCase()
-    : t.plan.planName;
+  const planName = subscription?.plan_id ? subscription.plan_id.toUpperCase() : t.plan.planName;
   const endsDate = subscription?.end_date
     ? new Date(subscription.end_date).toLocaleDateString()
     : t.plan.endsDate;
@@ -227,7 +251,7 @@ export const OverviewPanel: React.FC = () => {
 
     const storagePct = Math.min(
       100,
-      Math.max(totalBytes > 0 ? 1 : 0, Math.round((totalBytes / maxStorageBytes) * 100))
+      Math.max(totalBytes > 0 ? 1 : 0, Math.round((totalBytes / maxStorageBytes) * 100)),
     );
 
     return {
@@ -241,252 +265,402 @@ export const OverviewPanel: React.FC = () => {
     };
   }, [products, planId]);
 
+  const navigate = (target: DashboardSectionId) => {
+    if (onNavigate) {
+      onNavigate(target);
+    } else if (typeof window !== "undefined") {
+      window.location.hash = target;
+    }
+  };
+
+  const pendingOrdersCount = orders.filter((o) => o.status === "Pending").length;
+  const cancelledOrdersCount = orders.filter((o) => o.status === "Cancelled").length;
+  const restockCount = analytics.inventory.lowStockCount + analytics.inventory.outOfStockCount;
+
   const hubTiles: HubKpiTileProps[] = [
     {
       index: 0,
       title: stripLeadingNumber(t.actionHub.pendingOrders),
       value: pendingOrdersCount,
-      subtitle: t.actionHub.pendingDesc,
+      subtitle: pendingOrdersCount > 0 ? t.actionHub.pendingDesc : tr("All caught up", "لا توجد طلبات معلقة"),
       icon: "bi-clock-history",
+      tone: pendingOrdersCount > 0 ? "amber" : "default",
+      badge: pendingOrdersCount > 0 ? tr("Action", "إجراء") : undefined,
+      onClick: () => navigate("orders"),
     },
     {
       index: 1,
-      title: stripLeadingNumber(t.actionHub.stuckCarts),
-      value: stuckCartsCount,
-      subtitle: t.actionHub.stuckDesc,
-      icon: "bi-cart-x",
+      title: tr("Low / Out of Stock", "مخزون منخفض / نافد"),
+      value: restockCount,
+      subtitle: tr(
+        `${analytics.inventory.outOfStockCount} out · ${analytics.inventory.lowStockCount} low`,
+        `${analytics.inventory.outOfStockCount} نافد · ${analytics.inventory.lowStockCount} منخفض`,
+      ),
+      icon: "bi-box-seam",
+      tone: analytics.inventory.outOfStockCount > 0 ? "red" : restockCount > 0 ? "amber" : "default",
+      badge: restockCount > 0 ? tr("Restock", "تزويد") : undefined,
+      onClick: () => navigate("catalog"),
     },
     {
       index: 2,
-      title: stripLeadingNumber(t.actionHub.refundRequests),
-      value: refundRequestsCount,
-      subtitle: t.actionHub.refundDesc,
+      title: tr("Returns & Cancelled", "المرتجعات والملغاة"),
+      value: cancelledOrdersCount,
+      subtitle: tr(
+        `${analytics.fulfillment.cancellationRate}% cancellation rate`,
+        `نسبة الإلغاء ${analytics.fulfillment.cancellationRate}%`,
+      ),
       icon: "bi-arrow-return-left",
+      tone: cancelledOrdersCount > 0 ? "red" : "default",
+      onClick: () => navigate("orders"),
     },
     {
       index: 3,
-      title: t.liveVisitors.title,
-      value: liveVisitorsCount,
-      subtitle: t.liveVisitors.onlineNow,
-      icon: "bi-broadcast",
-      badge: t.liveVisitors.badge,
-      livePulse: true,
-      isExpanded: liveOpen,
-      onClick: () => setLiveOpen((v) => !v),
+      title: tr("Active POS Nodes", "نقاط البيع النشطة"),
+      value: `${analytics.activePosCount}/${analytics.totalPosCount}`,
+      subtitle: tr(
+        `${currency} ${analytics.channelSplit.posRevenue.toLocaleString()} POS sales`,
+        `مبيعات الكاشير ${currency} ${analytics.channelSplit.posRevenue.toLocaleString()}`,
+      ),
+      icon: "bi-pc-display",
+      tone: analytics.activePosCount > 0 ? "green" : "default",
+      badge: analytics.activePosCount > 0 ? tr("Live", "متصل") : undefined,
+      livePulse: analytics.activePosCount > 0,
+      onClick: () => navigate("store"),
     },
   ];
 
+  const { fulfillment, readiness } = analytics;
+  const pipeTotal = Math.max(fulfillment.total, 1);
+  const pipelineSegments = [
+    {
+      key: "pending",
+      label: tr("Pending", "قيد الانتظار"),
+      count: fulfillment.pending,
+      barCls: "bg-[var(--color-status-amber)]",
+      dotCls: "bg-[var(--color-status-amber)]",
+    },
+    {
+      key: "accepted",
+      label: tr("Accepted", "مقبول"),
+      count: fulfillment.accepted,
+      barCls: "bg-[var(--color-primary-light)]",
+      dotCls: "bg-[var(--color-primary-light)]",
+    },
+    {
+      key: "shipped",
+      label: tr("Shipped", "تم الشحن"),
+      count: fulfillment.shipped,
+      barCls: "bg-[var(--color-status-purple)]",
+      dotCls: "bg-[var(--color-status-purple)]",
+    },
+    {
+      key: "delivered",
+      label: tr("Delivered", "تم التوصيل"),
+      count: fulfillment.delivered,
+      barCls: "bg-[var(--color-status-green)]",
+      dotCls: "bg-[var(--color-status-green)]",
+    },
+    {
+      key: "cancelled",
+      label: tr("Cancelled", "ملغي"),
+      count: fulfillment.cancelled,
+      barCls: "bg-[var(--color-status-red)]",
+      dotCls: "bg-[var(--color-status-red)]",
+    },
+  ];
 
+  const readinessLabels: Record<string, { label: string; cta: string }> = {
+    profile: {
+      label: tr("Configure store identity & domain", "إعداد هوية المتجر والنطاق"),
+      cta: tr("Settings", "الإعدادات"),
+    },
+    catalog: {
+      label: tr("Publish your first product", "نشر منتجك الأول"),
+      cta: tr("Catalog", "الكتالوج"),
+    },
+    pos: {
+      label: tr("Connect a POS cashier terminal", "ربط نقطة بيع كاشير"),
+      cta: tr("POS", "الكاشير"),
+    },
+    discount: {
+      label: tr("Launch a promo code or sale", "إنشاء كود خصم أو عرض"),
+      cta: tr("Discounts", "الخصومات"),
+    },
+    team: {
+      label: tr("Invite staff or cashiers", "دعوة فريق العمل أو الكاشير"),
+      cta: tr("Team", "الفريق"),
+    },
+  };
 
   return (
-    <section className={`${surface} overflow-hidden`}>
-      {/* Main Grid: Immediate Action Hub (KPI Strip + Domain) & Current Plan / Storage */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,3.2fr)_minmax(0,2fr)]">
-        {/* Left: Immediate Action Hub (4 KPI Tiles + Default Domain) */}
-        <div className="p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-3.5">
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <h3 className={eyebrow}>{t.actionHub.title}</h3>
+    <div className="space-y-4 sm:space-y-5">
+      {/* 1. Interactive Sales Trend + Omnichannel & Payment Mix */}
+      <OverviewSalesChart analytics={analytics} currency={currency} />
 
+      {/* 2. Immediate Action Hub, Fulfillment Pipeline & Plan/Storage */}
+      <section className={`${surface} overflow-hidden`}>
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,3.2fr)_minmax(0,2fr)]">
+          {/* Left: Actionable Operations Hub + Fulfillment Pipeline + Domain */}
+          <div className="p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h3 className={eyebrow}>{t.actionHub.title}</h3>
+                <span className="text-[10px] font-semibold text-[var(--color-text-muted)]">
+                  {tr("Click any tile to act", "اضغط على أي بطاقة للانتقال")}
+                </span>
+              </div>
+
+              <div className="rounded-[16px] overflow-hidden w-full border border-[var(--color-glass-card-border)]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-0 w-full">
+                  {hubTiles.map((tile) => (
+                    <HubKpiTile key={tile.index} {...tile} />
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <div className="rounded-[16px] overflow-hidden w-full border border-[var(--color-glass-card-border)]">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-0 w-full">
-                {hubTiles.map((tile) => (
-                  <HubKpiTile key={tile.title} {...tile} />
+            {/* Order Fulfillment Pipeline Strip */}
+            <div className="px-3.5 py-3 rounded-xl bg-[var(--color-surface-elevated)]/70 border border-[var(--color-border-subtle)] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+                  {tr("Order Fulfillment Pipeline", "مسار تنفيذ الطلبات")}
+                </span>
+                <span className="text-[11px] font-bold text-[var(--color-status-green)] tabular-nums">
+                  {fulfillment.fulfillmentRate}% {tr("Fulfilled", "مكتمل")}
+                </span>
+              </div>
+
+              <div className="h-2 w-full rounded-full overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border-subtle)] flex">
+                {fulfillment.total > 0 ? (
+                  pipelineSegments.map((seg) =>
+                    seg.count > 0 ? (
+                      <div
+                        key={seg.key}
+                        className={`h-full ${seg.barCls} transition-[width] duration-500`}
+                        style={{ width: `${(seg.count / pipeTotal) * 100}%` }}
+                        title={`${seg.label}: ${seg.count}`}
+                      />
+                    ) : null,
+                  )
+                ) : (
+                  <div className="h-full w-full bg-[var(--color-border-subtle)]/30" />
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
+                {pipelineSegments.map((seg) => (
+                  <span
+                    key={seg.key}
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)]"
+                  >
+                    <span className={`w-2 h-2 rounded-full ${seg.dotCls}`} />
+                    <span>{seg.label}</span>
+                    <strong className="text-[var(--color-text-primary)] tabular-nums">
+                      {seg.count}
+                    </strong>
+                  </span>
                 ))}
               </div>
             </div>
-          </div>
 
-          {/* Integrated Domain Bar inside Immediate Action Hub */}
-          <div className="px-3.5 py-2.5 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] shrink-0">
-                <i className="bi bi-globe2 text-sm" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 leading-tight">
-                <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] font-subtitle">
-                  {t.actionHub.defaultDomain}
-                </p>
-                <p
-                  dir="ltr"
-                  className="text-xs sm:text-sm font-medium text-[var(--color-text-primary)] select-all truncate text-start mt-0.5"
-                >
-                  {currentDomain}
-                </p>
-              </div>
-            </div>
-            <a href="#store" className={`${btnPrimary} !py-1.5 !px-3 !text-xs shrink-0`}>
-              {t.actionHub.requestDomain}
-            </a>
-          </div>
-        </div>
-
-        {/* Right: Current Plan, Product Quota & Live Media Storage Counter */}
-        <div
-          className={`p-4 sm:p-5 lg:p-6 border-t xl:border-t-0 xl:border-s ${divider} flex flex-col justify-between gap-3.5`}
-        >
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className={eyebrow}>{t.plan.currentPlan}</span>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] border border-[var(--color-primary-light)]/20">
-                  {subscription?.status || t.plan.statusActive}
+            {/* Integrated Domain Bar */}
+            <div className="px-3.5 py-2.5 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] shrink-0">
+                  <i className="bi bi-globe2 text-sm" aria-hidden="true" />
                 </span>
+                <div className="min-w-0 leading-tight">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] font-subtitle">
+                    {t.actionHub.defaultDomain}
+                  </p>
+                  <p
+                    dir="ltr"
+                    className="text-xs sm:text-sm font-medium text-[var(--color-text-primary)] select-all truncate text-start mt-0.5"
+                  >
+                    {currentDomain}
+                  </p>
+                </div>
               </div>
-              <span
-                dir="ltr"
-                className="text-[10px] font-mono text-[var(--color-text-muted)] shrink-0"
-              >
-                {endsDate}
-              </span>
-            </div>
-
-            <div className="mt-1.5 flex items-center justify-between gap-3">
-              <h4 className="text-base sm:text-xl font-bold font-heading text-[var(--color-text-primary)] truncate">
-                {planName}
-              </h4>
-              <a href="/landing#pricing" className={btnGhost}>
-                {t.plan.upgradeButton}
-              </a>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div>
-              <div className="flex items-center justify-between text-[11px] font-subtitle mb-1">
-                <span className="text-[var(--color-text-secondary)]">
-                  {usageCount} / {maxCapacity} {tr("products connected", "منتج متصل")}
-                </span>
-                <span className="font-mono font-bold text-[var(--color-text-primary)]">
-                  {usagePct}%
-                </span>
-              </div>
-              <div
-                className={`h-1.5 w-full rounded-full overflow-hidden bg-[var(--color-surface-elevated)] border ${divider}`}
-                role="progressbar"
-                aria-valuenow={usagePct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className="h-full rounded-full bg-[var(--color-primary-light)] transition-[width] duration-500"
-                  style={{ width: `${usagePct}%` }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between gap-2 text-[11px] font-subtitle mb-1">
-                <span className="flex items-center gap-1.5 text-[var(--color-text-secondary)] truncate">
-                  <i className="bi bi-hdd text-[var(--color-primary-light)] text-xs" />
-                  <span>
-                    {tr("Storage Used:", "المساحة المستخدمة:")}{" "}
-                    <strong dir="ltr" className="text-[var(--color-text-primary)] font-mono">
-                      {storageStats.formattedUsed}
-                    </strong>{" "}
-                    / <span dir="ltr">{storageStats.formattedMax}</span>
-                  </span>
-                </span>
-                <span className="text-[10px] font-mono text-[var(--color-text-muted)] shrink-0">
-                  {storageStats.imageCount} {tr("img", "صورة")} · {storageStats.pdfCount}{" "}
-                  {tr("PDF", "ملف")} ({storageStats.storagePct}%)
-                </span>
-              </div>
-              <div
-                className={`h-1.5 w-full rounded-full overflow-hidden bg-[var(--color-surface-elevated)] border ${divider}`}
-                role="progressbar"
-                aria-valuenow={storageStats.storagePct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className={`h-full rounded-full transition-[width] duration-500 ${storageStats.storagePct > 85
-                    ? "bg-[var(--color-status-red)]"
-                    : "bg-[var(--color-status-green)]"
-                    }`}
-                  style={{ width: `${storageStats.storagePct}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Compact Combined Live Storefront Telemetry Drawer */}
-      <Collapse open={liveOpen}>
-        <div className={`px-4 sm:px-5 py-3 border-t ${divider} bg-[var(--color-surface-elevated)]/30`}>
-          <div className="max-w-4xl mx-auto space-y-2">
-            <div className="flex items-center justify-between">
-
               <button
                 type="button"
-                onClick={() => setLiveOpen(false)}
-                className="text-[10px] font-bold text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] flex items-center gap-1"
+                onClick={() => navigate("store")}
+                className={`${btnPrimary} !py-1.5 !px-3 !text-xs shrink-0`}
               >
-                <span>{tr("Collapse", "إغلاق")}</span>
-                <i className="bi bi-chevron-up text-[9px]" />
+                {t.actionHub.requestDomain}
               </button>
             </div>
+          </div>
 
-            {/* Single Unified Card Combining All 4 Metrics + Traffic + Devices */}
-            <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] overflow-hidden">
-              {/* Top Strip: 4 Compact Inline Metrics */}
+          {/* Right: Current Plan, Product Quota & Live Media Storage Counter */}
+          <div
+            className={`p-4 sm:p-5 lg:p-6 border-t xl:border-t-0 xl:border-s ${divider} flex flex-col justify-between gap-3.5`}
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className={eyebrow}>{t.plan.currentPlan}</span>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] border border-[var(--color-primary-light)]/20">
+                    {subscription?.status || t.plan.statusActive}
+                  </span>
+                </div>
+                <span
+                  dir="ltr"
+                  className="text-[10px] font-mono text-[var(--color-text-muted)] shrink-0"
+                >
+                  {endsDate}
+                </span>
+              </div>
 
-              {/* Bottom Strip: Traffic Sources & Devices Side-by-Side */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[var(--color-border-subtle)]">
-                <div className="px-3 py-2">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">
-                    {t.liveVisitors.trafficSources}
-                  </p>
-                  <CompactBreakdownRow
-                    dot="bg-[var(--color-status-green)]"
-                    label={t.liveVisitors.organic}
-                    value="62%"
-                  />
-                  <CompactBreakdownRow
-                    dot="bg-[var(--color-primary-light)]"
-                    label={t.liveVisitors.direct}
-                    value="24%"
-                  />
-                  <CompactBreakdownRow
-                    dot="bg-[var(--color-status-purple)]"
-                    label={t.liveVisitors.social}
-                    value="14%"
-                    last
+              <div className="mt-1.5 flex items-center justify-between gap-3">
+                <h4 className="text-base sm:text-xl font-bold font-heading text-[var(--color-text-primary)] truncate">
+                  {planName}
+                </h4>
+                <a href="/landing#pricing" className={btnGhost}>
+                  {t.plan.upgradeButton}
+                </a>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center justify-between text-[11px] font-subtitle mb-1">
+                  <span className="text-[var(--color-text-secondary)]">
+                    {usageCount} / {maxCapacity} {tr("products connected", "منتج متصل")}
+                  </span>
+                  <span className="font-mono font-bold text-[var(--color-text-primary)]">
+                    {usagePct}%
+                  </span>
+                </div>
+                <div
+                  className={`h-1.5 w-full rounded-full overflow-hidden bg-[var(--color-surface-elevated)] border ${divider}`}
+                  role="progressbar"
+                  aria-valuenow={usagePct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="h-full rounded-full bg-[var(--color-primary-light)] transition-[width] duration-500"
+                    style={{ width: `${usagePct}%` }}
                   />
                 </div>
+              </div>
 
-                <div className="px-3 py-2">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] mb-1">
-                    {t.liveVisitors.devices}
-                  </p>
-                  <CompactBreakdownRow
-                    icon="bi-phone"
-                    iconClass="text-[var(--color-primary-light)]"
-                    label={t.liveVisitors.mobile}
-                    value="68%"
-                  />
-                  <CompactBreakdownRow
-                    icon="bi-laptop"
-                    iconClass="text-[var(--color-primary-light)]"
-                    label={t.liveVisitors.desktop}
-                    value="26%"
-                  />
-                  <CompactBreakdownRow
-                    icon="bi-tablet"
-                    iconClass="text-[var(--color-status-purple)]"
-                    label={t.liveVisitors.tablet}
-                    value="6%"
-                    last
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-subtitle mb-1">
+                  <span className="flex items-center gap-1.5 text-[var(--color-text-secondary)] truncate">
+                    <i className="bi bi-hdd text-[var(--color-primary-light)] text-xs" />
+                    <span>
+                      {tr("Storage Used:", "المساحة المستخدمة:")}{" "}
+                      <strong dir="ltr" className="text-[var(--color-text-primary)] font-mono">
+                        {storageStats.formattedUsed}
+                      </strong>{" "}
+                      / <span dir="ltr">{storageStats.formattedMax}</span>
+                    </span>
+                  </span>
+                  <span className="text-[10px] font-mono text-[var(--color-text-muted)] shrink-0">
+                    {storageStats.imageCount} {tr("img", "صورة")} · {storageStats.pdfCount}{" "}
+                    {tr("PDF", "ملف")} ({storageStats.storagePct}%)
+                  </span>
+                </div>
+                <div
+                  className={`h-1.5 w-full rounded-full overflow-hidden bg-[var(--color-surface-elevated)] border ${divider}`}
+                  role="progressbar"
+                  aria-valuenow={storageStats.storagePct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-500 ${
+                      storageStats.storagePct > 85
+                        ? "bg-[var(--color-status-red)]"
+                        : "bg-[var(--color-status-green)]"
+                    }`}
+                    style={{ width: `${storageStats.storagePct}%` }}
                   />
                 </div>
               </div>
             </div>
+
+            {/* Store Readiness Mini-Progress */}
+            <div className={`pt-3 border-t ${divider}`}>
+              <button
+                type="button"
+                onClick={() => setChecklistOpen((v) => !v)}
+                className={`w-full flex items-center justify-between gap-2 text-start rounded-lg ${focusRing}`}
+              >
+                <span className="flex items-center gap-2">
+                  <i
+                    className={`bi ${
+                      readiness.pct === 100
+                        ? "bi-patch-check-fill text-[var(--color-status-green)]"
+                        : "bi-list-check text-[var(--color-primary-light)]"
+                    } text-sm`}
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-bold text-[var(--color-text-primary)]">
+                    {tr("Store Launch Readiness", "جاهزية إطلاق المتجر")}
+                  </span>
+                </span>
+                <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--color-primary-light)] tabular-nums">
+                  <span>
+                    {readiness.completedCount}/{readiness.totalCount} ({readiness.pct}%)
+                  </span>
+                  <i
+                    className={`bi bi-chevron-down text-[10px] transition-transform duration-200 ${
+                      checklistOpen ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+
+              <Collapse open={checklistOpen}>
+                <div className="mt-2.5 space-y-1.5">
+                  {readiness.items.map((item) => {
+                    const meta = readinessLabels[item.id];
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2 text-[11px] py-1"
+                      >
+                        <span
+                          className={`flex items-center gap-2 min-w-0 ${
+                            item.done
+                              ? "text-[var(--color-text-muted)] line-through"
+                              : "text-[var(--color-text-secondary)]"
+                          }`}
+                        >
+                          <i
+                            className={`bi ${
+                              item.done
+                                ? "bi-check-circle-fill text-[var(--color-status-green)]"
+                                : "bi-circle text-[var(--color-border)]"
+                            } text-xs shrink-0`}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{meta?.label || item.id}</span>
+                        </span>
+                        {!item.done && (
+                          <button
+                            type="button"
+                            onClick={() => navigate(item.targetSection)}
+                            className="text-[10px] font-bold text-[var(--color-primary-light)] hover:underline shrink-0"
+                          >
+                            {meta?.cta || tr("Open", "فتح")}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </Collapse>
+            </div>
           </div>
         </div>
-      </Collapse>
-    </section>
+      </section>
+
+      {/* 3. Business Intelligence & Live Operations Grid */}
+      <OverviewInsightsGrid analytics={analytics} currency={currency} onNavigate={navigate} />
+    </div>
   );
 };

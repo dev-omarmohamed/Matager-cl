@@ -4,50 +4,74 @@ import React, { useMemo, useState } from "react";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
 import { useDashboardModal } from "@/components/dashboard/DashboardModalContext";
 import { useDash } from "@/lib/useDash";
+import { normalizeSearchText } from "@/lib/dashboard-search";
 import { OrderDetailsModal } from "./OrderDetailsModal";
+import { btnPrimary, btnGhost, btnIcon, focusRing, scrollNone } from "./ui/styles";
 
 type Stage = "Pending" | "Accepted" | "Shipped" | "Delivered" | "Cancelled";
 type Tone = "amber" | "blue" | "purple" | "green" | "red";
+type ChannelFilter = "all" | "ONLINE" | "POS";
+type SortOption = "newest" | "oldest" | "highest" | "lowest";
+
+const PAGE_SIZE = 10;
 
 const inStage = (status: string, stage: Stage) =>
   stage === "Delivered"
     ? status === "Delivered" || status === "Completed"
     : status === stage;
 
-const PAGE_SIZE = 8;
+const getOrderTone = (status: string): Tone => {
+  switch (status) {
+    case "Accepted":
+      return "blue";
+    case "Shipped":
+      return "purple";
+    case "Delivered":
+    case "Completed":
+      return "green";
+    case "Cancelled":
+      return "red";
+    case "Pending":
+    default:
+      return "amber";
+  }
+};
+
+const statusToVariant: Record<Stage, string> = {
+  Pending: "pending",
+  Accepted: "info",
+  Shipped: "info",
+  Delivered: "success",
+  Cancelled: "danger",
+};
 
 const pillToneClasses: Record<Tone, string> = {
   amber:
     "text-[var(--color-status-amber)] bg-[var(--color-status-amber-bg)] border-[var(--color-status-amber-border)]",
-  blue: "text-[var(--color-status-blue)] bg-[var(--color-status-blue-bg)] border-[var(--color-status-blue-border)]",
+  blue:
+    "text-[var(--color-status-blue)] bg-[var(--color-status-blue-bg)] border-[var(--color-status-blue-border)]",
   purple:
     "text-[var(--color-status-purple)] bg-[var(--color-status-purple-bg)] border-[var(--color-status-purple-border)]",
   green:
     "text-[var(--color-status-green)] bg-[var(--color-status-green-bg)] border-[var(--color-status-green-border)]",
-  red: "text-[var(--color-status-red)] bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)]",
+  red:
+    "text-[var(--color-status-red)] bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)]",
 };
 
-const statLabelToneClasses: Record<Tone, string> = {
-  amber: "text-[var(--color-status-amber)]",
-  blue: "text-[var(--color-status-blue)]",
-  purple: "text-[var(--color-status-purple)]",
-  green: "text-[var(--color-status-green)]",
-  red: "text-[var(--color-status-red)]",
+const dotToneClasses: Record<Tone, string> = {
+  amber: "bg-[var(--color-status-amber)]",
+  blue: "bg-[var(--color-status-blue)]",
+  purple: "bg-[var(--color-status-purple)]",
+  green: "bg-[var(--color-status-green)]",
+  red: "bg-[var(--color-status-red)]",
 };
 
-const statusToVariant: Record<Stage, string> = {
-  Pending: "amber",
-  Accepted: "blue",
-  Shipped: "purple",
-  Delivered: "green",
-  Cancelled: "danger",
+const getInitials = (name: string) => {
+  const parts = (name || "GC").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "GC";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 };
-
-const btnPrimaryClass =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg font-ui font-bold whitespace-nowrap select-none cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)]/60 px-3.5 py-2 text-xs text-white bg-[var(--color-primary-light)] hover:bg-[var(--color-primary-dark)] shadow-sm hover:shadow-[0_4px_12px_rgba(0,82,255,0.25)]";
-
-const btnGhostClass =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg font-ui font-bold whitespace-nowrap select-none cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)]/60 px-3 py-1.5 text-[11px] text-[var(--color-text-primary)] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] hover:border-[var(--color-border)]";
 
 interface RecentOrdersProps {
   externalFilter?: string;
@@ -57,12 +81,16 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
   externalFilter = "",
 }) => {
   const { t, tr, isRtl } = useDash();
-  const { orders, addOrder, editOrder, removeOrder } = useStoreOwnerData();
+  const { orders, storeConfig, addOrder, editOrder, removeOrder } = useStoreOwnerData();
   const { openCrudModal, closeCrudModal } = useDashboardModal();
 
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState<Stage | null>(null);
-  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [channelFilter, setChannelFilter] = useState<ChannelFilter>("all");
+  const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [page, setPage] = useState(1);
+
+  const currency = storeConfig?.currency || "EGP";
 
   const openCreate = () =>
     openCrudModal({
@@ -77,7 +105,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
           address: d.address,
           amount: Number(d.amount) || 0,
           status: d.status || "Pending",
-          total: `EGP ${Number(d.amount || 0).toLocaleString()}`,
+          total: `${currency} ${Number(d.amount || 0).toLocaleString()}`,
         });
       },
     });
@@ -103,7 +131,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
           address: d.address,
           amount: Number(d.amount) || ord.amount,
           status: d.status,
-          total: `EGP ${Number(d.amount || ord.amount).toLocaleString()}`,
+          total: `${currency} ${Number(d.amount || ord.amount).toLocaleString()}`,
         });
       },
     });
@@ -125,7 +153,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
   const updateOrderStatus = (ord: any, nextStatus: Stage) =>
     editOrder(ord.id, {
       status: nextStatus,
-      variant: (statusToVariant[nextStatus] || "amber") as any,
+      variant: (statusToVariant[nextStatus] || "pending") as any,
     });
 
   const openDetails = (ord: any) =>
@@ -135,9 +163,9 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
       title: tr(`Order ${ord.id}`, `الطلب ${ord.id}`),
       description: ord.created_at
         ? new Date(ord.created_at).toLocaleString(isRtl ? "ar-EG" : "en-US", {
-          dateStyle: "medium",
-          timeStyle: "short",
-        })
+            dateStyle: "medium",
+            timeStyle: "short",
+          })
         : tr("Order details & fulfillment status.", "تفاصيل الطلب وحالة التنفيذ."),
       hideFooter: true,
       children: (
@@ -152,13 +180,22 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
       ),
     });
 
-  const stages: { id: Stage; label: string; tone: Tone }[] = [
-    { id: "Pending", label: t.recentOrders.summary.pending, tone: "amber" },
-    { id: "Accepted", label: t.recentOrders.summary.accepted, tone: "blue" },
-    { id: "Shipped", label: t.recentOrders.summary.shipped, tone: "purple" },
-    { id: "Delivered", label: t.recentOrders.summary.delivered, tone: "green" },
-    { id: "Cancelled", label: t.recentOrders.summary.returned, tone: "red" },
-  ];
+  const stages = useMemo<{ id: Stage; label: string; tone: Tone }[]>(
+    () => [
+      { id: "Pending", label: t.recentOrders.summary.pending, tone: "amber" },
+      { id: "Accepted", label: t.recentOrders.summary.accepted, tone: "blue" },
+      { id: "Shipped", label: t.recentOrders.summary.shipped, tone: "purple" },
+      { id: "Delivered", label: t.recentOrders.summary.delivered, tone: "green" },
+      { id: "Cancelled", label: t.recentOrders.summary.returned, tone: "red" },
+    ],
+    [t]
+  );
+
+  const stageLabelMap = useMemo(
+    () =>
+      Object.fromEntries(stages.map((s) => [s.id, s.label])) as Record<Stage, string>,
+    [stages]
+  );
 
   const counts = useMemo(
     () =>
@@ -168,311 +205,701 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
           orders.filter((o) => inStage(o.status, s.id)).length,
         ])
       ) as Record<Stage, number>,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [orders]
+    [orders, stages]
   );
 
-  const total = orders.length;
-  const fulfillment =
-    total > 0 ? `${Math.round((counts.Delivered / total) * 100)}%` : "0%";
+  const metrics = useMemo(() => {
+    const total = orders.length;
+    const activeOrders = orders.filter((o) => o.status !== "Cancelled");
+    const revenue = activeOrders.reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
+    const avgValue = activeOrders.length > 0 ? Math.round(revenue / activeOrders.length) : 0;
+    const awaiting = counts.Pending + counts.Accepted;
+    const fulfillmentPct = total > 0 ? Math.round((counts.Delivered / total) * 100) : 0;
+    return { total, revenue, avgValue, awaiting, fulfillmentPct, delivered: counts.Delivered };
+  }, [orders, counts]);
 
   const filtered = useMemo(() => {
-    const q = (s: string) => (s || "").toLowerCase();
-    const matches = (o: any, needle: string) =>
-      !needle ||
-      q(o.customer).includes(q(needle)) ||
-      q(o.id).includes(q(needle)) ||
-      q(o.status).includes(q(needle));
-    return orders.filter(
-      (o) =>
-        matches(o, externalFilter) &&
-        matches(o, query) &&
-        (!stage || inStage(o.status, stage))
-    );
-  }, [orders, externalFilter, query, stage]);
+    const matchesText = (o: any, needle: string) => {
+      const n = normalizeSearchText(needle);
+      if (!n) return true;
+      const itemsText = Array.isArray(o.items)
+        ? o.items.map((it: any) => it?.name || "").join(" ")
+        : "";
+      return (
+        normalizeSearchText(o.customer).includes(n) ||
+        normalizeSearchText(o.id).includes(n) ||
+        normalizeSearchText(o.orderNumber).includes(n) ||
+        normalizeSearchText(o.phone).includes(n) ||
+        normalizeSearchText(o.email).includes(n) ||
+        normalizeSearchText(o.status).includes(n) ||
+        normalizeSearchText(itemsText).includes(n)
+      );
+    };
 
-  const shown = filtered.slice(0, visible);
-  const hasActiveFilters = Boolean(query.trim() || stage);
+    const list = orders.filter((o: any) => {
+      if (!matchesText(o, externalFilter) || !matchesText(o, query)) return false;
+      if (stage && !inStage(o.status, stage)) return false;
+      if (channelFilter !== "all") {
+        const ch = String(o.channel || "ONLINE").toUpperCase();
+        if (ch !== channelFilter) return false;
+      }
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "oldest") {
+        return String(a.created_at || "").localeCompare(String(b.created_at || ""));
+      }
+      if (sortBy === "highest") {
+        return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+      }
+      if (sortBy === "lowest") {
+        return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+      }
+      return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+    });
+  }, [orders, externalFilter, query, stage, channelFilter, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const shown = filtered.slice(startIndex, startIndex + PAGE_SIZE);
+
+  const hasActiveFilters = Boolean(query.trim() || stage || channelFilter !== "all");
 
   const resetFilters = () => {
     setQuery("");
     setStage(null);
-    setVisible(PAGE_SIZE);
+    setChannelFilter("all");
+    setSortBy("newest");
+    setPage(1);
+  };
+
+  const formatDateParts = (iso?: string) => {
+    if (!iso) return { date: "—", time: "" };
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return { date: "—", time: "" };
+    const locale = isRtl ? "ar-EG" : "en-US";
+    return {
+      date: d.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" }),
+      time: d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+    };
+  };
+
+  const getLocalizedStatus = (status: string) => {
+    if (status === "Completed") return stageLabelMap.Delivered || status;
+    return stageLabelMap[status as Stage] || status;
   };
 
   return (
-    <div className="space-y-3 sm:space-y-5 animate-in fade-in duration-200">
-      <section className="glass-panel rounded-[20px] bg-[var(--color-glass-card-bg)] border border-[var(--color-glass-card-border)] shadow-[var(--shadow-glass-card)] transition-all duration-200 ease-out hover:shadow-[var(--shadow-card-hover)] overflow-hidden">
-        {/* ── Header ── */}
-        <header className="flex items-center gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
-          <div className="flex-1 min-w-0 flex items-center gap-2.5">
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 flex items-center justify-center bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)]">
-              <i
-                className="bi bi-bag-check text-sm sm:text-base"
-                aria-hidden="true"
-              />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2 min-w-0">
-                <span className="text-sm sm:text-base font-bold font-heading text-[var(--color-text-primary)] truncate">
-                  {t.recentOrders.title}
-                </span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
-                  {total}
-                </span>
-                {total > 0 && (
-                  <span
-                    title={tr("Fulfillment rate", "نسبة الإتمام")}
-                    className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)]"
-                  >
-                    <i
-                      className="bi bi-check2-circle text-[10px]"
-                      aria-hidden="true"
-                    />
-                    {fulfillment}
-                  </span>
-                )}
-              </span>
+    <div className="space-y-5 animate-in fade-in duration-200">
+      {/* ── Page Header ── */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-bold font-heading tracking-tight text-[var(--color-text-primary)]">
+              {t.recentOrders.title}
+            </h1>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)]">
+              {metrics.total}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={openCreate}
-              aria-label={tr("New Order", "طلب جديد")}
-              className={btnPrimaryClass}
+          <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mt-1">
+            {tr(
+              "Track fulfillment pipelines, verify customer payments, and manage storefront & POS orders.",
+              "تتبّع مراحل تنفيذ الطلبات، راجع مدفوعات العملاء، وأدِر طلبات المتجر ونقاط البيع."
+            )}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={openCreate}
+          aria-label={tr("New Order", "طلب جديد")}
+          className={btnPrimary}
+        >
+          <i className="bi bi-plus-lg" aria-hidden="true" />
+          <span>{tr("New Order", "طلب جديد")}</span>
+        </button>
+      </div>
+
+      {/* ── Executive KPI Strip ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+              {tr("Total Orders", "إجمالي الطلبات")}
+            </span>
+            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-primary-light)]">
+              <i className="bi bi-bag-check text-sm" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-3.5 flex items-baseline justify-between gap-2">
+            <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+              {metrics.total.toLocaleString()}
+            </span>
+            <span className="text-[11px] font-medium text-[var(--color-text-muted)] tabular-nums">
+              {counts.Cancelled > 0
+                ? tr(`${counts.Cancelled} cancelled`, `${counts.Cancelled} ملغى`)
+                : tr("All active", "جميعها نشطة")}
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+              {tr("Order Volume", "حجم المبيعات")}
+            </span>
+            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-status-green)]">
+              <i className="bi bi-cash-stack text-sm" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-3.5 flex items-baseline justify-between gap-2">
+            <span dir="ltr" className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)] truncate">
+              {currency} {metrics.revenue.toLocaleString()}
+            </span>
+            <span className="text-[11px] font-medium text-[var(--color-text-muted)] tabular-nums shrink-0">
+              {tr("Avg", "متوسط")} {metrics.avgValue.toLocaleString()}
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStage((cur) => (cur === "Pending" ? null : "Pending"));
+            setPage(1);
+          }}
+          className={`rounded-2xl bg-[var(--color-surface)] border shadow-sm p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
+            stage === "Pending"
+              ? "border-[var(--color-status-amber)] ring-1 ring-[var(--color-status-amber)]/30"
+              : "border-[var(--color-border)] hover:border-[var(--color-border-hover)]"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+              {tr("Needs Attention", "بانتظار التنفيذ")}
+            </span>
+            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)]">
+              <i className="bi bi-clock-history text-sm" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-3.5 flex items-baseline justify-between gap-2 w-full">
+            <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+              {metrics.awaiting}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
+                counts.Pending > 0
+                  ? "bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
+                  : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+              }`}
             >
-              <i className="bi bi-plus-lg" aria-hidden="true" />
-              <span className="hidden sm:inline">
-                {tr("New Order", "طلب جديد")}
-              </span>
-            </button>
+              {counts.Pending} {tr("pending", "معلق")}
+            </span>
           </div>
-        </header>
+        </button>
 
-        {/* ── Body ── */}
-        <div className="border-t border-[var(--color-border-subtle)]">
-          <div className="p-3 sm:p-4 space-y-3">
-            {/* ── Pipeline ── */}
-            <div className="flex sm:grid sm:grid-cols-5 overflow-x-auto rounded-[8px] border border-[var(--color-glass-card-border)] divide-x divide-[var(--color-border-subtle)] rtl:divide-x-reverse">
-              {stages.map((s) => {
-                const active = stage === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setStage((cur) => (cur === s.id ? null : s.id));
-                      setVisible(PAGE_SIZE);
-                    }}
-                    className={`block min-w-[88px] sm:min-w-0 text-start px-2.5 py-2 snap-start cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)]/60 active:scale-[0.98] ${active
-                      ? "bg-[var(--color-primary-light)]/10 ring-1 ring-inset ring-[var(--color-primary-light)]/35"
-                      : "bg-[var(--color-surface-elevated)] hover:bg-[var(--color-surface)]"
-                      }`}
-                  >
-                    <span className="flex items-center justify-between gap-1">
-                      <span
-                        className={`text-[10px] font-bold uppercase tracking-wide truncate font-subtitle ${statLabelToneClasses[s.tone]}`}
-                      >
-                        {s.label}
-                      </span>
-                    </span>
-                    <span className="mt-1 flex items-center gap-1.5 text-base sm:text-lg font-bold font-heading leading-none text-[var(--color-text-primary)]">
-                      <span className="truncate">{counts[s.id]}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+        <button
+          type="button"
+          onClick={() => {
+            setStage((cur) => (cur === "Delivered" ? null : "Delivered"));
+            setPage(1);
+          }}
+          className={`rounded-2xl bg-[var(--color-surface)] border shadow-sm p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
+            stage === "Delivered"
+              ? "border-[var(--color-status-green)] ring-1 ring-[var(--color-status-green)]/30"
+              : "border-[var(--color-border)] hover:border-[var(--color-border-hover)]"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+              {tr("Fulfillment Rate", "نسبة الإتمام")}
+            </span>
+            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)]">
+              <i className="bi bi-check2-circle text-sm" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-3.5 flex items-baseline justify-between gap-2 w-full">
+            <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+              {metrics.fulfillmentPct}%
+            </span>
+            <span className="text-[11px] font-medium text-[var(--color-text-muted)] tabular-nums">
+              {metrics.delivered} {tr("delivered", "مكتمل")}
+            </span>
+          </div>
+        </button>
+      </div>
 
-            {/* ── Search + active filter ── */}
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 sm:max-w-sm">
-                <i
-                  className="bi bi-search absolute start-3 top-1/2 -translate-y-1/2 text-xs text-[var(--color-text-muted)] pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  type="text"
-                  inputMode="search"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setVisible(PAGE_SIZE);
-                  }}
-                  placeholder={tr(
-                    "Search by order ID, customer or status…",
-                    "ابحث برقم الطلب أو العميل أو الحالة…"
-                  )}
-                  aria-label={tr(
-                    "Search by order ID, customer or status…",
-                    "ابحث برقم الطلب أو العميل أو الحالة…"
-                  )}
-                  className="w-full rounded-[8px] bg-[var(--color-surface-elevated)] border border-[var(--color-border)] px-3.5 py-2.5 text-[16px] sm:text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] font-ui transition-all focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[var(--color-primary-light)]/20 disabled:opacity-60 ps-8 pe-8"
-                />
-                {query && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      setVisible(PAGE_SIZE);
-                    }}
-                    aria-label={tr("Clear search", "مسح البحث")}
-                    className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] cursor-pointer p-0.5"
-                  >
-                    <i className="bi bi-x-lg text-[10px]" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-              {stage && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStage(null);
-                    setVisible(PAGE_SIZE);
-                  }}
-                  className={`${btnGhostClass} shrink-0`}
+      {/* ── Main Orders Data Table Container ── */}
+      <section className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm overflow-hidden">
+        {/* Stage Filter Tabs */}
+        <div
+          role="tablist"
+          aria-label={tr("Order status filter", "تصفية حالة الطلبات")}
+          className={`flex items-center gap-1 px-3 sm:px-4 pt-2.5 border-b border-[var(--color-border-subtle)] overflow-x-auto ${scrollNone}`}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={stage === null}
+            onClick={() => {
+              setStage(null);
+              setPage(1);
+            }}
+            className={`relative shrink-0 flex items-center gap-2 px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${focusRing} ${
+              stage === null
+                ? "text-[var(--color-primary-light)]"
+                : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+            }`}
+          >
+            <span>{tr("All Orders", "الكل")}</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
+                stage === null
+                  ? "bg-[var(--color-primary-light)]/15 text-[var(--color-primary-light)]"
+                  : "bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
+              }`}
+            >
+              {metrics.total}
+            </span>
+            {stage === null && (
+              <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[var(--color-primary-light)]" />
+            )}
+          </button>
+
+          {stages.map((s) => {
+            const active = stage === s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setStage((cur) => (cur === s.id ? null : s.id));
+                  setPage(1);
+                }}
+                className={`relative shrink-0 flex items-center gap-2 px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${focusRing} ${
+                  active
+                    ? "text-[var(--color-text-primary)]"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${dotToneClasses[s.tone]}`} />
+                <span>{s.label}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
+                    active
+                      ? "bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] border border-[var(--color-border)]"
+                      : "bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
+                  }`}
                 >
-                  {stages.find((s) => s.id === stage)?.label}
-                  <i className="bi bi-x-lg text-[9px]" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-
-            {/* ── Orders table ── */}
-            <div className="rounded-[8px] border border-[var(--color-border-subtle)] overflow-hidden">
-              <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_120px_100px_96px_16px] gap-x-3 px-4 py-2 bg-[var(--color-surface-elevated)] text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] font-subtitle">
-                <span>{t.recentOrders.originalTable.thOrderId}</span>
-                <span>{t.recentOrders.originalTable.thCustomer}</span>
-                <span>{tr("Date", "التاريخ")}</span>
-                <span>{t.recentOrders.originalTable.thStatus}</span>
-                <span className="text-end">
-                  {t.recentOrders.originalTable.thTotal}
+                  {counts[s.id]}
                 </span>
-                <span />
-              </div>
+                {active && (
+                  <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[var(--color-primary-light)]" />
+                )}
+              </button>
+            );
+          })}
+        </div>
 
-              {shown.length === 0 ? (
-                <div className="p-6 flex flex-col items-center justify-center text-center gap-2">
-                  <i
-                    className="bi bi-bag text-2xl text-[var(--color-text-muted)]"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm font-bold text-[var(--color-text-primary)]">
-                    {hasActiveFilters
-                      ? tr("No matching orders", "لا توجد طلبات مطابقة")
-                      : tr("No orders yet", "لا توجد طلبات بعد")}
-                  </p>
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    {hasActiveFilters
-                      ? tr(
-                        "Try clearing your search or status filter.",
-                        "جرّب مسح البحث أو تصفية الحالة."
-                      )
-                      : tr(
-                        "Orders placed by customers appear here in real time.",
-                        "الطلبات الجديدة ستظهر هنا فور إتمام الشراء."
-                      )}
-                  </p>
-                  {hasActiveFilters ? (
-                    <button
-                      type="button"
-                      onClick={resetFilters}
-                      className={btnGhostClass}
-                    >
-                      <i
-                        className="bi bi-arrow-counterclockwise"
-                        aria-hidden="true"
-                      />
-                      {tr("Reset Filters", "إعادة ضبط التصفية")}
-                    </button>
-                  ) : total === 0 ? (
-                    <button
-                      type="button"
-                      onClick={openCreate}
-                      className={btnPrimaryClass}
-                    >
-                      <i className="bi bi-plus-circle" aria-hidden="true" />
-                      {tr("Create Test Order", "إنشاء طلب تجريبي")}
-                    </button>
-                  ) : null}
-                </div>
-              ) : (
-                <ul className="divide-y divide-[var(--color-border-subtle)]">
-                  {shown.map((ord) => {
-                    const variant = (ord.variant || "amber") as Tone;
-                    const pillClass =
-                      pillToneClasses[variant] ?? pillToneClasses.amber;
-                    return (
-                      <li
-                        key={ord.id}
-                        className="transition-colors duration-150 hover:bg-[var(--color-surface-elevated)]/50"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => openDetails(ord)}
-                          aria-haspopup="dialog"
-                          aria-label={tr(
-                            `View order ${ord.id}`,
-                            `عرض تفاصيل الطلب ${ord.id}`
-                          )}
-                          className="w-full cursor-pointer grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[88px_minmax(0,1fr)_120px_100px_96px_16px] items-center gap-x-3 gap-y-1 px-3 sm:px-4 py-2.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)]/60"
-                        >
-                          <span className="min-w-0 sm:contents">
-                            <span
-                              dir="ltr"
-                              className="block sm:inline text-[10px] sm:text-xs font-mono text-[var(--color-text-muted)] text-start truncate"
-                            >
-                              {ord.id}
-                            </span>
-                            <span className="block text-xs font-bold text-[var(--color-text-primary)] truncate">
-                              {ord.customer}
-                            </span>
-                          </span>
-                          <span className="flex flex-col-reverse items-end gap-1 sm:contents">
-                            <span className="hidden sm:block text-[11px] text-[var(--color-text-muted)]">
-                              {ord.created_at
-                                ? new Date(ord.created_at).toLocaleDateString()
-                                : "—"}
-                            </span>
-                            <span>
-                              <span
-                                className={`inline-flex items-center text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded border leading-normal select-none ${pillClass}`}
-                              >
-                                {ord.status}
-                              </span>
-                            </span>
-                            <span className="text-xs font-bold text-[var(--color-text-primary)] sm:text-end">
-                              {ord.total}
-                            </span>
-                          </span>
-                          <i
-                            className="hidden sm:block bi bi-chevron-right rtl:rotate-180 text-[10px] text-[var(--color-text-muted)]"
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+        {/* Search & Filters Toolbar */}
+        <div className="p-3 sm:p-4 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <i
+              className="bi bi-search absolute start-3 top-1/2 -translate-y-1/2 text-xs text-[var(--color-text-muted)] pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              inputMode="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder={tr(
+                "Search order ID, customer, phone, or email…",
+                "ابحث برقم الطلب أو العميل أو الهاتف…"
               )}
-            </div>
-
-            {filtered.length > visible && (
+              aria-label={tr(
+                "Search order ID, customer, phone, or email",
+                "ابحث برقم الطلب أو العميل أو الهاتف"
+              )}
+              className="w-full rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] py-2 ps-9 pe-8 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] font-ui transition-all focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[var(--color-primary-light)]/20"
+            />
+            {query && (
               <button
                 type="button"
-                onClick={() => setVisible((v) => v + PAGE_SIZE)}
-                className={`${btnGhostClass} w-full`}
+                onClick={() => {
+                  setQuery("");
+                  setPage(1);
+                }}
+                aria-label={tr("Clear search", "مسح البحث")}
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] cursor-pointer p-0.5"
               >
-                {tr(
-                  `Show more (${filtered.length - visible})`,
-                  `عرض المزيد (${filtered.length - visible})`
-                )}
+                <i className="bi bi-x-lg text-[10px]" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Channel Segmented Filter */}
+            <div className="inline-flex items-center rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] p-0.5">
+              {(
+                [
+                  { id: "all", label: tr("All", "الكل") },
+                  { id: "ONLINE", label: tr("Online", "أونلاين") },
+                  { id: "POS", label: tr("POS", "كاشير") },
+                ] as const
+              ).map((ch) => (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => {
+                    setChannelFilter(ch.id);
+                    setPage(1);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                    channelFilter === ch.id
+                      ? "bg-[var(--color-primary-light)] text-white shadow-xs"
+                      : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                  }`}
+                >
+                  {ch.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Sort Select */}
+            <select
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as SortOption);
+                setPage(1);
+              }}
+              aria-label={tr("Sort orders", "ترتيب الطلبات")}
+              className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary-light)] cursor-pointer"
+            >
+              <option value="newest">{tr("Newest first", "الأحدث أولاً")}</option>
+              <option value="oldest">{tr("Oldest first", "الأقدم أولاً")}</option>
+              <option value="highest">{tr("Highest total", "الأعلى قيمة")}</option>
+              <option value="lowest">{tr("Lowest total", "الأقل قيمة")}</option>
+            </select>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className={`${btnGhost} !rounded-xl !py-1.5`}
+              >
+                <i className="bi bi-arrow-counterclockwise text-xs" aria-hidden="true" />
+                <span>{tr("Reset", "إعادة ضبط")}</span>
               </button>
             )}
           </div>
         </div>
+
+        {/* Table Content */}
+        {shown.length === 0 ? (
+          <div className="px-6 py-14 flex flex-col items-center justify-center text-center gap-2.5">
+            <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
+              <i className="bi bi-bag text-xl" aria-hidden="true" />
+            </span>
+            <p className="text-sm font-bold text-[var(--color-text-primary)]">
+              {hasActiveFilters
+                ? tr("No matching orders found", "لا توجد طلبات مطابقة")
+                : tr("No orders recorded yet", "لا توجد طلبات مسجلة بعد")}
+            </p>
+            <p className="text-xs text-[var(--color-text-muted)] max-w-xs">
+              {hasActiveFilters
+                ? tr(
+                    "Try adjusting your search query, status tab, or channel filter.",
+                    "جرّب تعديل البحث أو حالة الطلب أو قناة البيع."
+                  )
+                : tr(
+                    "Orders placed through your storefront or POS terminals will appear here in real time.",
+                    "الطلبات الواردة من متجرك الإلكتروني أو نقاط البيع ستظهر هنا فور إتمامها."
+                  )}
+            </p>
+            <div className="mt-2">
+              {hasActiveFilters ? (
+                <button type="button" onClick={resetFilters} className={btnGhost}>
+                  <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
+                  <span>{tr("Reset Filters", "إعادة ضبط التصفية")}</span>
+                </button>
+              ) : (
+                <button type="button" onClick={openCreate} className={btnPrimary}>
+                  <i className="bi bi-plus-circle" aria-hidden="true" />
+                  <span>{tr("Create First Order", "إنشاء أول طلب")}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-start border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/50 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <th className="py-3 px-4 text-start font-semibold">
+                      {t.recentOrders.originalTable.thOrderId}
+                    </th>
+                    <th className="py-3 px-4 text-start font-semibold">
+                      {t.recentOrders.originalTable.thCustomer}
+                    </th>
+                    <th className="py-3 px-4 text-start font-semibold">
+                      {tr("Items", "المنتجات")}
+                    </th>
+                    <th className="py-3 px-4 text-start font-semibold">
+                      {tr("Date", "التاريخ")}
+                    </th>
+                    <th className="py-3 px-4 text-start font-semibold">
+                      {t.recentOrders.originalTable.thStatus}
+                    </th>
+                    <th className="py-3 px-4 text-end font-semibold">
+                      {t.recentOrders.originalTable.thTotal}
+                    </th>
+                    <th className="py-3 px-4 text-end font-semibold w-[96px]">
+                      {tr("Actions", "إجراءات")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {shown.map((ord: any) => {
+                    const tone = getOrderTone(ord.status);
+                    const { date, time } = formatDateParts(ord.created_at);
+                    const channel = String(ord.channel || "ONLINE").toUpperCase();
+                    const payment = String(ord.paymentMethod || "Cash");
+                    const itemsList = Array.isArray(ord.items) ? ord.items : [];
+                    const totalQty = itemsList.reduce((acc: number, it: any) => acc + (Number(it.qty) || 1), 0);
+                    const firstItemName = itemsList[0]?.name || tr("Order Item", "منتج");
+                    const extraItemsCount = Math.max(0, itemsList.length - 1);
+
+                    return (
+                      <tr
+                        key={ord.id}
+                        onClick={() => openDetails(ord)}
+                        className="group transition-colors duration-150 hover:bg-[var(--color-surface-elevated)]/45 cursor-pointer"
+                      >
+                        {/* Order ID & Channel */}
+                        <td className="py-3.5 px-4 align-middle whitespace-nowrap">
+                          <div className="flex flex-col gap-1">
+                            <span
+                              dir="ltr"
+                              className="text-xs font-mono font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-primary-light)] transition-colors text-start"
+                            >
+                              {ord.orderNumber || ord.id}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--color-text-muted)]">
+                              <i
+                                className={`bi ${channel === "POS" ? "bi-pc-display" : "bi-globe2"} text-[10px]`}
+                                aria-hidden="true"
+                              />
+                              <span>{channel === "POS" ? tr("POS Terminal", "نقطة بيع") : tr("Online Store", "متجر إلكتروني")}</span>
+                            </span>
+                          </div>
+                        </td>
+
+                        {/* Customer */}
+                        <td className="py-3.5 px-4 align-middle max-w-[220px]">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[var(--color-primary-light)]/12 text-[var(--color-primary-light)] border border-[var(--color-primary-light)]/20">
+                              {getInitials(ord.customer)}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
+                                {ord.customer}
+                              </p>
+                              <p dir="ltr" className="text-[11px] text-[var(--color-text-muted)] truncate text-start">
+                                {ord.phone || ord.email || tr("Walk-in / Direct", "عميل مباشر")}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Items */}
+                        <td className="py-3.5 px-4 align-middle max-w-[200px]">
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[var(--color-text-primary)] truncate">
+                              {firstItemName}
+                            </p>
+                            <p className="text-[11px] text-[var(--color-text-muted)] tabular-nums">
+                              {totalQty} {tr(totalQty === 1 ? "unit" : "units", "قطعة")}
+                              {extraItemsCount > 0 && ` · +${extraItemsCount} ${tr("more", "أخرى")}`}
+                            </p>
+                          </div>
+                        </td>
+
+                        {/* Date */}
+                        <td className="py-3.5 px-4 align-middle whitespace-nowrap">
+                          <p className="text-xs font-medium text-[var(--color-text-primary)] tabular-nums">
+                            {date}
+                          </p>
+                          {time && (
+                            <p className="text-[11px] text-[var(--color-text-muted)] tabular-nums">
+                              {time}
+                            </p>
+                          )}
+                        </td>
+
+                        {/* Status */}
+                        <td className="py-3.5 px-4 align-middle whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border leading-none select-none ${pillToneClasses[tone]}`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${dotToneClasses[tone]}`} />
+                            <span>{getLocalizedStatus(ord.status)}</span>
+                          </span>
+                        </td>
+
+                        {/* Total & Payment */}
+                        <td className="py-3.5 px-4 align-middle text-end whitespace-nowrap">
+                          <p dir="ltr" className="text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
+                            {ord.total}
+                          </p>
+                          <p className="text-[11px] text-[var(--color-text-muted)]">
+                            {payment}
+                          </p>
+                        </td>
+
+                        {/* Actions */}
+                        <td
+                          className="py-3.5 px-4 align-middle text-end whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openDetails(ord)}
+                              className={btnIcon}
+                              title={tr("View details", "عرض التفاصيل")}
+                              aria-label={tr(`View order ${ord.id}`, `عرض الطلب ${ord.id}`)}
+                            >
+                              <i className="bi bi-eye" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEdit(ord)}
+                              className={btnIcon}
+                              title={tr("Edit order", "تعديل الطلب")}
+                              aria-label={tr(`Edit order ${ord.id}`, `تعديل الطلب ${ord.id}`)}
+                            >
+                              <i className="bi bi-pencil" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card List */}
+            <ul className="md:hidden divide-y divide-[var(--color-border-subtle)]">
+              {shown.map((ord: any) => {
+                const tone = getOrderTone(ord.status);
+                const { date, time } = formatDateParts(ord.created_at);
+                const channel = String(ord.channel || "ONLINE").toUpperCase();
+                const itemsList = Array.isArray(ord.items) ? ord.items : [];
+                const totalQty = itemsList.reduce((acc: number, it: any) => acc + (Number(it.qty) || 1), 0);
+
+                return (
+                  <li key={ord.id}>
+                    <button
+                      type="button"
+                      onClick={() => openDetails(ord)}
+                      className={`w-full p-3.5 text-start hover:bg-[var(--color-surface-elevated)]/40 transition-colors space-y-2.5 ${focusRing}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span dir="ltr" className="text-xs font-mono font-bold text-[var(--color-text-primary)] truncate">
+                            {ord.orderNumber || ord.id}
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--color-surface-elevated)] text-[10px] font-medium text-[var(--color-text-muted)]">
+                            <i className={`bi ${channel === "POS" ? "bi-pc-display" : "bi-globe2"}`} aria-hidden="true" />
+                            {channel}
+                          </span>
+                        </div>
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${pillToneClasses[tone]}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${dotToneClasses[tone]}`} />
+                          {getLocalizedStatus(ord.status)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[var(--color-primary-light)]/12 text-[var(--color-primary-light)]">
+                            {getInitials(ord.customer)}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
+                              {ord.customer}
+                            </p>
+                            <p className="text-[11px] text-[var(--color-text-muted)] truncate">
+                              {totalQty} {tr(totalQty === 1 ? "item" : "items", "منتج")} · {date} {time}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-end shrink-0">
+                          <p dir="ltr" className="text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
+                            {ord.total}
+                          </p>
+                          <span className="text-[10px] text-[var(--color-primary-light)] font-medium">
+                            {tr("Details", "التفاصيل")} <i className="bi bi-chevron-right rtl:rotate-180 text-[9px]" aria-hidden="true" />
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Pagination Footer */}
+            <div className="px-4 py-3 border-t border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/25 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="text-[var(--color-text-muted)] tabular-nums">
+                {tr(
+                  `Showing ${startIndex + 1}–${Math.min(startIndex + PAGE_SIZE, filtered.length)} of ${filtered.length} orders`,
+                  `عرض ${startIndex + 1}–${Math.min(startIndex + PAGE_SIZE, filtered.length)} من ${filtered.length} طلب`
+                )}
+              </span>
+
+              {totalPages > 1 && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className={`${btnGhost} !px-2.5 !py-1`}
+                  >
+                    <i className="bi bi-chevron-left rtl:rotate-180 text-[10px]" aria-hidden="true" />
+                    <span>{tr("Prev", "السابق")}</span>
+                  </button>
+                  <span className="px-2.5 py-1 text-[11px] font-semibold text-[var(--color-text-secondary)] tabular-nums">
+                    {safePage} / {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className={`${btnGhost} !px-2.5 !py-1`}
+                  >
+                    <span>{tr("Next", "التالي")}</span>
+                    <i className="bi bi-chevron-right rtl:rotate-180 text-[10px]" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </section>
     </div>
   );

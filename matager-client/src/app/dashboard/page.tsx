@@ -12,6 +12,10 @@ import { DashboardModalProvider } from "@/components/dashboard/DashboardModalCon
 import { TopNav } from "@/components/dashboard/TopNav";
 import { KpiStrip } from "@/components/dashboard/KpiStrip";
 import { OverviewPanel } from "@/components/dashboard/OverviewPanel";
+import {
+  buildOverviewAnalytics,
+  type OverviewTimeRange,
+} from "@/components/dashboard/overview-analytics";
 import { RecentOrders } from "@/components/dashboard/RecentOrders";
 import { InventoryPanel } from "@/components/dashboard/InventoryPanel";
 import { WholesalerPanel } from "@/components/dashboard/WholesalerPanel";
@@ -45,10 +49,27 @@ function DashboardWorkspaceShell({
 }: {
   effectiveDashboardUid?: string;
 }) {
-  const { tr } = useDash();
-  const { orders, storeConfig, storeId } = useStoreOwnerData();
+  const { tr, locale } = useDash();
+  const { orders, products, discounts, posNodes, teamMembers, storeConfig, storeId } =
+    useStoreOwnerData();
   const [globalSearch, setGlobalSearch] = useState("");
   const [section, setSection] = useState<SectionId>("overview");
+  const [overviewRange, setOverviewRange] = useState<OverviewTimeRange>("30d");
+
+  const overviewAnalytics = useMemo(
+    () =>
+      buildOverviewAnalytics({
+        orders,
+        products,
+        discounts,
+        posNodes,
+        teamMembers,
+        storeConfig,
+        range: overviewRange,
+        locale,
+      }),
+    [orders, products, discounts, posNodes, teamMembers, storeConfig, overviewRange, locale]
+  );
 
   useEffect(() => {
     setSection(readHash());
@@ -87,7 +108,12 @@ function DashboardWorkspaceShell({
 
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] font-ui selection:bg-[var(--color-primary-light)]/25 pb-[max(4rem,env(safe-area-inset-bottom))] transition-colors duration-200">
-      <TopNav searchValue={globalSearch} onSearchChange={setGlobalSearch} />
+      <TopNav
+        searchValue={globalSearch}
+        onSearchChange={setGlobalSearch}
+        onNavigateSection={changeSection}
+        storeOwnerUid={effectiveDashboardUid}
+      />
 
       {/* Mobile / Tablet Section Bar */}
       <nav
@@ -226,11 +252,62 @@ function DashboardWorkspaceShell({
 
         {/* Main Workspace Surface */}
         <main className="flex-1 min-w-0">
+          {globalSearch.trim() && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[var(--color-status-blue-bg)] border border-[var(--color-status-blue-border)] text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <i className="bi bi-funnel-fill text-[var(--color-primary-light)] shrink-0" aria-hidden="true" />
+                <span className="text-[var(--color-text-secondary)]">
+                  {tr("Global search filter:", "تصفية البحث الشامل:")}
+                </span>
+                <span className="font-bold text-[var(--color-text-primary)] truncate">
+                  &ldquo;{globalSearch.trim()}&rdquo;
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {(["orders", "catalog", "customers"] as const).map((target) => (
+                  <button
+                    key={target}
+                    type="button"
+                    onClick={() => changeSection(target)}
+                    className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                      section === target
+                        ? "bg-[var(--color-primary-light)] text-white"
+                        : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] border border-[var(--color-border-subtle)]"
+                    }`}
+                  >
+                    {target === "orders"
+                      ? tr("Orders", "الطلبات")
+                      : target === "catalog"
+                        ? tr("Catalog", "الكتالوج")
+                        : tr("Customers", "العملاء")}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setGlobalSearch("")}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)] transition-colors"
+                >
+                  <i className="bi bi-x-lg text-[10px]" aria-hidden="true" />
+                  <span>{tr("Clear", "مسح")}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           <div key={section} className="space-y-4 sm:space-y-6 animate-in fade-in duration-200">
             {section === "overview" && (
               <>
-                <KpiStrip />
-                <OverviewPanel />
+                <KpiStrip
+                  range={overviewRange}
+                  onRangeChange={setOverviewRange}
+                  analytics={overviewAnalytics}
+                  onNavigate={changeSection}
+                />
+                <OverviewPanel
+                  range={overviewRange}
+                  analytics={overviewAnalytics}
+                  onNavigate={changeSection}
+                />
               </>
             )}
 
@@ -242,14 +319,14 @@ function DashboardWorkspaceShell({
                   externalFilter={globalSearch}
                   storeOwnerUid={effectiveDashboardUid}
                 />
-                <Discounts />
+                <Discounts externalFilter={globalSearch} />
                 <WholesalerPanel />
               </>
             )}
 
             {section === "finance" && <FinancePanel />}
 
-            {section === "customers" && <CustomersPanel />}
+            {section === "customers" && <CustomersPanel externalFilter={globalSearch} />}
 
             {section === "store" && (
               <>

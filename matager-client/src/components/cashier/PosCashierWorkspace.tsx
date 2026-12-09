@@ -55,7 +55,7 @@ import { CashierOrderPanel } from "./CashierOrderPanel";
 export function PosCashierWorkspace() {
     const searchParams = useSearchParams();
     const rawStoreParam = searchParams.get("storeId") || searchParams.get("store");
-    const { user: authUser, activeStoreId } = useAuth();
+    const { user: authUser, activeStoreId, isAuthenticated, isLoading: authLoading } = useAuth();
 
     const [authUid, setAuthUid] = useState<string>("");
     const [overrideStoreUid, setOverrideStoreUid] = useState<string>("");
@@ -146,12 +146,14 @@ export function PosCashierWorkspace() {
     const [incomingOnlineOrder, setIncomingOnlineOrder] = useState<any>(null);
     const [onlineFastCartOrders, setOnlineFastCartOrders] = useState<any[]>([]);
 
-    const loadProducts = useCallback(async () => {
+    const loadProducts = useCallback(async (targetUid?: string) => {
+        const effectiveUid = targetUid || storeUid;
+        if (!effectiveUid) return;
         setLoadingProducts(true);
         setProductsError(null);
         try {
             const { posProducts: livePos, storefrontOnlyProducts } =
-                await fetchCashierStoreProducts(storeUid);
+                await fetchCashierStoreProducts(effectiveUid);
             setPosProducts(livePos);
             setStorefrontProducts(storefrontOnlyProducts);
         } catch (err: any) {
@@ -162,8 +164,9 @@ export function PosCashierWorkspace() {
     }, [storeUid]);
 
     useEffect(() => {
-        loadProducts();
-    }, [loadProducts]);
+        if (authLoading && !verifiedMember) return;
+        void loadProducts();
+    }, [loadProducts, isAuthenticated, authLoading, verifiedMember]);
 
     useEffect(() => {
         let alive = true;
@@ -227,7 +230,7 @@ export function PosCashierWorkspace() {
             window.removeEventListener("matager:new_order", handleStorefrontOrder);
             channel?.close();
         };
-    }, [storeUid, verifiedMember]);
+    }, [storeUid, verifiedMember, isAuthenticated, authLoading]);
 
     const handleImportSingleProduct = async (product: CashierProduct) => {
         setImportingId(product.id);
@@ -316,6 +319,7 @@ export function PosCashierWorkspace() {
         setRightSubView("checkout");
         setRightStep(1);
         setIsShiftOpen(true);
+        void loadProducts(resolvedStore);
 
         const shiftSession = await openPosShift(resolvedStore, {
             terminalId: nextTerminalId,

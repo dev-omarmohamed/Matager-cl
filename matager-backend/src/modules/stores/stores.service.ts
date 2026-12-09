@@ -107,7 +107,7 @@ export class StoresService {
   }
 
   async getStoreOverview(storeId: string) {
-    const [store, products, orders, subs, branches, team] = await Promise.all([
+    const [store, products, orders, subs, branches, team, posTerminals, discounts] = await Promise.all([
       this.firestore.getById<any>(FIRESTORE_COLLECTIONS.STORES, storeId),
       this.firestore.query<any>(FIRESTORE_COLLECTIONS.PRODUCTS, {
         filters: [{ field: 'storeId', op: '==', value: storeId }],
@@ -129,18 +129,65 @@ export class StoresService {
         filters: [{ field: 'storeId', op: '==', value: storeId }],
         limit: 100,
       }),
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.POS_TERMINALS, {
+        filters: [{ field: 'storeId', op: '==', value: storeId }],
+        limit: 50,
+      }),
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.PROMO_CODES, {
+        filters: [{ field: 'storeId', op: '==', value: storeId }],
+        limit: 100,
+      }),
     ]);
 
     if (!store) throw new NotFoundException('Store not found');
 
     const activeProducts = products.filter((p) => !p.deletedAt && !p.isDraft);
-    const nonCancelledOrders = orders.filter((o) => String(o.status).toUpperCase() !== 'CANCELLED');
+    const lowStockCount = activeProducts.filter((p) => {
+      const qty = Number(p.stockQty ?? p.stock ?? 0);
+      return qty > 0 && qty <= 5;
+    }).length;
+    const outOfStockCount = activeProducts.filter((p) => Number(p.stockQty ?? p.stock ?? 0) <= 0).length;
+    const inventoryValue = activeProducts.reduce(
+      (acc, p) => acc + Math.max(0, Number(p.price || 0)) * Math.max(0, Number(p.stockQty ?? p.stock ?? 0)),
+      0,
+    );
+
+    const statusOf = (o: any) => String(o.status || 'PENDING').toUpperCase();
+    const cancelledOrders = orders.filter((o) => ['CANCELLED', 'CANCELED', 'RETURNED'].includes(statusOf(o)));
+    const nonCancelledOrders = orders.filter((o) => !['CANCELLED', 'CANCELED', 'RETURNED'].includes(statusOf(o)));
+    const pendingOrdersCount = orders.filter((o) => statusOf(o) === 'PENDING').length;
+    const fulfilledOrdersCount = nonCancelledOrders.filter((o) =>
+      ['DELIVERED', 'COMPLETED'].includes(statusOf(o)),
+    ).length;
+    const fulfillmentRate =
+      nonCancelledOrders.length > 0
+        ? Math.round((fulfilledOrdersCount / nonCancelledOrders.length) * 100)
+        : 0;
+
     const totalRevenue = nonCancelledOrders.reduce((acc, o) => acc + Number(o.totalAmount || o.amount || 0), 0);
     const posOrders = nonCancelledOrders.filter((o) => String(o.channel || '').toUpperCase() === 'POS');
+    const onlineOrdersList = nonCancelledOrders.filter((o) => String(o.channel || '').toUpperCase() !== 'POS');
     const totalPosRevenue = posOrders.reduce((acc, o) => acc + Number(o.totalAmount || o.amount || 0), 0);
-    const uniqueCustomers = new Set(
-      orders.map((o) => o.customerPhone || o.customerEmail || o.customerName).filter(Boolean),
-    ).size;
+    const onlineRevenue = onlineOrdersList.reduce((acc, o) => acc + Number(o.totalAmount || o.amount || 0), 0);
+
+    const customerOrderCounts = new Map<string, number>();
+    for (const o of orders) {
+      const key = String(o.customerPhone || o.customerEmail || o.customerName || '')
+        .trim()
+        .toLowerCase();
+      if (key) {
+        customerOrderCounts.set(key, (customerOrderCounts.get(key) || 0) + 1);
+      }
+    }
+    const uniqueCustomers = customerOrderCounts.size;
+    const repeatCustomersCount = Array.from(customerOrderCounts.values()).filter((c) => c > 1).length;
+
+    const activePosCount = posTerminals.filter(
+      (t) => !t.deletedAt && String(t.status || 'ACTIVE').toUpperCase() === 'ACTIVE',
+    ).length;
+    const activeDiscountsCount = discounts.filter(
+      (d) => d.isActive !== false && String(d.status || 'ACTIVE').toUpperCase() === 'ACTIVE',
+    ).length;
 
     return {
       store,
@@ -155,6 +202,19 @@ export class StoresService {
           nonCancelledOrders.length > 0 ? Math.round(totalRevenue / nonCancelledOrders.length) : 0,
         totalPosRevenue,
         totalPosOrders: posOrders.length,
+        onlineRevenue,
+        onlineOrders: onlineOrdersList.length,
+        pendingOrdersCount,
+        fulfilledOrdersCount,
+        cancelledOrdersCount: cancelledOrders.length,
+        fulfillmentRate,
+        lowStockCount,
+        outOfStockCount,
+        inventoryValue: Math.round(inventoryValue),
+        repeatCustomersCount,
+        activePosCount,
+        totalPosCount: posTerminals.filter((t) => !t.deletedAt).length,
+        activeDiscountsCount,
         activeTeamCount: team.filter((t) => String(t.status || '').toUpperCase() === 'ACTIVE').length,
       },
     };

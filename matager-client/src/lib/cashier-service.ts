@@ -766,20 +766,41 @@ export async function fetchCashierStoreProducts(storeUid: string): Promise<{
     const bySku = new Set<string>();
 
     // 1. Authoritative Backend API
-    if (getAccessToken() && cleanUid) {
-        try {
-            const sid = encodeURIComponent(toBackendStoreId(storeUid || cleanUid));
-            const res = await apiClient.get<any>(`/stores/${sid}/products?limit=500`);
-            const items = Array.isArray(res?.items) ? res.items : Array.isArray(res) ? res : [];
-            for (const raw of items) {
-                const parsed = normalizeProductRecord(String(raw.id || ""), raw);
-                if (parsed) {
-                    byId.set(parsed.id, parsed);
-                    if (parsed.sku) bySku.add(parsed.sku.toLowerCase());
+    let loadedFromBackend = false;
+    if (cleanUid) {
+        const sid = encodeURIComponent(toBackendStoreId(storeUid || cleanUid));
+        if (getAccessToken()) {
+            try {
+                const res = await apiClient.get<any>(`/stores/${sid}/products?limit=1000`);
+                const items = Array.isArray(res?.items) ? res.items : Array.isArray(res) ? res : [];
+                for (const raw of items) {
+                    const parsed = normalizeProductRecord(String(raw.id || ""), raw);
+                    if (parsed) {
+                        byId.set(parsed.id, parsed);
+                        if (parsed.sku) bySku.add(parsed.sku.toLowerCase());
+                    }
                 }
+                loadedFromBackend = true;
+            } catch {
+                // Fall through to public storefront / RTDB merge
             }
-        } catch {
-            // Fall through to RTDB merge
+        }
+
+        // Fallback to public store catalog if no JWT access token yet (or authenticated call failed)
+        if (!loadedFromBackend) {
+            try {
+                const pub = await apiClient.get<any>(`/stores/public/${sid}`, { skipAuth: true });
+                const items = Array.isArray(pub?.products) ? pub.products : [];
+                for (const raw of items) {
+                    const parsed = normalizeProductRecord(String(raw.id || ""), raw);
+                    if (parsed) {
+                        byId.set(parsed.id, parsed);
+                        if (parsed.sku) bySku.add(parsed.sku.toLowerCase());
+                    }
+                }
+            } catch {
+                // Fall through to RTDB merge
+            }
         }
     }
 
