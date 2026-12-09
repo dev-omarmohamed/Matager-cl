@@ -36,6 +36,7 @@ import {
   ForgotPasswordDto,
   LoginDto,
   RegisterCashierDto,
+  RegisterCustomerDto,
   RegisterStoreOwnerDto,
   RegisterWholesalerDto,
   RequestEmailVerificationDto,
@@ -453,6 +454,74 @@ export class AuthService {
       };
     } catch (err) {
       this.logger.error('Firestore store initialization failed; rolling back Firebase Auth user');
+      await this.firebaseAdmin.auth.deleteUser(uid).catch(() => null);
+      throw err;
+    }
+  }
+
+  async registerCustomer(
+    dto: RegisterCustomerDto,
+    meta?: { userAgent?: string; ipAddress?: string; locale?: 'en' | 'ar' },
+  ): Promise<AuthSessionResponse> {
+    const email = dto.email.trim().toLowerCase();
+    const existing = await this.firestore.findOne(FIRESTORE_COLLECTIONS.USERS, 'email', email);
+    if (existing) {
+      throw new ConflictException('An account with this email already exists');
+    }
+
+    const uid = await this.createFirebaseAuthUser({
+      email,
+      password: dto.password,
+      displayName: dto.name.trim(),
+      role: UserRole.CUSTOMER,
+    });
+
+    try {
+      const now = new Date().toISOString();
+      const userDoc = {
+        id: uid,
+        email,
+        name: dto.name.trim(),
+        phone: dto.phone?.trim() || null,
+        role: UserRole.CUSTOMER,
+        status: AccountStatus.ACTIVE,
+        emailVerified: false,
+        preferredLocale: meta?.locale || 'en',
+        registeredStoreId: dto.storeId || null,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      await this.firestore.set(FIRESTORE_COLLECTIONS.USERS, uid, userDoc);
+
+      const tokens = await this.issueSession(
+        {
+          id: uid,
+          email,
+          name: userDoc.name,
+          role: UserRole.CUSTOMER,
+        },
+        {
+          userAgent: meta?.userAgent,
+          ipAddress: meta?.ipAddress,
+          surface: 'storefront',
+          rememberDevice: true,
+        },
+      );
+
+      return {
+        ...tokens,
+        user: {
+          id: uid,
+          email,
+          name: userDoc.name,
+          role: UserRole.CUSTOMER,
+          emailVerified: false,
+          storeId: dto.storeId || null,
+        },
+      };
+    } catch (err) {
+      this.logger.error('Firestore customer registration failed; rolling back Firebase Auth user');
       await this.firebaseAdmin.auth.deleteUser(uid).catch(() => null);
       throw err;
     }

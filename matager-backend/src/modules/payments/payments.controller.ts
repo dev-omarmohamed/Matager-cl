@@ -23,6 +23,13 @@ class InitiatePaymentDto {
   @IsOptional() @IsIn(['en', 'ar']) display?: 'en' | 'ar';
 }
 
+class SubmitManualTransferDto {
+  @IsString() orderId!: string;
+  @IsString() reference!: string;
+  @IsOptional() @IsString() proofUrl?: string;
+  @IsOptional() @IsString() note?: string;
+}
+
 @ApiTags('Payments (Kashier Gateway)')
 @Controller('payments')
 export class PaymentsController {
@@ -42,6 +49,13 @@ export class PaymentsController {
       redirectUrl: dto.redirectUrl,
       display: dto.display,
     });
+  }
+
+  @Public()
+  @Post('manual-transfer')
+  @ApiOperation({ summary: 'Submit InstaPay or Bank Transfer reference for merchant verification (never auto-marks paid)' })
+  manualTransfer(@Body() dto: SubmitManualTransferDto) {
+    return this.paymentsService.submitManualTransfer(dto);
   }
 
   @Public()

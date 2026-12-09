@@ -3,6 +3,12 @@ import { FIRESTORE_COLLECTIONS, StoreStatus } from '../../common/enums/domain.en
 import { FirestoreService } from '../../infrastructure/firebase/firestore.service';
 import { CacheService } from '../cache/cache.service';
 import { FeatureConfigService } from '../feature-config/feature-config.service';
+import {
+  isProductStorefrontVisible,
+  isStorePubliclyActive,
+  sanitizePublicStore,
+  sanitizePublicStoreSummary,
+} from '../storefront/utils/storefront-sanitizer.util';
 
 @Injectable()
 export class StoresService {
@@ -21,7 +27,7 @@ export class StoresService {
       filters: [{ field: 'status', op: 'in', value: [StoreStatus.ACTIVE, StoreStatus.TRIAL, 'Active', 'Trial'] }],
       limit: 50,
     });
-    const active = all.filter((s) => !s.deletedAt);
+    const active = all.filter((s) => isStorePubliclyActive(s)).map((s) => sanitizePublicStoreSummary(s));
     await this.cache.set(cacheKey, active, 60);
     return active;
   }
@@ -71,6 +77,7 @@ export class StoresService {
           const ownerL = String(s.ownerId || '').toLowerCase();
           const subL = String(s.subdomain || '').toLowerCase();
           const subSlug = subL.split('.')[0];
+          const customDomL = String(s.storefrontConfig?.customDomain || '').toLowerCase();
           return (
             idL === keyLower ||
             idL === cleanLower ||
@@ -81,37 +88,43 @@ export class StoresService {
             ownerL === cleanLower ||
             subL === keyLower ||
             subL === cleanLower ||
+            (customDomL && (customDomL === keyLower || customDomL === cleanLower)) ||
             (subSlug && (subSlug === keyLower || subSlug === cleanLower))
           );
         }) || null;
     }
 
-    if (!store || store.deletedAt) {
-      throw new NotFoundException(`Store "${storeKey}" was not found`);
+    if (!isStorePubliclyActive(store)) {
+      throw new NotFoundException(`Store "${storeKey}" was not found or is not publicly available`);
     }
 
-    const products = await this.firestore.query<any>(FIRESTORE_COLLECTIONS.PRODUCTS, {
-      filters: [{ field: 'storeId', op: '==', value: store.id }],
-      limit: 1000,
-    });
+    const [products, branches, trackingPixels] = await Promise.all([
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.PRODUCTS, {
+        filters: [{ field: 'storeId', op: '==', value: store.id }],
+        limit: 1000,
+      }),
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.BRANCHES, {
+        filters: [{ field: 'storeId', op: '==', value: store.id }],
+        limit: 50,
+      }),
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.TRACKING_PIXELS, {
+        filters: [{ field: 'storeId', op: '==', value: store.id }],
+        limit: 20,
+      }),
+    ]);
 
-    const visibleProducts = products.filter(
-      (p) =>
-        !p.deletedAt &&
-        !p.isDraft &&
-        p.isActive !== false &&
-        ['BOTH', 'STOREFRONT', 'both', 'storefront'].includes(String(p.sellingChannel || 'BOTH')),
-    );
+    const visibleProducts = products.filter((p) => isProductStorefrontVisible(p));
 
     const storefrontFeatures = this.featureConfig
       ? await this.featureConfig.getPublicStorefrontFeatures(store.id)
       : undefined;
 
-    const payload = {
-      ...store,
+    const payload = sanitizePublicStore(store, {
       products: visibleProducts,
-      ...(storefrontFeatures ? { storefrontFeatures } : {}),
-    };
+      branches,
+      trackingPixels,
+      storefrontFeatures,
+    });
     await this.cache.set(cacheKey, payload, 60);
     return payload;
   }

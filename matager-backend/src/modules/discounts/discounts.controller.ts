@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsNumber, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import { Throttle } from '@nestjs/throttler';
 import { Public, StoreRoles } from '../../common/decorators/auth.decorators';
 import { StoreAccessGuard } from '../../common/guards/store-access.guard';
 import { FIRESTORE_COLLECTIONS, UserRole } from '../../common/enums/domain.enums';
@@ -62,13 +63,19 @@ export class DiscountsController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Post('validate')
   @ApiOperation({ summary: 'Validate a promo code and preview discount amount' })
   async validate(@Param('storeId') storeId: string, @Body() dto: ValidateDiscountDto) {
     const clean = storeId.replace(/^store_/, '').trim();
+    const prefixed = storeId.startsWith('store_') ? storeId : `store_${clean}`;
     const store =
       (await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.STORES, storeId)) ||
-      (await this.firestore.findOne<any>(FIRESTORE_COLLECTIONS.STORES, 'legacyId', clean));
+      (await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.STORES, clean)) ||
+      (await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.STORES, prefixed)) ||
+      (await this.firestore.findOne<any>(FIRESTORE_COLLECTIONS.STORES, 'legacyId', clean)) ||
+      (await this.firestore.findOne<any>(FIRESTORE_COLLECTIONS.STORES, 'subdomain', storeId.toLowerCase())) ||
+      (await this.firestore.findOne<any>(FIRESTORE_COLLECTIONS.STORES, 'subdomain', clean.toLowerCase()));
     return this.discountsService.validateCode(store?.id || storeId, dto.code, dto.subtotal);
   }
 

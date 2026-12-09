@@ -44,12 +44,21 @@ export const StorefrontDeliveryTab: React.FC = () => {
   const [universalCart, setUniversalCart] = useState(true);
   const [domain, setDomain] = useState("");
   const [theme, setTheme] = useState("midnight");
+  const [brandColor, setBrandColor] = useState("#0083FE");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [announcementEnabled, setAnnouncementEnabled] = useState(false);
+  const [announcementEn, setAnnouncementEn] = useState("");
+  const [announcementAr, setAnnouncementAr] = useState("");
 
   /* ─── Payments & Delivery ─── */
   const [onlinePayments, setOnlinePayments] = useState({
     cod: true,
     kashier: true,
     wallet: true,
+    instapay: false,
+    bankTransfer: false,
+    instapayHandle: "",
+    codFee: 0,
   });
   const [carriers, setCarriers] = useState({
     bosta: true,
@@ -72,6 +81,13 @@ export const StorefrontDeliveryTab: React.FC = () => {
     if (sf.mode === "fastCart" || sf.mode === "gallery") setMode(sf.mode);
     if (typeof sf.universalCart === "boolean") setUniversalCart(sf.universalCart);
     if (typeof sf.theme === "string") setTheme(sf.theme);
+    if (typeof sf.brandColor === "string") setBrandColor(sf.brandColor);
+    if (typeof sf.whatsappNumber === "string") setWhatsappNumber(sf.whatsappNumber);
+    if (sf.announcementBar && typeof sf.announcementBar === "object") {
+      setAnnouncementEnabled(Boolean(sf.announcementBar.enabled));
+      setAnnouncementEn(String(sf.announcementBar.textEn || ""));
+      setAnnouncementAr(String(sf.announcementBar.textAr || ""));
+    }
 
     setDomain(String(sf.customDomain || storeRecord?.subdomain || storeConfig.subdomain || ""));
 
@@ -89,6 +105,10 @@ export const StorefrontDeliveryTab: React.FC = () => {
         cod: ff.onlinePayments.cod !== false,
         kashier: ff.onlinePayments.kashier !== false,
         wallet: ff.onlinePayments.wallet !== false,
+        instapay: Boolean(ff.onlinePayments.instapay),
+        bankTransfer: Boolean(ff.onlinePayments.bankTransfer),
+        instapayHandle: String(ff.onlinePayments.instapayHandle || ""),
+        codFee: Number(ff.onlinePayments.codFee || 0),
       });
     }
 
@@ -148,6 +168,13 @@ export const StorefrontDeliveryTab: React.FC = () => {
           universalCart,
           customDomain: trimmedDomain,
           theme,
+          brandColor,
+          whatsappNumber: whatsappNumber.trim() || undefined,
+          announcementBar: {
+            enabled: announcementEnabled,
+            textEn: announcementEn.trim(),
+            textAr: announcementAr.trim(),
+          },
           carriers,
         },
         fulfillmentConfig: {
@@ -278,9 +305,9 @@ export const StorefrontDeliveryTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Storefront Theme */}
-      <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 space-y-3">
-        <p className={eyebrow}>{tr("Storefront Visual Theme", "قالب وتصميم المتجر")}</p>
+      {/* Storefront Theme & Brand Accent */}
+      <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 space-y-4">
+        <p className={eyebrow}>{tr("Storefront Visual Theme & Branding", "قالب المتجر والهوية البصرية")}</p>
         <div role="radiogroup" className="grid gap-3 sm:grid-cols-3">
           {themes.map((th) => {
             const on = theme === th.id;
@@ -304,6 +331,74 @@ export const StorefrontDeliveryTab: React.FC = () => {
             );
           })}
         </div>
+
+        <div className={`pt-3 border-t ${divider} grid gap-3 sm:grid-cols-2`}>
+          <label className="block">
+            <span className="block text-xs font-bold text-[var(--color-text-primary)] mb-1">
+              {tr("Brand Accent Color", "اللون الرئيسي للعلامة التجارية")}
+            </span>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={brandColor}
+                onChange={(e) => setBrandColor(e.target.value)}
+                className="w-10 h-9 rounded-lg border border-[var(--color-border-subtle)] bg-transparent cursor-pointer"
+              />
+              <input
+                type="text"
+                dir="ltr"
+                value={brandColor}
+                onChange={(e) => setBrandColor(e.target.value)}
+                className={`${inputCls} flex-1`}
+              />
+            </div>
+          </label>
+
+          <label className="block">
+            <span className="block text-xs font-bold text-[var(--color-text-primary)] mb-1">
+              {tr("Storefront WhatsApp Support Number", "رقم واتساب خدمة عملاء المتجر")}
+            </span>
+            <input
+              type="tel"
+              dir="ltr"
+              value={whatsappNumber}
+              onChange={(e) => setWhatsappNumber(e.target.value)}
+              placeholder="+20 100 000 0000"
+              className={inputCls}
+            />
+          </label>
+        </div>
+
+        <div className={`pt-3 border-t ${divider} space-y-2.5`}>
+          <SettingRow
+            title={tr("Promotional Announcement Bar", "شريط الإعلانات الترويجي")}
+            desc={tr(
+              "Show a top banner above your storefront header for offers or shipping notices.",
+              "عرض شريط إعلاني أعلى المتجر للعروض أو تنبيهات الشحن.",
+            )}
+            checked={announcementEnabled}
+            onChange={setAnnouncementEnabled}
+          />
+          {announcementEnabled && (
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <input
+                type="text"
+                value={announcementEn}
+                onChange={(e) => setAnnouncementEn(e.target.value)}
+                placeholder={tr("English announcement text", "نص الإعلان بالإنجليزية")}
+                className={inputCls}
+              />
+              <input
+                type="text"
+                dir="rtl"
+                value={announcementAr}
+                onChange={(e) => setAnnouncementAr(e.target.value)}
+                placeholder={tr("Arabic announcement text", "نص الإعلان بالعربية")}
+                className={inputCls}
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Online Payments, Carriers & Delivery Zones */}
@@ -316,7 +411,9 @@ export const StorefrontDeliveryTab: React.FC = () => {
               [
                 ["cod", tr("Cash on Delivery (COD)", "الدفع عند الاستلام (COD)"), tr("Collect cash upon courier delivery", "تحصيل نقدي عبر مندوب الشحن")],
                 ["kashier", tr("Kashier Cards & Online Payment", "الدفع بالبطاقات عبر كاشير (Kashier)"), tr("Visa, Mastercard & Meeza via signed HPP", "فيزا وماستركارد وميزة بربط آمن")],
-                ["wallet", tr("Mobile Wallets / InstaPay", "المحافظ الإلكترونية / إنستاباي"), tr("Vodafone Cash, Orange Cash & InstaPay", "فودافون كاش وأورنج كاش وإنستاباي")],
+                ["wallet", tr("Mobile Wallets", "المحافظ الإلكترونية"), tr("Vodafone Cash & Orange Cash via Kashier", "فودافون كاش وأورنج كاش عبر كاشير")],
+                ["instapay", tr("InstaPay Manual Transfer", "تحويل إنستاباي (مراجعة يدوية)"), tr("Requires merchant confirmation before marking paid", "يتطلب تأكيد التاجر قبل اعتماد السداد")],
+                ["bankTransfer", tr("Bank Transfer", "التحويل البنكي"), tr("Customer provides transfer reference for review", "يرسل العميل مرجع التحويل للمراجعة")],
               ] as const
             ).map(([key, title, desc]) => (
               <div

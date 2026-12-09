@@ -42,7 +42,9 @@ export class DiscountsService {
       usedCount: 0,
       minOrderAmount: data.minOrderAmount ?? null,
       endsAt: data.expiresAt || null,
+      expiresAt: data.expiresAt || null,
       status: 'ACTIVE',
+      isActive: true,
     });
   }
 
@@ -56,10 +58,12 @@ export class DiscountsService {
       limit: 1,
     });
     const promo = list[0];
-    if (!promo || promo.status !== 'ACTIVE') {
+    const isActive = promo && (promo.status === 'ACTIVE' || (promo.status === undefined && promo.isActive === true));
+    if (!promo || !isActive) {
       throw new NotFoundException('Promo code is invalid or inactive');
     }
-    if (promo.endsAt && new Date(promo.endsAt).getTime() < Date.now()) {
+    const expiry = promo.endsAt || promo.expiresAt;
+    if (expiry && new Date(expiry).getTime() < Date.now()) {
       throw new BadRequestException('Promo code has expired');
     }
     if (Number(promo.usedCount || 0) >= Number(promo.usageLimit || 100)) {
@@ -118,8 +122,14 @@ export class DiscountsService {
     if (data.value !== undefined) patch.discountValue = Number(data.value);
     if (data.maxUsage !== undefined) patch.usageLimit = Number(data.maxUsage);
     if (data.minOrderAmount !== undefined) patch.minOrderAmount = Number(data.minOrderAmount);
-    if (data.expiresAt !== undefined) patch.endsAt = data.expiresAt;
-    if (data.status !== undefined) patch.status = data.status;
+    if (data.expiresAt !== undefined) {
+      patch.endsAt = data.expiresAt;
+      patch.expiresAt = data.expiresAt;
+    }
+    if (data.status !== undefined) {
+      patch.status = data.status;
+      patch.isActive = String(data.status).toUpperCase() === 'ACTIVE';
+    }
 
     await this.firestore.update(FIRESTORE_COLLECTIONS.PROMO_CODES, existing.id, patch);
     return this.firestore.getById(FIRESTORE_COLLECTIONS.PROMO_CODES, existing.id);

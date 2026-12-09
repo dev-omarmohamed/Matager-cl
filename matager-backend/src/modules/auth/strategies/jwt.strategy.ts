@@ -71,6 +71,8 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       role: (user.role as UserRole) || UserRole.STORE_OWNER,
       storeIds: Array.isArray(user.storeIds) ? user.storeIds : user.storeId ? [user.storeId] : [],
       wholesalerId: user.wholesalerId ?? null,
+      adminRoleId: user.adminRoleId ?? null,
+      adminPermissions: Array.isArray(user.adminPermissions) ? user.adminPermissions : undefined,
     };
   }
 }

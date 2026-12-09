@@ -9,6 +9,8 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { StoreRoles } from '../../common/decorators/auth.decorators';
+import { UserRole } from '../../common/enums/domain.enums';
 import { StoreAccessGuard } from '../../common/guards/store-access.guard';
 import { GenerateReportDto } from './dto/report.dto';
 import { ReportsService } from './reports.service';
@@ -37,6 +39,7 @@ export class ReportsController {
   }
 
   @Post('export/excel')
+  @StoreRoles(UserRole.STORE_OWNER, UserRole.MANAGER, UserRole.FINANCE)
   @ApiOperation({
     summary: 'Generate and download a formatted multi-sheet Excel (.xlsx) report',
   })
@@ -53,6 +56,7 @@ export class ReportsController {
   }
 
   @Post('export/pdf')
+  @StoreRoles(UserRole.STORE_OWNER, UserRole.MANAGER, UserRole.FINANCE)
   @ApiOperation({
     summary: 'Generate and download a formatted PDF (.pdf) report',
   })

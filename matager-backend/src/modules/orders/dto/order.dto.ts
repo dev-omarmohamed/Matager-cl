@@ -23,13 +23,39 @@ export class OrderItemInputDto {
   @ApiPropertyOptional() @IsOptional() @IsString() color?: string;
 }
 
+export class StructuredShippingAddressDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() governorate?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() city?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() district?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() street?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() building?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() floor?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() apartment?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() landmark?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() instructions?: string;
+}
+
 export class CreateStorefrontOrderDto {
   @ApiProperty() @IsString() customerName!: string;
   @ApiProperty() @IsString() customerPhone!: string;
   @ApiPropertyOptional() @IsOptional() @IsString() customerEmail?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() shippingAddress?: string;
-  @ApiProperty({ default: 'Cash' }) @IsString() paymentMethod!: string;
+  @ApiPropertyOptional({ type: StructuredShippingAddressDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => StructuredShippingAddressDto)
+  shippingAddressDetails?: StructuredShippingAddressDto;
+  @ApiPropertyOptional({ enum: ['DELIVERY', 'PICKUP'] })
+  @IsOptional()
+  @IsIn(['DELIVERY', 'PICKUP'])
+  deliveryMethod?: 'DELIVERY' | 'PICKUP';
+  @ApiPropertyOptional() @IsOptional() @IsString() deliveryZoneId?: string;
+  @ApiProperty({ default: 'Cash on Delivery' }) @IsString() paymentMethod!: string;
   @ApiPropertyOptional() @IsOptional() @IsString() promoCode?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() manualTransferReference?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() manualTransferProofUrl?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() giftMessage?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() notes?: string;
   @ApiProperty({ type: [OrderItemInputDto] })
   @IsArray()
   @ArrayMinSize(1)

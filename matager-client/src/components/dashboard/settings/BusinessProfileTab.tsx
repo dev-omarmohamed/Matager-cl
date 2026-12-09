@@ -4,7 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { useDash } from "@/lib/useDash";
-import { btnGhost, btnPrimary, divider, eyebrow, inputCls } from "../ui/styles";
+import { validateImageUpload } from "@/lib/validation";
+import { btnGhost, btnIcon, btnIconDanger, btnPrimary, divider, eyebrow, inputCls } from "../ui/styles";
+import { ImageEditorModal } from "../ui/ImageEditorModal";
 
 const REGIONAL_CURRENCIES: Array<{ code: string; label: string; arLabel: string; defaultVat: number }> = [
   { code: "EGP", label: "Egyptian Pound (EGP)", arLabel: "جنيه مصري (EGP)", defaultVat: 14 },
@@ -30,7 +32,7 @@ const STORE_CATEGORIES = [
 ];
 
 export const BusinessProfileTab: React.FC = () => {
-  const { tr } = useDash();
+  const { tr, isRtl } = useDash();
   const { storeRecord, storeConfig, storeId, updateStoreProfile } = useStoreOwnerData();
 
   const [name, setName] = useState("");
@@ -49,6 +51,7 @@ export const BusinessProfileTab: React.FC = () => {
   const [bannerUrl, setBannerUrl] = useState("");
 
   const [uploading, setUploading] = useState<"logo" | "banner" | null>(null);
+  const [editingAsset, setEditingAsset] = useState<{ kind: "logo" | "banner"; url: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -90,27 +93,43 @@ export const BusinessProfileTab: React.FC = () => {
   const handleUploadAsset = async (kind: "logo" | "banner", file?: File) => {
     if (!file) return;
     setFeedback(null);
+
+    const validationError = validateImageUpload(file, isRtl ? "ar" : "en");
+    if (validationError) {
+      setFeedback({ type: "err", text: validationError });
+      return;
+    }
+
     setUploading(kind);
     try {
-      const res = (await apiClient.upload(file, {
+      const res = await apiClient.upload(file, {
         storeId: storeId || undefined,
         folder: kind === "logo" ? "store-logos" : "store-banners",
-      })) as { url?: string } | null;
-      const url = res?.url || "";
-      if (url) {
-        if (kind === "logo") setLogoUrl(url);
-        else setBannerUrl(url);
+      });
+      const url = res?.publicUrl || res?.url || "";
+      if (!url) {
         setFeedback({
-          type: "ok",
+          type: "err",
           text: tr(
-            `${kind === "logo" ? "Logo" : "Banner"} uploaded. Click Save Changes to apply.`,
-            `تم رفع ${kind === "logo" ? "الشعار" : "البانر"}. اضغط حفظ التغييرات للتأكيد.`,
+            "Upload completed, but no image URL was returned by the server.",
+            "تم رفع الملف ولكن لم يتم استلام رابط الصورة من الخادم.",
           ),
         });
+        return;
       }
+      if (kind === "logo") setLogoUrl(url);
+      else setBannerUrl(url);
+      setFeedback({
+        type: "ok",
+        text: tr(
+          `${kind === "logo" ? "Logo" : "Banner"} uploaded. You can edit it or click Save Business Profile to apply.`,
+          `تم رفع ${kind === "logo" ? "الشعار" : "البانر"} بنجاح. يمكنك تعديله أو الضغط على حفظ بيانات المتجر للتأكيد.`,
+        ),
+      });
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : tr("Upload failed.", "تعذّر رفع الملف.");
       setFeedback({ type: "err", text: msg });
+      throw err;
     } finally {
       setUploading(null);
     }
@@ -150,8 +169,8 @@ export const BusinessProfileTab: React.FC = () => {
         address: address.trim() || undefined,
         currency,
         taxRate: parsedTax,
-        logoUrl: logoUrl.trim() || undefined,
-        bannerUrl: bannerUrl.trim() || undefined,
+        logoUrl: logoUrl.trim(),
+        bannerUrl: bannerUrl.trim(),
       });
       setFeedback({
         type: "ok",
@@ -262,39 +281,82 @@ export const BusinessProfileTab: React.FC = () => {
           <p className={eyebrow}>{tr("Brand Assets", "الهوية البصرية")}</p>
 
           <div className="space-y-3">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)]">
-              <div className="w-12 h-12 rounded-xl overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
-                {logoUrl ? (
-                  <img src={logoUrl} alt="Store logo" className="w-full h-full object-cover" />
-                ) : (
-                  <i className="bi bi-shop text-lg text-[var(--color-primary-light)]" aria-hidden="true" />
-                )}
+            <div className="p-3 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-2.5">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-xl overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+                  {logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt="Store logo"
+                      crossOrigin="anonymous"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <i className="bi bi-shop text-lg text-[var(--color-primary-light)]" aria-hidden="true" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-[var(--color-text-primary)]">{tr("Store Logo", "شعار المتجر")}</p>
+                  <p className="text-[10px] text-[var(--color-text-muted)]">PNG, JPG, WebP</p>
+                </div>
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const selected = e.target.files?.[0];
+                    e.target.value = "";
+                    void handleUploadAsset("logo", selected).catch(() => null);
+                  }}
+                />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={uploading === "logo"}
+                    onClick={() => logoInputRef.current?.click()}
+                    className={btnGhost}
+                  >
+                    <i className={`bi ${uploading === "logo" ? "bi-arrow-repeat animate-spin" : "bi-upload"}`} aria-hidden="true" />
+                    <span>{uploading === "logo" ? "..." : tr("Upload", "رفع")}</span>
+                  </button>
+                  {logoUrl && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={uploading === "logo"}
+                        onClick={() => setEditingAsset({ kind: "logo", url: logoUrl })}
+                        title={tr("Edit image", "تعديل الصورة")}
+                        aria-label={tr("Edit store logo", "تعديل شعار المتجر")}
+                        className={btnIcon}
+                      >
+                        <i className="bi bi-sliders2" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={uploading === "logo"}
+                        onClick={() => {
+                          setLogoUrl("");
+                          setFeedback({
+                            type: "ok",
+                            text: tr("Logo removed. Click Save Business Profile to apply.", "تمت إزالة الشعار. اضغط حفظ بيانات المتجر للتأكيد."),
+                          });
+                        }}
+                        title={tr("Remove logo", "إزالة الشعار")}
+                        aria-label={tr("Remove store logo", "إزالة شعار المتجر")}
+                        className={btnIconDanger}
+                      >
+                        <i className="bi bi-trash" aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-[var(--color-text-primary)]">{tr("Store Logo", "شعار المتجر")}</p>
-                <p className="text-[10px] text-[var(--color-text-muted)]">PNG, JPG, WebP</p>
-              </div>
-              <input
-                ref={logoInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={(e) => void handleUploadAsset("logo", e.target.files?.[0])}
-              />
-              <button
-                type="button"
-                disabled={uploading === "logo"}
-                onClick={() => logoInputRef.current?.click()}
-                className={btnGhost}
-              >
-                <i className="bi bi-upload" aria-hidden="true" />
-                <span>{uploading === "logo" ? "..." : tr("Upload", "رفع")}</span>
-              </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-2">
+            <div className="p-3 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-bold text-[var(--color-text-primary)]">{tr("Storefront Banner", "صورة غلاف المتجر")}</p>
                   <p className="text-[10px] text-[var(--color-text-muted)]">{tr("Recommended 1600×480", "المقاس الموصى به 1600×480")}</p>
                 </div>
@@ -303,21 +365,70 @@ export const BusinessProfileTab: React.FC = () => {
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   className="hidden"
-                  onChange={(e) => void handleUploadAsset("banner", e.target.files?.[0])}
+                  onChange={(e) => {
+                    const selected = e.target.files?.[0];
+                    e.target.value = "";
+                    void handleUploadAsset("banner", selected).catch(() => null);
+                  }}
                 />
-                <button
-                  type="button"
-                  disabled={uploading === "banner"}
-                  onClick={() => bannerInputRef.current?.click()}
-                  className={btnGhost}
-                >
-                  <i className="bi bi-image" aria-hidden="true" />
-                  <span>{uploading === "banner" ? "..." : tr("Upload", "رفع")}</span>
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={uploading === "banner"}
+                    onClick={() => bannerInputRef.current?.click()}
+                    className={btnGhost}
+                  >
+                    <i className={`bi ${uploading === "banner" ? "bi-arrow-repeat animate-spin" : "bi-image"}`} aria-hidden="true" />
+                    <span>{uploading === "banner" ? "..." : tr("Upload", "رفع")}</span>
+                  </button>
+                  {bannerUrl && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={uploading === "banner"}
+                        onClick={() => setEditingAsset({ kind: "banner", url: bannerUrl })}
+                        title={tr("Edit image", "تعديل الصورة")}
+                        aria-label={tr("Edit storefront banner", "تعديل صورة الغلاف")}
+                        className={btnIcon}
+                      >
+                        <i className="bi bi-sliders2" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={uploading === "banner"}
+                        onClick={() => {
+                          setBannerUrl("");
+                          setFeedback({
+                            type: "ok",
+                            text: tr("Banner removed. Click Save Business Profile to apply.", "تمت إزالة الغلاف. اضغط حفظ بيانات المتجر للتأكيد."),
+                          });
+                        }}
+                        title={tr("Remove banner", "إزالة الغلاف")}
+                        aria-label={tr("Remove storefront banner", "إزالة صورة الغلاف")}
+                        className={btnIconDanger}
+                      >
+                        <i className="bi bi-trash" aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
               {bannerUrl && (
-                <div className="h-20 rounded-lg overflow-hidden border border-[var(--color-border-subtle)]">
-                  <img src={bannerUrl} alt="Store banner" className="w-full h-full object-cover" />
+                <div className="relative group h-24 rounded-lg overflow-hidden border border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
+                  <img
+                    src={bannerUrl}
+                    alt="Store banner"
+                    crossOrigin="anonymous"
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setEditingAsset({ kind: "banner", url: bannerUrl })}
+                    className="absolute bottom-2 end-2 px-2.5 py-1 rounded-md bg-black/70 hover:bg-black/85 text-white text-[10px] font-bold inline-flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity"
+                  >
+                    <i className="bi bi-sliders2" aria-hidden="true" />
+                    <span>{tr("Edit Image", "تعديل الصورة")}</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -475,6 +586,26 @@ export const BusinessProfileTab: React.FC = () => {
           <span>{saving ? tr("Saving...", "جاري الحفظ...") : tr("Save Business Profile", "حفظ بيانات المتجر")}</span>
         </button>
       </div>
+      <ImageEditorModal
+        isOpen={Boolean(editingAsset)}
+        imageUrl={editingAsset?.url || ""}
+        title={
+          editingAsset?.kind === "logo"
+            ? tr("Edit Store Logo", "تعديل شعار المتجر")
+            : tr("Edit Storefront Banner", "تعديل صورة غلاف المتجر")
+        }
+        fileName={editingAsset?.kind === "logo" ? "store-logo" : "store-banner"}
+        recommendedSize={
+          editingAsset?.kind === "logo"
+            ? { width: 512, height: 512, label: "Logo (512×512)", labelAr: "شعار (512×512)" }
+            : { width: 1600, height: 480, label: "Banner (1600×480)", labelAr: "غلاف (1600×480)" }
+        }
+        onClose={() => setEditingAsset(null)}
+        onApply={async (editedFile) => {
+          if (!editingAsset) return;
+          await handleUploadAsset(editingAsset.kind, editedFile);
+        }}
+      />
     </form>
   );
 };

@@ -541,4 +541,53 @@ h1, h2, h3, h4, h5, h6 {
   background-color: var(--color-accent-violet);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   MATAGER POS THERMAL & A4 RECEIPT PRINT STYLES (58mm / 80mm / A4 + RTL)
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #pos-receipt-print-area,
+  #pos-receipt-print-area * {
+    visibility: visible !important;
+  }
+
+  #pos-receipt-print-area {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    font-family: "Cairo", "IBM Plex Sans Arabic", "Tajawal", Arial, sans-serif !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #pos-receipt-print-area[data-paper-width="58mm"] {
+    width: 58mm !important;
+    font-size: 10px !important;
+  }
+
+  #pos-receipt-print-area[data-paper-width="80mm"] {
+    width: 80mm !important;
+    font-size: 12px !important;
+  }
+
+  #pos-receipt-print-area[data-paper-width="A4"] {
+    width: 210mm !important;
+    padding: 14mm !important;
+    font-size: 13px !important;
+  }
+
+  .pos-no-print {
+    display: none !important;
+  }
+}
+
+
 

@@ -28,15 +28,41 @@ export class CatalogService {
       limit: 1000,
     });
 
-    let filtered = all.filter((p) => !p.deletedAt);
+    let filtered = all.filter((p) => !p.deletedAt && p.isActive !== false);
+    const normalizeChannel = (p: any) =>
+      String(p.sellingChannel || p.channel || 'BOTH')
+        .trim()
+        .toUpperCase();
+
     if (opts.channel === 'pos') {
-      filtered = filtered.filter((p) => ['BOTH', 'POS', 'both', 'pos'].includes(String(p.sellingChannel || 'BOTH')));
+      filtered = filtered.filter((p) => {
+        const ch = normalizeChannel(p);
+        return (
+          ch === 'BOTH' ||
+          ch === 'POS' ||
+          ch === 'CASHIER' ||
+          ch === 'ALL' ||
+          ch.includes('POS') ||
+          ch.includes('CASHIER')
+        );
+      });
     } else if (opts.channel === 'storefront') {
-      filtered = filtered.filter((p) =>
-        ['BOTH', 'STOREFRONT', 'both', 'storefront'].includes(String(p.sellingChannel || 'BOTH')),
-      );
+      filtered = filtered.filter((p) => {
+        const ch = normalizeChannel(p);
+        return (
+          ch === 'BOTH' ||
+          ch === 'STOREFRONT' ||
+          ch === 'ONLINE' ||
+          ch === 'ALL' ||
+          ch.includes('STOREFRONT') ||
+          ch.includes('ONLINE')
+        );
+      });
     } else if (opts.channel === 'storefront_only') {
-      filtered = filtered.filter((p) => String(p.sellingChannel || '').toUpperCase() === 'STOREFRONT');
+      filtered = filtered.filter((p) => {
+        const ch = normalizeChannel(p);
+        return ch === 'STOREFRONT' || ch === 'ONLINE';
+      });
     }
 
     if (opts.search) {
@@ -44,7 +70,10 @@ export class CatalogService {
       filtered = filtered.filter(
         (p) =>
           String(p.name || '').toLowerCase().includes(q) ||
+          String(p.nameAr || '').toLowerCase().includes(q) ||
           String(p.sku || '').toLowerCase().includes(q) ||
+          String(p.barcode || '').toLowerCase().includes(q) ||
+          (Array.isArray(p.barcodes) && p.barcodes.some((b: string) => String(b).toLowerCase().includes(q))) ||
           String(p.brand || '').toLowerCase().includes(q),
       );
     }
@@ -68,9 +97,12 @@ export class CatalogService {
     const created = await this.firestore.create(FIRESTORE_COLLECTIONS.PRODUCTS, {
       storeId,
       name: dto.name.trim(),
+      nameAr: dto.nameAr?.trim() || null,
       nameLower: dto.name.trim().toLowerCase(),
       slug,
       sku,
+      barcode: dto.barcode?.trim() || null,
+      barcodes: Array.isArray(dto.barcodes) ? dto.barcodes.map((b) => b.trim()).filter(Boolean) : [],
       brand: dto.brand || null,
       category: dto.category || dto.subCategory || dto.baseCategory || 'General',
       baseCategory: dto.baseCategory || null,
@@ -95,6 +127,14 @@ export class CatalogService {
       hidePrice: dto.hidePrice ?? false,
       askForPrice: dto.askForPrice ?? false,
       isDraft: dto.isDraft ?? false,
+      unitOfMeasure: dto.unitOfMeasure || 'piece',
+      unitConversions: dto.unitConversions || [],
+      branchStock: dto.branchStock || {},
+      damagedStockQty: 0,
+      minSellingPrice: dto.minSellingPrice ?? null,
+      taxExempt: dto.taxExempt ?? false,
+      taxRateOverride: dto.taxRateOverride ?? null,
+      lowStockThreshold: dto.lowStockThreshold ?? 5,
       isActive: true,
       deletedAt: null,
     });

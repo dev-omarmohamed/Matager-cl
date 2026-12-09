@@ -17,6 +17,34 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export const AUTH_SURFACES = ['dashboard', 'cashier', 'wholesaler', 'admin', 'storefront'] as const;
 export type AuthSurface = (typeof AUTH_SURFACES)[number];
 
+export class RegisterCustomerDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
+  name!: string;
+
+  @ApiProperty()
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty({ minLength: 8 })
+  @IsString()
+  @MinLength(8)
+  password!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MinLength(7)
+  phone?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  storeId?: string;
+}
+
 export class LoginDto {
   @ApiProperty({ example: 'mohamed@peacockstore.com' })
   @IsEmail()

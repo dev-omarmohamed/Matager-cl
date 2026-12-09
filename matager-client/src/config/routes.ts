@@ -10,6 +10,8 @@ export const APP_ROUTES = {
   dashboard: process.env.NEXT_PUBLIC_DASHBOARD_URL || "/dashboard",
   cashier: process.env.NEXT_PUBLIC_CASHIER_URL || "/cashier",
   superAdmin: process.env.NEXT_PUBLIC_SUPER_ADMIN_URL || "/admin",
+  marketplace: "/marketplace",
+  wholesaler: "/wholesaler",
   storefront: process.env.NEXT_PUBLIC_STOREFRONT_URL || "/storefront",
   staticStorefront: process.env.NEXT_PUBLIC_STOREFRONT_URL || "/storefront",
   verifyEmail: "/verify-email",

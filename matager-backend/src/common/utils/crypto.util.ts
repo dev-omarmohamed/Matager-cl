@@ -26,6 +26,24 @@ export function generateOpaqueToken(bytes = 48): string {
   return crypto.randomBytes(bytes).toString('base64url');
 }
 
+export function hmacSha256Base64Url(value: string, secret?: string): string {
+  const key =
+    secret ||
+    process.env.QR_SIGNING_SECRET ||
+    process.env.JWT_ACCESS_SECRET ||
+    'matager-qr-signing-dev-secret';
+  return crypto.createHmac('sha256', key).update(value).digest('base64url');
+}
+
+export function timingSafeEqualHex(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  try {
+    return crypto.timingSafeEqual(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+  } catch {
+    return false;
+  }
+}
+
 function resolveAesKey(hexKey?: string): Buffer {
   const keyStr =
     hexKey && /^[0-9a-fA-F]{64}$/.test(hexKey)

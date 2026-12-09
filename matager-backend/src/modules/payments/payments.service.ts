@@ -90,6 +90,19 @@ export class PaymentsService {
       ));
     if (!order) throw new NotFoundException('Order not found');
 
+    const orderStatus = String(order.status || '').toUpperCase();
+    const orderPaymentStatus = String(order.paymentStatus || '').toUpperCase();
+    if (
+      orderPaymentStatus === PaymentStatus.CAPTURED ||
+      orderStatus === OrderStatus.CANCELLED ||
+      orderStatus === OrderStatus.RETURNED ||
+      orderStatus === OrderStatus.VOIDED
+    ) {
+      throw new BadRequestException(
+        `Cannot initiate payment for order in status ${orderStatus} (payment: ${orderPaymentStatus})`,
+      );
+    }
+
     const amount = Number(order.totalAmount || order.amount || 0);
     if (amount <= 0) {
       throw new BadRequestException('Order total amount must be greater than zero');
@@ -138,6 +151,50 @@ export class PaymentsService {
     });
   }
 
+  async submitManualTransfer(params: {
+    orderId: string;
+    reference: string;
+    proofUrl?: string;
+    note?: string;
+  }) {
+    const order =
+      (await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.TRANSACTIONS, params.orderId)) ||
+      (await this.firestore.findOne<any>(
+        FIRESTORE_COLLECTIONS.TRANSACTIONS,
+        'orderNumber',
+        params.orderId,
+      ));
+    if (!order) throw new NotFoundException('Order not found');
+
+    const orderStatus = String(order.status || '').toUpperCase();
+    if ([OrderStatus.CANCELLED, OrderStatus.RETURNED, OrderStatus.VOIDED].includes(orderStatus as OrderStatus)) {
+      throw new BadRequestException('Cannot submit manual transfer for a cancelled or returned order');
+    }
+
+    const now = new Date().toISOString();
+    await this.firestore.update(FIRESTORE_COLLECTIONS.TRANSACTIONS, order.id, {
+      manualTransferStatus: 'PENDING_VERIFICATION',
+      manualTransferReference: params.reference.trim(),
+      manualTransferProofUrl: params.proofUrl?.trim() || null,
+      manualTransferNote: params.note?.trim() || null,
+      updatedAt: now,
+    });
+
+    return this.firestore.create(FIRESTORE_COLLECTIONS.PAYMENTS, {
+      storeId: order.storeId,
+      orderId: order.id,
+      orderNumber: order.orderNumber || order.id,
+      provider: 'MANUAL_TRANSFER',
+      status: PaymentStatus.PENDING,
+      verificationStatus: 'PENDING_VERIFICATION',
+      reference: params.reference.trim(),
+      proofUrl: params.proofUrl?.trim() || null,
+      amount: Number(order.totalAmount || order.amount || 0),
+      currency: String(order.currency || 'EGP').toUpperCase(),
+      checkoutUrl: null,
+    });
+  }
+
   async getPayment(paymentId: string) {
     const payment = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.PAYMENTS, paymentId);
     if (!payment) throw new NotFoundException('Payment not found');
@@ -148,7 +205,17 @@ export class PaymentsService {
     if (user.role === UserRole.SUPER_ADMIN || user.role === UserRole.FINANCE) return;
     if (!storeId) throw new ForbiddenException('Not authorized to access this payment');
     const store = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.STORES, storeId);
-    if (store && (store.ownerId === user.id || store.owner_id === user.id)) return;
+    if (store && !user.employeeId && (store.ownerId === user.id || store.owner_id === user.id)) return;
+    if (user.employeeId) {
+      if (user.scopedStoreId && user.scopedStoreId !== storeId) {
+        throw new ForbiddenException('You do not have permission to access this store payment');
+      }
+      const emp = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.EMPLOYEES, user.employeeId);
+      if (emp && emp.storeId === storeId && String(emp.status || '').toUpperCase() === AccountStatus.ACTIVE) {
+        return;
+      }
+      throw new ForbiddenException('You do not have permission to access this store payment');
+    }
     const employees = await this.firestore.query<any>(FIRESTORE_COLLECTIONS.EMPLOYEES, {
       filters: [
         { field: 'storeId', op: '==', value: storeId },
@@ -228,6 +295,56 @@ export class PaymentsService {
       }
 
       const now = new Date().toISOString();
+      const payRef = this.firestore.collection(FIRESTORE_COLLECTIONS.PAYMENTS).doc(payment.id);
+
+      // Cloud Firestore strictly requires all reads BEFORE any writes in a transaction.
+      let orderRef: admin.firestore.DocumentReference | null = null;
+      let nextOrderStatus: OrderStatus | null = null;
+      const productRestocks: Array<{ ref: admin.firestore.DocumentReference; nextQty: number }> = [];
+
+      if (payment.orderId) {
+        orderRef = this.firestore.collection(FIRESTORE_COLLECTIONS.TRANSACTIONS).doc(payment.orderId);
+        const orderSnap = await tx.get(orderRef);
+        const orderData = orderSnap?.exists ? orderSnap.data() : null;
+        const isPosOrder = String(orderData?.channel || '').toUpperCase() === 'POS';
+        nextOrderStatus =
+          verification.paymentStatus === PaymentStatus.CAPTURED
+            ? isPosOrder
+              ? OrderStatus.COMPLETED
+              : OrderStatus.ACCEPTED
+            : verification.paymentStatus === PaymentStatus.REFUNDED
+              ? OrderStatus.RETURNED
+              : OrderStatus.CANCELLED;
+
+        const prevStatus = String(orderData?.status || '').toUpperCase();
+        const terminal = new Set<string>([OrderStatus.CANCELLED, OrderStatus.RETURNED, OrderStatus.VOIDED]);
+        if (
+          orderData &&
+          !terminal.has(prevStatus) &&
+          (nextOrderStatus === OrderStatus.CANCELLED || nextOrderStatus === OrderStatus.RETURNED)
+        ) {
+          const restockQtyByProd = new Map<string, number>();
+          for (const item of orderData.items || []) {
+            if (item.productId) {
+              restockQtyByProd.set(
+                item.productId,
+                (restockQtyByProd.get(item.productId) || 0) +
+                  Number(item.baseUnitQuantity || item.quantity || 0),
+              );
+            }
+          }
+          for (const [prodId, qty] of restockQtyByProd.entries()) {
+            const pRef = this.firestore.collection(FIRESTORE_COLLECTIONS.PRODUCTS).doc(prodId);
+            const pSnap = await tx.get(pRef);
+            if (pSnap?.exists && !pSnap.data()?.deletedAt) {
+              const nextQty = Number(pSnap.data()?.stockQty || 0) + qty;
+              productRestocks.push({ ref: pRef, nextQty });
+            }
+          }
+        }
+      }
+
+      // All reads complete — execute atomic writes
       tx.set(eventRef, {
         provider: 'KASHIER',
         providerEventId: eventId,
@@ -236,7 +353,6 @@ export class PaymentsService {
         processedAt: now,
       });
 
-      const payRef = this.firestore.collection(FIRESTORE_COLLECTIONS.PAYMENTS).doc(payment.id);
       tx.update(payRef, {
         status: verification.paymentStatus,
         providerTransactionId: verification.transactionId,
@@ -246,14 +362,11 @@ export class PaymentsService {
         updatedAt: now,
       });
 
-      if (payment.orderId) {
-        const orderRef = this.firestore.collection(FIRESTORE_COLLECTIONS.TRANSACTIONS).doc(payment.orderId);
-        const nextOrderStatus =
-          verification.paymentStatus === PaymentStatus.CAPTURED
-            ? OrderStatus.ACCEPTED
-            : verification.paymentStatus === PaymentStatus.REFUNDED
-              ? OrderStatus.RETURNED
-              : OrderStatus.CANCELLED;
+      for (const restock of productRestocks) {
+        tx.update(restock.ref, { stockQty: restock.nextQty, updatedAt: now });
+      }
+
+      if (orderRef && nextOrderStatus) {
         tx.update(orderRef, {
           status: nextOrderStatus,
           paymentStatus: verification.paymentStatus,

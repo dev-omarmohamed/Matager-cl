@@ -1,8 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useDash } from "@/lib/useDash";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
+import { barcodeApi } from "@/lib/barcode-api";
+import { BarcodeQrPreview } from "@/components/barcode/BarcodeQrPreview";
+import { UniversalScannerModal } from "@/components/barcode/UniversalScannerModal";
 import { btnPrimary, btnGhost, btnIconDanger, eyebrow } from "./ui/styles";
 
 type OrderStage = "Pending" | "Accepted" | "Shipped" | "Delivered" | "Cancelled";
@@ -54,9 +57,33 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
     onStatusChange,
 }) => {
     const { tr } = useDash();
-    const { orders } = useStoreOwnerData();
+    const { orders, storeId } = useStoreOwnerData();
+    const [orderQr, setOrderQr] = useState<string | null>(null);
+    const [packScannerOpen, setPackScannerOpen] = useState(false);
+    const [verifiedSkus, setVerifiedSkus] = useState<Record<string, number>>({});
 
     const liveOrder = orders.find((o) => o.id === order?.id) || order;
+
+    useEffect(() => {
+        if (!storeId || !liveOrder?.id) return;
+        let active = true;
+        barcodeApi
+            .generateQr(storeId, {
+                entityType: "ORDER",
+                entityId: String(liveOrder.id),
+                mode: "SIGNED_TOKEN",
+            })
+            .then((rec) => {
+                if (active) setOrderQr(rec.qrPayload || rec.code);
+            })
+            .catch(() => {
+                if (active) setOrderQr(String(liveOrder.orderNumber || liveOrder.id));
+            });
+        return () => {
+            active = false;
+        };
+    }, [storeId, liveOrder?.id, liveOrder?.orderNumber]);
+
     if (!liveOrder) return null;
 
     const tone: Tone =
@@ -260,6 +287,65 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                         </span>
                     </div>
                 </div>
+
+                {/* Verifiable Fulfillment QR & Pick/Pack Scanner */}
+                <div className="p-3.5 sm:p-4 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="space-y-1.5 text-center sm:text-start">
+                        <span className={eyebrow}>
+                            {tr("Fulfillment & Shipment QR", "رمز QR للتجهيز والشحن")}
+                        </span>
+                        <p className="text-[11px] text-[var(--color-text-muted)] max-w-xs">
+                            {tr(
+                                "Signed store-scoped QR for packing slips, dispatch & delivery verification. Contains no customer PII.",
+                                "رمز QR موقّع وآمن لقسائم التغليف والشحن والتحقق من التسليم بدون كشف بيانات العميل.",
+                            )}
+                        </p>
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                            <button
+                                type="button"
+                                onClick={() => setPackScannerOpen(true)}
+                                className={`${btnGhost} !rounded-[8px] !py-1.5 !text-[11px]`}
+                            >
+                                <i className="bi bi-upc-scan" aria-hidden="true" />
+                                <span>
+                                    {tr("Scan Items to Pack", "مسح المنتجات للتغليف")} (
+                                    {Object.values(verifiedSkus).reduce((a, b) => a + b, 0)})
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    {orderQr && (
+                        <BarcodeQrPreview
+                            code={orderQr}
+                            format="QR"
+                            storeId={storeId}
+                            qrSize={96}
+                            showDownload
+                        />
+                    )}
+                </div>
+
+                <UniversalScannerModal
+                    open={packScannerOpen}
+                    onClose={() => setPackScannerOpen(false)}
+                    continuous
+                    title="Scan Order Items for Packing"
+                    titleAr="مسح منتجات الطلب للتجهيز والتغليف"
+                    onScan={async (code, src) => {
+                        if (!storeId) return code;
+                        const res = await barcodeApi.processScan(storeId, {
+                            rawValue: code,
+                            source: src,
+                            context: "FULFILLMENT",
+                        });
+                        if (!res.found || !res.posCartPreview) {
+                            throw new Error(tr("Scanned item does not match any product.", "الرمز الممسوح لا يطابق أي منتج."));
+                        }
+                        const key = res.posCartPreview.productId;
+                        setVerifiedSkus((prev) => ({ ...prev, [key]: (prev[key] || 0) + 1 }));
+                        return `${tr("Verified for packing:", "تم التحقق للتغليف:")} ${res.posCartPreview.name}`;
+                    }}
+                />
 
                 {/* Quick Status Switcher */}
                 {onStatusChange && (

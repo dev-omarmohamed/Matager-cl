@@ -35,6 +35,15 @@ export interface RefreshSessionMeta {
   surface?: string;
 }
 
+export interface UploadedAssetResponse {
+  id: string;
+  objectKey: string;
+  publicUrl: string;
+  url?: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
 let memoryAccessToken: string | null = null;
 let refreshInFlight: Promise<string | null> | null = null;
 let authExpiredHandler: (() => void) | null = null;
@@ -189,7 +198,7 @@ export const apiClient = {
   put: <T>(path: string, body?: unknown, opts?: RequestOptions) =>
     request<T>("PUT", path, body, opts),
   delete: <T>(path: string, opts?: RequestOptions) => request<T>("DELETE", path, undefined, opts),
-  upload: <T>(
+  upload: <T = UploadedAssetResponse>(
     file: File,
     params?: { storeId?: string; folder?: string },
     opts?: RequestOptions,

@@ -27,6 +27,8 @@ import { AdminModule } from './modules/admin/admin.module';
 import { MailModule } from './modules/mail/mail.module';
 import { FeatureConfigModule } from './modules/feature-config/feature-config.module';
 import { ReportsModule } from './modules/reports/reports.module';
+import { StorefrontModule } from './modules/storefront/storefront.module';
+import { BarcodeModule } from './modules/barcode/barcode.module';
 
 /**
  * Root NestJS Modular Monolith (`AppModule`)
@@ -72,6 +74,8 @@ import { ReportsModule } from './modules/reports/reports.module';
     MailModule,
     FeatureConfigModule,
     ReportsModule,
+    StorefrontModule,
+    BarcodeModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },

@@ -6,6 +6,8 @@ import { useDashboardModal } from "@/components/dashboard/DashboardModalContext"
 import { useDash } from "@/lib/useDash";
 import { normalizeSearchText } from "@/lib/dashboard-search";
 import { OrderDetailsModal } from "./OrderDetailsModal";
+import { UniversalScannerModal } from "@/components/barcode/UniversalScannerModal";
+import { barcodeApi } from "@/lib/barcode-api";
 import { btnPrimary, btnGhost, btnIcon, focusRing, scrollNone } from "./ui/styles";
 
 type Stage = "Pending" | "Accepted" | "Shipped" | "Delivered" | "Cancelled";
@@ -81,10 +83,11 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
   externalFilter = "",
 }) => {
   const { t, tr, isRtl } = useDash();
-  const { orders, storeConfig, addOrder, editOrder, removeOrder } = useStoreOwnerData();
+  const { orders, storeConfig, storeId, addOrder, editOrder, removeOrder } = useStoreOwnerData();
   const { openCrudModal, closeCrudModal } = useDashboardModal();
 
   const [query, setQuery] = useState("");
+  const [orderScannerOpen, setOrderScannerOpen] = useState(false);
   const [stage, setStage] = useState<Stage | null>(null);
   const [channelFilter, setChannelFilter] = useState<ChannelFilter>("all");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
@@ -312,15 +315,55 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreate}
-          aria-label={tr("New Order", "طلب جديد")}
-          className={btnPrimary}
-        >
-          <i className="bi bi-plus-lg" aria-hidden="true" />
-          <span>{tr("New Order", "طلب جديد")}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setOrderScannerOpen(true)}
+            className={btnGhost}
+            title={tr("Scan Order or Shipment QR", "امسح رمز QR للطلب أو الشحنة")}
+          >
+            <i className="bi bi-qr-code-scan" aria-hidden="true" />
+            <span>{tr("Scan Order QR", "مسح QR الطلب")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={openCreate}
+            aria-label={tr("New Order", "طلب جديد")}
+            className={btnPrimary}
+          >
+            <i className="bi bi-plus-lg" aria-hidden="true" />
+            <span>{tr("New Order", "طلب جديد")}</span>
+          </button>
+        </div>
+
+        <UniversalScannerModal
+          open={orderScannerOpen}
+          onClose={() => setOrderScannerOpen(false)}
+          title="Scan Order or Shipment QR"
+          titleAr="امسح رمز QR للطلب أو الشحنة"
+          onScan={async (code, src) => {
+            if (storeId) {
+              try {
+                const res = await barcodeApi.processScan(storeId, {
+                  rawValue: code,
+                  source: src,
+                  context: "ORDER",
+                });
+                if (res.found && res.order) {
+                  const found = orders.find(
+                    (o) => o.id === res.order?.id || o.id === res.order?.orderNumber,
+                  );
+                  setQuery(String(res.order.orderNumber || res.order.id || code));
+                  return String(found?.id || res.order.orderNumber || code);
+                }
+              } catch {
+                // Fall back to search filter
+              }
+            }
+            setQuery(code);
+            return code;
+          }}
+        />
       </div>
 
       {/* ── Executive KPI Strip ── */}

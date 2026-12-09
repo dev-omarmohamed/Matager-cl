@@ -22,6 +22,7 @@ import {
   ForgotPasswordDto,
   LoginDto,
   RegisterCashierDto,
+  RegisterCustomerDto,
   RegisterStoreOwnerDto,
   RegisterWholesalerDto,
   RequestEmailVerificationDto,
@@ -150,6 +151,25 @@ export class AuthController {
     const session = await this.authService.registerWholesaler(dto, {
       userAgent: req.headers['user-agent'],
       ipAddress: req.ip,
+      locale: this.detectLocale(req),
+    });
+    this.setRefreshCookie(res, session.refreshToken, session.session);
+    const { refreshToken: _rt, ...publicSession } = session;
+    return publicSession;
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('register/customer')
+  @ApiOperation({ summary: 'Register a Storefront Customer via Firebase Auth + Firestore User profile' })
+  async registerCustomer(
+    @Body() dto: RegisterCustomerDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.authService.registerCustomer(dto, {
+      userAgent: req.headers['user-agent'],
+      ipAddress: extractClientIp(req),
       locale: this.detectLocale(req),
     });
     this.setRefreshCookie(res, session.refreshToken, session.session);

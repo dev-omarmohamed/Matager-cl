@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
@@ -11,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { IsOptional, IsString } from 'class-validator';
 import { Public, StoreRoles } from '../../common/decorators/auth.decorators';
 import { UserRole } from '../../common/enums/domain.enums';
@@ -75,14 +77,24 @@ export class OrdersController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   @Post('storefront')
-  @ApiOperation({ summary: 'Submit a public FastCart storefront order (server-validated pricing & stock)' })
-  createStorefront(@Param('storeId') storeId: string, @Body() dto: CreateStorefrontOrderDto) {
-    return this.ordersService.createStorefrontOrder(storeId, dto);
+  @ApiOperation({ summary: 'Submit a public storefront order (server-validated pricing, shipping, variants & stock)' })
+  createStorefront(
+    @Param('storeId') storeId: string,
+    @Body() dto: CreateStorefrontOrderDto,
+    @Headers('idempotency-key') idempotencyKey?: string,
+    @Req() req?: { user?: { id?: string } },
+  ) {
+    return this.ordersService.createStorefrontOrder(storeId, dto, {
+      idempotencyKey: idempotencyKey?.trim() || undefined,
+      customerId: req?.user?.id || undefined,
+    });
   }
 
   @ApiBearerAuth()
   @UseGuards(StoreAccessGuard)
+  @StoreRoles(UserRole.STORE_OWNER, UserRole.MANAGER, UserRole.CASHIER)
   @Post('pos')
   @ApiOperation({ summary: 'Submit an authenticated POS Cashier order with atomic stock decrement' })
   createPos(
@@ -127,9 +139,14 @@ export class OrdersPublicController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Public()
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Get('track/:orderNumber')
   @ApiOperation({ summary: 'Public sanitized order status & timeline lookup by order number' })
-  track(@Param('orderNumber') orderNumber: string) {
-    return this.ordersService.trackPublicOrder(orderNumber);
+  track(
+    @Param('orderNumber') orderNumber: string,
+    @Query('phone') phone?: string,
+    @Query('token') token?: string,
+  ) {
+    return this.ordersService.trackPublicOrder(orderNumber, { phone, token });
   }
 }

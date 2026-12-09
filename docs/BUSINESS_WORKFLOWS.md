@@ -57,3 +57,13 @@ This guide documents how Matager's business modules interact across `matager-cli
 ## 6. Super Admin Governance
 1. Super Admin signs in at `/admin` via `POST /api/v1/auth/login` (must hold `UserRole.SUPER_ADMIN`).
 2. All governance operations (`/api/v1/admin/overview`, `/admin/stores`, status changes, commission updates, store deletion, leads, feature flags, audit logs) require a valid `SUPER_ADMIN` JWT and record audit entries / send store status emails.
+
+
+---
+
+## Enterprise POS v2 Operational Workflows
+
+1. **Shift & Cash Drawer Lifecycle**: Cashier selects branch + terminal → opens shift with opening float (backend prevents duplicate OPEN shifts on the same terminal and enforces dedicated `posNodeScope`). During shift, cash in/out, operational expenses, and cash drops are recorded in `PosCashMovement`. Live X-Report calculates `expectedCash = openingFloat + cashSales - cashRefunds + cashIn - cashOut - cashExpenses - cashDrops`. Closing a shift locks it permanently (Manager PIN required if `|variance| > cashVarianceThreshold`).
+2. **Atomic Idempotent Checkout**: Frontend sends `Idempotency-Key` + `items[]` + `payments[]`. Backend independently resolves product/variant/unit-conversion prices, applies line/cart/promo/loyalty discounts (enforcing cashier cap & Manager PIN approval), computes EGP VAT (inclusive or exclusive), verifies payment allocations, creates `Transaction`, `Payment` ledger record(s), `InventoryMovement` ledger entries, decrements stock atomically, updates `Store.orders30d`/`gmv30d` and `PosTerminal.todaySales`/`todayOrders`, and invalidates `storefront:` Redis cache.
+3. **Returns, Exchanges & Voids**: Full/partial returns validate remaining returnable quantities, require Manager PIN when configured, and route returned stock by explicit disposition (`RESTOCK` → sellable `stockQty`; `DAMAGED`/`QUARANTINE`/`DO_NOT_RESTOCK` → `damagedStockQty` without inflating sellable stock). Exchanges settle net difference cleanly.
+4. **Offline Cash Resilience**: Offline sales are restricted to `CASH` up to `maxOfflineOrderTotal` with client UUID `idempotencyKey`. Upon reconnection, `POST /pos/offline-sync` deduplicates and reconciles queued sales, surfacing any stock conflicts.

@@ -9,22 +9,30 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { Wholesaler } from "@/lib/wholesalers";
 
 interface WholesalerTopNavProps {
-  wholesaler: Wholesaler | null;
+  wholesaler?: Wholesaler | null;
+  wholesalerName?: string;
+  status?: "active" | "pending" | "suspended";
 }
 
-export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({ wholesaler }) => {
+export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({
+  wholesaler,
+  wholesalerName,
+  status: statusProp,
+}) => {
   const { locale, toggleLocale, t } = useDashboardLanguage();
   const { theme, toggleTheme } = useTheme();
   const { logout } = useAuth();
 
   const isAr = locale === "ar";
-  const name = wholesaler
-    ? isAr && wholesaler.profile.nameAr
-      ? wholesaler.profile.nameAr
-      : wholesaler.profile.name
-    : "Wholesaler Console";
+  const name =
+    wholesalerName ||
+    (wholesaler
+      ? isAr && wholesaler.profile.nameAr
+        ? wholesaler.profile.nameAr
+        : wholesaler.profile.name
+      : "Wholesaler Console");
 
-  const status = wholesaler?.profile.status || "active";
+  const status = statusProp || wholesaler?.profile.status || "active";
 
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-[var(--color-canvas)]/85 border-b border-[var(--color-border-subtle)] transition-colors duration-200">

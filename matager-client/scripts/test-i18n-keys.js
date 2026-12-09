@@ -53,9 +53,38 @@ if (missingInEn.length > 0) {
 }
 
 if (missingInAr.length === 0 && missingInEn.length === 0) {
-  console.log("SUCCESS: 100% key-set parity between EN and AR!");
-  process.exit(0);
+  console.log("SUCCESS: 100% key-set parity between EN and AR (dashboardTranslations)!");
 } else {
   process.exit(1);
 }
+
+// Also verify storefrontTranslations EN/AR parity
+const sfPath = path.join(__dirname, "../src/lib/storefront-i18n.ts");
+if (fs.existsSync(sfPath)) {
+  const sfContent = fs.readFileSync(sfPath, "utf-8");
+  const sfStart = sfContent.indexOf("export const storefrontTranslations = {");
+  const sfEnd = sfContent.indexOf("} as const;");
+  if (sfStart === -1 || sfEnd === -1) {
+    console.error("Could not find storefrontTranslations boundaries");
+    process.exit(1);
+  }
+  const sfCode = `${sfContent.substring(sfStart, sfEnd + 1)}\nreturn storefrontTranslations;`.replace(
+    "export const storefrontTranslations = ",
+    "const storefrontTranslations = ",
+  );
+  const sfDicts = new Function(sfCode)();
+  const sfEnPaths = getPaths(sfDicts.en);
+  const sfArPaths = getPaths(sfDicts.ar);
+  const sfMissingAr = sfEnPaths.filter((p) => !sfArPaths.includes(p));
+  const sfMissingEn = sfArPaths.filter((p) => !sfEnPaths.includes(p));
+  console.log("Storefront EN paths count:", sfEnPaths.length);
+  console.log("Storefront AR paths count:", sfArPaths.length);
+  if (sfMissingAr.length > 0) console.error("Storefront keys missing in AR:", sfMissingAr);
+  if (sfMissingEn.length > 0) console.error("Storefront keys missing in EN:", sfMissingEn);
+  if (sfMissingAr.length > 0 || sfMissingEn.length > 0) {
+    process.exit(1);
+  }
+  console.log("SUCCESS: 100% key-set parity between EN and AR (storefrontTranslations)!");
+}
+process.exit(0);
 

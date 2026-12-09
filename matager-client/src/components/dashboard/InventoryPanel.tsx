@@ -8,6 +8,11 @@ import { useDash } from "@/lib/useDash";
 import { normalizeSearchText } from "@/lib/dashboard-search";
 import { btnPrimary, btnGhost, btnIcon, btnIconDanger, focusRing, scrollNone } from "./ui/styles";
 import { ProductWizardModal } from "./ProductWizardModal";
+import { ProductBarcodeManagerModal, type ManagedProduct } from "@/components/barcode/ProductBarcodeManagerModal";
+import { LabelPrintModal, type PrintableLabelItem } from "@/components/barcode/LabelPrintModal";
+import { InventoryScanOperationsModal } from "@/components/barcode/InventoryScanOperationsModal";
+import { UniversalScannerModal } from "@/components/barcode/UniversalScannerModal";
+import { barcodeApi } from "@/lib/barcode-api";
 
 type StockFilter = "all" | "in_stock" | "low" | "out";
 type ViewMode = "table" | "grid";
@@ -60,6 +65,12 @@ export const InventoryPanel: React.FC<{
   const [viewMode, setViewMode] = useState<ViewMode>("table");
   const [hideOutOfStock, setHideOutOfStock] = useState(false);
   const [page, setPage] = useState(1);
+  const [barcodeProduct, setBarcodeProduct] = useState<ManagedProduct | null>(null);
+  const [printItems, setPrintItems] = useState<PrintableLabelItem[] | null>(null);
+  const [scanOpsOpen, setScanOpsOpen] = useState(false);
+  const [findScannerOpen, setFindScannerOpen] = useState(false);
+
+  const activeStoreId = resolveRealStoreOwnerUid(storeOwnerUid || uid || "");
 
   const currency = storeConfig?.currency || "EGP";
 
@@ -92,6 +103,7 @@ export const InventoryPanel: React.FC<{
       return (
         normalizeSearchText(p.name).includes(n) ||
         normalizeSearchText(p.sku).includes(n) ||
+        normalizeSearchText(p.barcode).includes(n) ||
         normalizeSearchText(p.category).includes(n) ||
         normalizeSearchText(p.brand).includes(n)
       );
@@ -267,15 +279,57 @@ export const InventoryPanel: React.FC<{
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openAdd}
-          className={btnPrimary}
-          aria-label={tr("Add Product", "إضافة منتج")}
-        >
-          <i className="bi bi-plus-lg" aria-hidden="true" />
-          <span>{tr("Add Product", "إضافة منتج")}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setFindScannerOpen(true)}
+            className={btnGhost}
+            title={tr("Scan barcode to locate product", "امسح الباركود للبحث عن منتج")}
+          >
+            <i className="bi bi-upc-scan" aria-hidden="true" />
+            <span>{tr("Scan to Find", "مسح للبحث")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setScanOpsOpen(true)}
+            className={btnGhost}
+            title={tr("Stock count, receiving, adjustments & transfers", "جرد واستلام وتعديل وتحويل المخزون")}
+          >
+            <i className="bi bi-box-arrow-in-down" aria-hidden="true" />
+            <span>{tr("Stock Scan Ops", "عمليات المخزون بالباركود")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const bulk: PrintableLabelItem[] = filtered.slice(0, 100).map((p: any) => ({
+                id: String(p.id),
+                productName: String(p.name || ""),
+                productNameAr: p.nameAr,
+                sku: p.sku,
+                barcode: String(p.barcode || p.sku || p.id),
+                price: typeof p.price === "number" ? p.price : Number(p.price || 0),
+                currency: p.currency || currency,
+                copies: 1,
+              }));
+              setPrintItems(bulk);
+            }}
+            disabled={filtered.length === 0}
+            className={btnGhost}
+            title={tr("Bulk print labels for visible products", "طباعة ملصقات مجمعة للمنتجات")}
+          >
+            <i className="bi bi-printer" aria-hidden="true" />
+            <span>{tr("Print Labels", "طباعة الملصقات")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={openAdd}
+            className={btnPrimary}
+            aria-label={tr("Add Product", "إضافة منتج")}
+          >
+            <i className="bi bi-plus-lg" aria-hidden="true" />
+            <span>{tr("Add Product", "إضافة منتج")}</span>
+          </button>
+        </div>
       </div>
 
       {/* ── Executive Inventory KPI Strip ── */}
@@ -723,6 +777,15 @@ export const InventoryPanel: React.FC<{
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
+                            onClick={() => setBarcodeProduct(p)}
+                            className={btnIcon}
+                            title={tr("Barcodes & QR Codes", "الباركود ورموز QR")}
+                            aria-label={tr("Barcodes & QR", "الباركود")}
+                          >
+                            <i className="bi bi-upc-scan" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => openEdit(p)}
                             className={btnIcon}
                             title={tr("Edit product", "تعديل المنتج")}
@@ -880,6 +943,15 @@ export const InventoryPanel: React.FC<{
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               type="button"
+                              onClick={() => setBarcodeProduct(p)}
+                              className={btnIcon}
+                              title={tr("Barcodes, QR & Labels", "الباركود و QR والملصقات")}
+                              aria-label={tr("Barcodes & QR", "الباركود")}
+                            >
+                              <i className="bi bi-upc-scan" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => openEdit(p)}
                               className={btnIcon}
                               title={tr("Edit product", "تعديل المنتج")}
@@ -1002,6 +1074,65 @@ export const InventoryPanel: React.FC<{
           </div>
         )}
       </section>
+
+      <ProductBarcodeManagerModal
+        open={Boolean(barcodeProduct)}
+        onClose={() => setBarcodeProduct(null)}
+        storeId={activeStoreId || null}
+        product={barcodeProduct}
+        onOpenPrintLabels={(items) => {
+          setBarcodeProduct(null);
+          setPrintItems(items);
+        }}
+        onChanged={() => {
+          void refresh();
+        }}
+      />
+
+      <LabelPrintModal
+        open={Boolean(printItems)}
+        onClose={() => setPrintItems(null)}
+        storeId={activeStoreId || null}
+        storeName={storeConfig?.store_name || "Matager Store"}
+        items={printItems || []}
+      />
+
+      <InventoryScanOperationsModal
+        open={scanOpsOpen}
+        onClose={() => setScanOpsOpen(false)}
+        storeId={activeStoreId || null}
+        onCompleted={() => {
+          void refresh();
+        }}
+      />
+
+      <UniversalScannerModal
+        open={findScannerOpen}
+        onClose={() => setFindScannerOpen(false)}
+        title="Scan Product Barcode or QR"
+        titleAr="امسح باركود أو QR المنتج"
+        onScan={async (code, src) => {
+          if (activeStoreId) {
+            try {
+              const res = await barcodeApi.processScan(activeStoreId, {
+                rawValue: code,
+                source: src,
+                context: "PRODUCT",
+              });
+              if (res.found && res.product) {
+                const match = products.find((p: any) => p.id === res.product?.id) || res.product;
+                setSearch(String((match as any).sku || (match as any).name || code));
+                openEdit(match);
+                return String((match as any).name || code);
+              }
+            } catch {
+              // Fall back to local search
+            }
+          }
+          setSearch(code);
+          return code;
+        }}
+      />
     </div>
   );
 };

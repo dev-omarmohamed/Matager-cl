@@ -1,4 +1,4 @@
-﻿import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+﻿import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import * as admin from 'firebase-admin';
 import {
   FIRESTORE_COLLECTIONS,
@@ -7,9 +7,16 @@ import {
 } from '../../common/enums/domain.enums';
 import { FirestoreService } from '../../infrastructure/firebase/firestore.service';
 import { DiscountsService } from '../discounts/discounts.service';
+import { CacheService } from '../cache/cache.service';
 import { buildPaginationMeta } from '../../common/dto/pagination.dto';
 import { CreatePosOrderDto, CreateStorefrontOrderDto } from './dto/order.dto';
 import { MailService } from '../mail/mail.service';
+import { generateOpaqueToken, sha256Hex } from '../../common/utils/crypto.util';
+import {
+  isProductStorefrontVisible,
+  isStorePubliclyActive,
+} from '../storefront/utils/storefront-sanitizer.util';
+import { calculateStorefrontShippingAndPayments } from '../storefront/utils/shipping-calculator.util';
 
 /**
  * Omnichannel Orders Service (Storefront Online + In-Store POS)
@@ -28,6 +35,7 @@ export class OrdersService {
     private readonly firestore: FirestoreService,
     private readonly discounts: DiscountsService,
     private readonly mail: MailService,
+    @Optional() private readonly cache?: CacheService,
   ) {}
 
   async listOrders(
@@ -73,7 +81,11 @@ export class OrdersService {
     return order;
   }
 
-  async createStorefrontOrder(rawStoreKey: string, dto: CreateStorefrontOrderDto) {
+  async createStorefrontOrder(
+    rawStoreKey: string,
+    dto: CreateStorefrontOrderDto,
+    ctx?: { idempotencyKey?: string; customerId?: string },
+  ) {
     const clean = rawStoreKey.replace(/^store_/, '').trim();
     const prefixed = rawStoreKey.startsWith('store_') ? rawStoreKey : `store_${clean}`;
     const store =
@@ -89,20 +101,83 @@ export class OrdersService {
         'subdomain',
         rawStoreKey.toLowerCase(),
       ));
-    if (!store || store.deletedAt) throw new NotFoundException(`Store "${rawStoreKey}" was not found`);
+    if (!isStorePubliclyActive(store)) {
+      throw new NotFoundException(`Store "${rawStoreKey}" was not found or is not accepting orders`);
+    }
+
+    // Idempotency replay protection (prevents duplicate storefront orders on retry/double-click)
+    const idemDocId = ctx?.idempotencyKey
+      ? `${store.id}_${sha256Hex(ctx.idempotencyKey).slice(0, 32)}`
+      : null;
+    if (idemDocId) {
+      const existingIdem = await this.firestore.getById<any>(
+        FIRESTORE_COLLECTIONS.STOREFRONT_IDEMPOTENCY,
+        idemDocId,
+      );
+      if (existingIdem?.orderId) {
+        const existingOrder = await this.firestore.getById<any>(
+          FIRESTORE_COLLECTIONS.TRANSACTIONS,
+          existingIdem.orderId,
+        );
+        if (existingOrder) {
+          return existingOrder;
+        }
+      }
+    }
+
+    // Format structured Egyptian shipping address if provided
+    const details = dto.shippingAddressDetails;
+    const formattedAddress =
+      dto.shippingAddress?.trim() ||
+      (details
+        ? [
+            details.street,
+            details.building ? `Bldg ${details.building}` : null,
+            details.floor ? `Fl ${details.floor}` : null,
+            details.apartment ? `Apt ${details.apartment}` : null,
+            details.district,
+            details.city,
+            details.governorate,
+            details.landmark ? `(${details.landmark})` : null,
+          ]
+            .filter(Boolean)
+            .join(', ')
+        : '');
+
+    const guestAccessToken = generateOpaqueToken(24);
+    const guestAccessTokenHash = sha256Hex(guestAccessToken);
 
     const order = await this.executeOrderTransaction({
       store,
       channel: 'ONLINE',
       paymentMethod: dto.paymentMethod,
+      customerId: ctx?.customerId,
       customerName: dto.customerName,
       customerEmail: dto.customerEmail,
       customerPhone: dto.customerPhone,
-      shippingAddress: dto.shippingAddress,
+      shippingAddress: formattedAddress,
+      shippingAddressDetails: details || null,
+      deliveryMethod: dto.deliveryMethod || 'DELIVERY',
+      deliveryZoneId: dto.deliveryZoneId,
+      manualTransferReference: dto.manualTransferReference?.trim() || undefined,
+      manualTransferProofUrl: dto.manualTransferProofUrl?.trim() || undefined,
+      giftMessage: dto.giftMessage?.trim() || undefined,
+      notes: dto.notes?.trim() || undefined,
       promoCode: dto.promoCode,
       items: dto.items,
       initialStatus: OrderStatus.PENDING,
+      guestAccessTokenHash,
     });
+
+    if (idemDocId && order?.id) {
+      await this.firestore
+        .set(FIRESTORE_COLLECTIONS.STOREFRONT_IDEMPOTENCY, idemDocId, {
+          storeId: store.id,
+          orderId: order.id,
+          createdAt: new Date().toISOString(),
+        })
+        .catch(() => null);
+    }
 
     // Best-effort confirmation email; never block order creation.
     if (dto.customerEmail) {
@@ -121,7 +196,10 @@ export class OrdersService {
       });
     }
 
-    return order;
+    return {
+      ...order,
+      guestAccessToken,
+    };
   }
 
   async createPosOrder(storeId: string, dto: CreatePosOrderDto) {
@@ -156,16 +234,24 @@ export class OrdersService {
     shiftId?: string;
     cashierName?: string;
     paymentMethod: string;
+    customerId?: string;
     customerName: string;
     customerEmail?: string;
     customerPhone?: string;
     shippingAddress?: string;
+    shippingAddressDetails?: Record<string, any> | null;
+    deliveryMethod?: 'DELIVERY' | 'PICKUP';
+    deliveryZoneId?: string;
+    manualTransferReference?: string;
+    manualTransferProofUrl?: string;
+    giftMessage?: string;
     promoCode?: string;
     manualDiscount?: number;
     amountTendered?: number;
     notes?: string;
     items: CreateStorefrontOrderDto['items'];
     initialStatus: OrderStatus;
+    guestAccessTokenHash?: string;
   }) {
     const { store } = params;
 
@@ -186,17 +272,15 @@ export class OrdersService {
       preSubtotal += Number(item.unitPrice || 0) * item.quantity;
     }
 
-    let promoDiscount = 0;
     let appliedPromoId: string | null = null;
     if (params.promoCode) {
       const promoResult = await this.discounts.validateCode(store.id, params.promoCode, preSubtotal);
-      promoDiscount = promoResult.discountAmount;
       appliedPromoId = promoResult.promoCodeId;
     }
 
     const resolveVatRate = (): number => {
-      if (typeof store.taxRate === 'number' && store.taxRate >= 0 && store.taxRate <= 1) {
-        return store.taxRate;
+      if (typeof store.taxRate === 'number' && Number.isFinite(store.taxRate) && store.taxRate >= 0) {
+        return store.taxRate > 1 ? Math.min(store.taxRate, 100) / 100 : store.taxRate;
       }
       const cur = String(store.currency || 'EGP').toUpperCase();
       if (cur === 'SAR') return 0.15;
@@ -208,8 +292,15 @@ export class OrdersService {
 
     return this.firestore.runTransaction(async (tx) => {
       let subtotal = 0;
+      let allItemsFreeDelivery = params.items.length > 0;
       const resolvedItems: any[] = [];
-      const stockDecrements: Array<{ ref: admin.firestore.DocumentReference; nextQty: number }> = [];
+      const stockUpdates: Array<{
+        ref: admin.firestore.DocumentReference;
+        productId: string;
+        nextQty: number;
+        previousQty: number;
+        variants?: any[];
+      }> = [];
 
       // Aggregate requested quantities per catalog productId so duplicate line items
       // cannot bypass stock checks or overwrite each other's decrements.
@@ -222,7 +313,13 @@ export class OrdersService {
       );
       const txProductMap = new Map<
         string,
-        { ref: admin.firestore.DocumentReference; data: any; remainingQty: number }
+        {
+          ref: admin.firestore.DocumentReference;
+          data: any;
+          initialQty: number;
+          remainingQty: number;
+          variantsCopy: any[] | null;
+        }
       >();
 
       for (const prodId of uniqueProductIds) {
@@ -232,23 +329,34 @@ export class OrdersService {
         if (!dbProd || dbProd.deletedAt) {
           throw new BadRequestException(`Product "${prodId}" is no longer available`);
         }
+        if (params.channel === 'ONLINE' && !isProductStorefrontVisible(dbProd)) {
+          throw new BadRequestException(`Product "${dbProd.name || prodId}" is not available for online purchase`);
+        }
         txProductMap.set(prodId, {
           ref,
           data: dbProd,
+          initialQty: Number(dbProd.stockQty || 0),
           remainingQty: Number(dbProd.stockQty || 0),
+          variantsCopy: Array.isArray(dbProd.variants)
+            ? dbProd.variants.map((v: any) => (v && typeof v === 'object' ? { ...v } : v))
+            : null,
         });
       }
 
       // Re-verify promo code usage limit & expiry atomically inside the transaction
       let promoRefToIncrement: admin.firestore.DocumentReference | null = null;
+      let txPromoDoc: any = null;
       if (appliedPromoId) {
         const promoRef = this.firestore.collection(FIRESTORE_COLLECTIONS.PROMO_CODES).doc(appliedPromoId);
         const promoSnap = await tx.get(promoRef);
         const promoDoc = promoSnap.data();
-        if (!promoDoc || !promoDoc.isActive) {
+        const promoActive =
+          promoDoc && (promoDoc.status === 'ACTIVE' || (promoDoc.status === undefined && promoDoc.isActive === true));
+        if (!promoActive) {
           throw new BadRequestException('Promo code is no longer active');
         }
-        if (promoDoc.expiresAt && new Date(promoDoc.expiresAt).getTime() < Date.now()) {
+        const promoExpiry = promoDoc.endsAt || promoDoc.expiresAt;
+        if (promoExpiry && new Date(promoExpiry).getTime() < Date.now()) {
           throw new BadRequestException('Promo code has expired');
         }
         if (
@@ -259,6 +367,7 @@ export class OrdersService {
           throw new BadRequestException('Promo code usage limit has been reached');
         }
         promoRefToIncrement = promoRef;
+        txPromoDoc = promoDoc;
       }
 
       // Read POS terminal inside transaction (reads must precede writes in Firestore)
@@ -275,6 +384,35 @@ export class OrdersService {
         if (item.productId && txProductMap.has(item.productId)) {
           const entry = txProductMap.get(item.productId)!;
           const dbProd = entry.data;
+          if (!dbProd.freeDelivery) {
+            allItemsFreeDelivery = false;
+          }
+
+          // Match variant if specified and present on product
+          let matchedVariant: any = null;
+          if (entry.variantsCopy && entry.variantsCopy.length > 0 && (item.variantId || item.size || item.color)) {
+            matchedVariant = entry.variantsCopy.find((v: any) => {
+              if (!v || typeof v !== 'object') return false;
+              if (item.variantId && String(v.id || '') === String(item.variantId)) return true;
+              const sizeMatch =
+                !item.size ||
+                String(v.size || v.attribute || '').trim().toLowerCase() === item.size.trim().toLowerCase();
+              const colorMatch =
+                !item.color ||
+                String(v.color || '').trim().toLowerCase() === item.color.trim().toLowerCase();
+              return (item.size || item.color) && sizeMatch && colorMatch;
+            });
+            if (matchedVariant && matchedVariant.stockQty !== undefined && matchedVariant.stockQty !== null) {
+              const vStock = Number(matchedVariant.stockQty);
+              if (vStock < item.quantity) {
+                throw new BadRequestException(
+                  `Insufficient variant stock for "${dbProd.name}" (available: ${vStock})`,
+                );
+              }
+              matchedVariant.stockQty = vStock - item.quantity;
+            }
+          }
+
           if (entry.remainingQty < item.quantity) {
             throw new BadRequestException(
               `Insufficient stock for "${dbProd.name}" (available: ${entry.remainingQty})`,
@@ -282,22 +420,26 @@ export class OrdersService {
           }
           entry.remainingQty -= item.quantity;
 
+          const baseCatalogPrice =
+            matchedVariant && matchedVariant.price !== undefined && matchedVariant.price !== null && matchedVariant.price !== ''
+              ? Number(matchedVariant.price)
+              : Number(dbProd.price);
           const promoPct = Number(dbProd.promoDiscountPercent || 0);
           const unitPrice =
-            promoPct > 0 ? Math.round(Number(dbProd.price) * (1 - promoPct / 100)) : Number(dbProd.price);
+            promoPct > 0 ? Math.round(baseCatalogPrice * (1 - promoPct / 100)) : baseCatalogPrice;
           const lineTotal = unitPrice * item.quantity;
           subtotal += lineTotal;
 
           resolvedItems.push({
             productId: item.productId,
-            variantId: item.variantId || null,
+            variantId: item.variantId || matchedVariant?.id || null,
             nameSnapshot: dbProd.name,
-            skuSnapshot: dbProd.sku,
-            sizeSnapshot: item.size || null,
-            colorSnapshot: item.color || null,
+            skuSnapshot: matchedVariant?.sku || dbProd.sku,
+            sizeSnapshot: item.size || matchedVariant?.size || matchedVariant?.attribute || null,
+            colorSnapshot: item.color || matchedVariant?.color || null,
             quantity: item.quantity,
             unitPrice,
-            taxAmount: Math.round(lineTotal * vatRate),
+            taxAmount: dbProd.taxExempt ? 0 : Math.round(lineTotal * vatRate),
             total: lineTotal,
           });
         } else {
@@ -309,6 +451,7 @@ export class OrdersService {
           if (typeof item.unitPrice !== 'number' || item.unitPrice < 0) {
             throw new BadRequestException(`Product "${item.title}" was not found in store catalog`);
           }
+          allItemsFreeDelivery = false;
           const lineTotal = item.unitPrice * item.quantity;
           subtotal += lineTotal;
           resolvedItems.push({
@@ -324,18 +467,83 @@ export class OrdersService {
         }
       }
 
-      for (const entry of txProductMap.values()) {
-        stockDecrements.push({ ref: entry.ref, nextQty: entry.remainingQty });
+      for (const [productId, entry] of txProductMap.entries()) {
+        stockUpdates.push({
+          ref: entry.ref,
+          productId,
+          nextQty: entry.remainingQty,
+          previousQty: entry.initialQty,
+          ...(entry.variantsCopy ? { variants: entry.variantsCopy } : {}),
+        });
+      }
+
+      // Recompute promo discount authoritatively inside transaction from actual subtotal
+      let txPromoDiscount = 0;
+      let promoIsFreeShipping = false;
+      if (txPromoDoc) {
+        if (txPromoDoc.minOrderAmount && subtotal < Number(txPromoDoc.minOrderAmount)) {
+          throw new BadRequestException(`Minimum order amount for promo code is ${txPromoDoc.minOrderAmount}`);
+        }
+        if (txPromoDoc.discountType === 'PERCENTAGE') {
+          txPromoDiscount = Math.round((subtotal * Number(txPromoDoc.discountValue || 0)) / 100);
+        } else if (txPromoDoc.discountType === 'FIXED_AMOUNT') {
+          txPromoDiscount = Math.min(subtotal, Number(txPromoDoc.discountValue || 0));
+        } else if (txPromoDoc.discountType === 'FREE_SHIPPING') {
+          promoIsFreeShipping = true;
+        }
+        if (txPromoDoc.maxDiscountAmount) {
+          txPromoDiscount = Math.min(txPromoDiscount, Number(txPromoDoc.maxDiscountAmount));
+        }
       }
 
       const manualDiscount = params.manualDiscount ? Math.min(subtotal, params.manualDiscount) : 0;
-      const discountAmount = Math.min(subtotal, manualDiscount + promoDiscount);
+      const discountAmount = Math.min(subtotal, manualDiscount + txPromoDiscount);
       const taxableBase = Math.max(0, subtotal - discountAmount);
+
+      // Compute server-authoritative shipping & COD fees for ONLINE orders
+      let shippingFee = 0;
+      let codFee = 0;
+      let deliveryZoneId: string | null = null;
+      let deliveryZoneName: string | null = null;
+      let estimatedDelivery: string | null = null;
+
+      if (
+        params.channel === 'ONLINE' &&
+        (store.fulfillmentConfig || params.deliveryZoneId || params.shippingAddressDetails?.governorate || params.deliveryMethod === 'PICKUP')
+      ) {
+        const shipping = calculateStorefrontShippingAndPayments({
+          store,
+          subtotalAfterDiscount: taxableBase,
+          allItemsFreeDelivery,
+          promoIsFreeShipping,
+          deliveryMethod: params.deliveryMethod,
+          deliveryZoneId: params.deliveryZoneId,
+          governorate: params.shippingAddressDetails?.governorate,
+          shippingAddress: params.shippingAddress,
+          paymentMethod: params.paymentMethod,
+        });
+        const selectedMethod = shipping.availablePaymentMethods.find(
+          (m) => m.id.toLowerCase() === params.paymentMethod.trim().toLowerCase(),
+        );
+        if (selectedMethod && !selectedMethod.enabled) {
+          throw new BadRequestException(
+            selectedMethod.reason || `Payment method "${params.paymentMethod}" is not enabled for this store`,
+          );
+        }
+        shippingFee = shipping.shippingFee;
+        codFee = shipping.codFee;
+        deliveryZoneId = shipping.zoneId;
+        deliveryZoneName = shipping.zoneName;
+        estimatedDelivery = shipping.eta;
+      }
+
       const taxAmount = Math.round(taxableBase * vatRate);
-      const totalAmount = taxableBase + taxAmount;
+      const totalAmount = taxableBase + taxAmount + shippingFee + codFee;
       const commissionEarned = Math.round((totalAmount * Number(store.commissionRate || 5)) / 100);
-      const isCash = params.paymentMethod.toLowerCase() === 'cash';
-      const gatewayFee = isCash ? 0 : Math.round(totalAmount * 0.015);
+      const pmLower = params.paymentMethod.toLowerCase();
+      const isCash = pmLower === 'cash' || pmLower.includes('cash on delivery') || pmLower === 'cod';
+      const isManualTransfer = pmLower.includes('instapay') || pmLower.includes('bank transfer');
+      const gatewayFee = isCash || isManualTransfer ? 0 : Math.round(totalAmount * 0.015);
       const amountTendered = params.amountTendered ?? totalAmount;
       const changeDue = Math.max(0, amountTendered - totalAmount);
 
@@ -355,28 +563,66 @@ export class OrdersService {
         status: params.initialStatus,
         paymentMethod: params.paymentMethod,
         paymentStatus: params.channel === 'POS' ? PaymentStatus.CAPTURED : PaymentStatus.PENDING,
+        ...(isManualTransfer
+          ? {
+              manualTransferStatus: 'PENDING_VERIFICATION',
+              manualTransferReference: params.manualTransferReference || null,
+              manualTransferProofUrl: params.manualTransferProofUrl || null,
+            }
+          : {}),
         currency: store.currency || 'EGP',
         subtotal,
         discountAmount,
+        shippingFee,
+        codFee,
         taxAmount,
         totalAmount,
         commissionEarned,
         gatewayFee,
         amountTendered,
         changeDue,
+        customerId: params.customerId || null,
         customerName: params.customerName,
         customerEmail: params.customerEmail || null,
         customerPhone: params.customerPhone || null,
         shippingAddress: params.shippingAddress || null,
+        shippingAddressDetails: params.shippingAddressDetails || null,
+        deliveryMethod: params.deliveryMethod || (params.channel === 'ONLINE' ? 'DELIVERY' : 'IN_STORE'),
+        deliveryZoneId,
+        deliveryZoneName,
+        estimatedDelivery,
+        giftMessage: params.giftMessage || null,
         notes: params.notes || null,
+        ...(params.guestAccessTokenHash ? { guestAccessTokenHash: params.guestAccessTokenHash } : {}),
+        statusHistory: [{ status: params.initialStatus, at: now }],
         items: resolvedItems,
         createdAt: now,
         updatedAt: now,
       };
 
       // Atomic writes inside Firestore transaction
-      for (const dec of stockDecrements) {
-        tx.update(dec.ref, { stockQty: dec.nextQty, updatedAt: now });
+      for (const upd of stockUpdates) {
+        tx.update(upd.ref, {
+          stockQty: upd.nextQty,
+          ...(upd.variants ? { variants: upd.variants } : {}),
+          updatedAt: now,
+        });
+        if (params.channel === 'ONLINE' && upd.previousQty !== upd.nextQty) {
+          const mvRef = this.firestore.collection(FIRESTORE_COLLECTIONS.INVENTORY_MOVEMENTS).doc();
+          tx.set(mvRef, {
+            id: mvRef.id,
+            storeId: store.id,
+            productId: upd.productId,
+            type: 'SALE',
+            channel: 'ONLINE',
+            quantityDelta: upd.nextQty - upd.previousQty,
+            previousQty: upd.previousQty,
+            newQty: upd.nextQty,
+            referenceId: orderRef.id,
+            referenceNumber: orderNumber,
+            createdAt: now,
+          });
+        }
       }
       tx.set(orderRef, orderDoc);
 
@@ -400,15 +646,33 @@ export class OrdersService {
       }
 
       return orderDoc;
+    }).then(async (orderDoc) => {
+      if (this.cache) {
+        await this.cache.delByPrefix('storefront:');
+      }
+      return orderDoc;
     });
   }
 
-  async trackPublicOrder(orderNumber: string) {
+  async trackPublicOrder(orderNumber: string, opts?: { phone?: string; token?: string }) {
     const clean = orderNumber.trim();
     const order =
       (await this.firestore.findOne<any>(FIRESTORE_COLLECTIONS.TRANSACTIONS, 'orderNumber', clean)) ||
       (await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.TRANSACTIONS, clean));
     if (!order) throw new NotFoundException('Order not found');
+
+    const normalizedInputPhone = (opts?.phone || '').replace(/\D+/g, '');
+    const normalizedOrderPhone = String(order.customerPhone || '').replace(/\D+/g, '');
+    const phoneMatches =
+      Boolean(normalizedInputPhone) &&
+      Boolean(normalizedOrderPhone) &&
+      normalizedOrderPhone.endsWith(normalizedInputPhone.slice(-9));
+    const tokenMatches =
+      Boolean(opts?.token) &&
+      Boolean(order.guestAccessTokenHash) &&
+      sha256Hex(opts!.token!.trim()) === order.guestAccessTokenHash;
+    const verifiedOwner = phoneMatches || tokenMatches;
+
     return {
       id: order.id,
       orderNumber: order.orderNumber || order.id,
@@ -417,13 +681,28 @@ export class OrdersService {
       status: order.status,
       paymentMethod: order.paymentMethod,
       paymentStatus: order.paymentStatus,
+      manualTransferStatus: order.manualTransferStatus || null,
       currency: order.currency || 'EGP',
       subtotal: order.subtotal,
-      discountAmount: order.discountAmount,
-      taxAmount: order.taxAmount,
+      discountAmount: order.discountAmount || 0,
+      shippingFee: order.shippingFee || 0,
+      codFee: order.codFee || 0,
+      taxAmount: order.taxAmount || 0,
       totalAmount: order.totalAmount,
+      deliveryMethod: order.deliveryMethod || 'DELIVERY',
+      deliveryZoneName: order.deliveryZoneName || null,
+      estimatedDelivery: order.estimatedDelivery || null,
+      trackingNumber: order.trackingNumber || null,
+      trackingUrl: order.trackingUrl || null,
+      statusHistory: Array.isArray(order.statusHistory)
+        ? order.statusHistory
+        : [{ status: order.status, at: order.createdAt }],
+      verifiedOwner,
       items: (order.items || []).map((i: any) => ({
+        productId: i.productId || null,
         nameSnapshot: i.nameSnapshot,
+        sizeSnapshot: i.sizeSnapshot || null,
+        colorSnapshot: i.colorSnapshot || null,
         quantity: i.quantity,
         unitPrice: i.unitPrice,
         total: i.total,
@@ -513,6 +792,9 @@ export class OrdersService {
           });
         }
       });
+      if (this.cache) {
+        await this.cache.delByPrefix('storefront:');
+      }
     } else {
       await this.firestore.update(FIRESTORE_COLLECTIONS.TRANSACTIONS, existing.id, { status });
     }

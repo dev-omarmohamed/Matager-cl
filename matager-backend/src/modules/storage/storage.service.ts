@@ -12,6 +12,7 @@ export interface UploadedFileResult {
   id: string;
   objectKey: string;
   publicUrl: string;
+  url: string;
   mimeType: string;
   sizeBytes: number;
 }
@@ -154,6 +155,7 @@ export class StorageService {
       id: record.id,
       objectKey,
       publicUrl,
+      url: publicUrl,
       mimeType: file.mimetype,
       sizeBytes: file.size,
     };

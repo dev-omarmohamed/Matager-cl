@@ -2,6 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { FIRESTORE_COLLECTIONS } from '../../common/enums/domain.enums';
 import { FirestoreService } from '../../infrastructure/firebase/firestore.service';
 import { buildPaginationMeta } from '../../common/dto/pagination.dto';
+import { normalizeSearchText, scoreProductMatch } from '../storefront/utils/arabic-search.util';
+import {
+  isProductStorefrontVisible,
+  sanitizePublicProduct,
+} from '../storefront/utils/storefront-sanitizer.util';
 
 export interface ProductSearchOptions {
   q?: string;
@@ -34,17 +39,24 @@ export class SearchService {
       limit: 250,
     });
 
-    const term = (opts.q || '').trim().toLowerCase();
-    let results = raw.filter((p) => !p.deletedAt && !p.isDraft && p.isActive !== false);
+    const term = (opts.q || '').trim();
+    let results = raw.filter((p) => {
+      if (!opts.channel || opts.channel === 'storefront' || opts.channel === 'online') {
+        return isProductStorefrontVisible(p);
+      }
+      return !p.deletedAt && !p.isDraft && p.isActive !== false;
+    });
 
+    const scoreMap = new Map<string, number>();
     if (term) {
-      results = results.filter(
-        (p) =>
-          String(p.name || '').toLowerCase().includes(term) ||
-          String(p.sku || '').toLowerCase().includes(term) ||
-          String(p.brand || '').toLowerCase().includes(term) ||
-          String(p.category || '').toLowerCase().includes(term),
-      );
+      results = results.filter((p) => {
+        const s = scoreProductMatch(p, term);
+        if (s > 0) {
+          scoreMap.set(String(p.id), s);
+          return true;
+        }
+        return false;
+      });
     }
     if (opts.channel && opts.channel !== 'all') {
       results = results.filter((p) => {
@@ -63,6 +75,8 @@ export class SearchService {
       results.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
     } else if (opts.sortBy === 'price_desc') {
       results.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    } else if (term && !opts.sortBy) {
+      results.sort((a, b) => (scoreMap.get(String(b.id)) || 0) - (scoreMap.get(String(a.id)) || 0));
     } else {
       results.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
     }
@@ -70,7 +84,7 @@ export class SearchService {
     const total = results.length;
     const start = (opts.page - 1) * opts.limit;
     return {
-      items: results.slice(start, start + opts.limit),
+      items: results.slice(start, start + opts.limit).map((p) => sanitizePublicProduct(p)),
       meta: buildPaginationMeta(opts.page, opts.limit, total),
     };
   }
@@ -86,8 +100,10 @@ export class SearchService {
     const uniqueCats = Array.from(
       new Set(products.filter((p) => !p.deletedAt).map((p) => String(p.category || 'General'))),
     );
-    const term = (q || '').trim().toLowerCase();
-    const filtered = term ? uniqueCats.filter((c) => c.toLowerCase().includes(term)) : uniqueCats;
+    const term = normalizeSearchText(q);
+    const filtered = term
+      ? uniqueCats.filter((c) => normalizeSearchText(c).includes(term))
+      : uniqueCats;
     return filtered.map((name) => ({ name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') }));
   }
 

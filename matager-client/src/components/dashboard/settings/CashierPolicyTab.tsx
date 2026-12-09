@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
 import { apiClient, ApiError } from "@/lib/api-client";
+import { barcodeApi, type ScannerSettings, type OneDBarcodeFormat } from "@/lib/barcode-api";
 import { useDashboardModal } from "@/components/dashboard/DashboardModalContext";
 import { useDash } from "@/lib/useDash";
 import { SettingRow } from "../ui/Switch";
@@ -53,6 +54,39 @@ export const CashierPolicyTab: React.FC = () => {
   const [loadingShifts, setLoadingShifts] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  /* ─── Centralized Barcode & Scanner Settings ─── */
+  const [scannerCfg, setScannerCfg] = useState<ScannerSettings | null>(null);
+  const [savingScanner, setSavingScanner] = useState(false);
+
+  useEffect(() => {
+    if (!storeId) return;
+    barcodeApi
+      .getScannerSettings(storeId)
+      .then((cfg) => setScannerCfg(cfg))
+      .catch(() => null);
+  }, [storeId]);
+
+  const handleSaveScannerSettings = async () => {
+    if (!storeId || !scannerCfg) return;
+    setSavingScanner(true);
+    setFeedback(null);
+    try {
+      const updated = await barcodeApi.updateScannerSettings(storeId, scannerCfg);
+      setScannerCfg(updated);
+      setFeedback({
+        type: "ok",
+        text: tr("Barcode & scanner settings saved.", "تم حفظ إعدادات الباركود والماسح الضوئي."),
+      });
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        text: (err as Error).message || tr("Failed to save scanner settings.", "فشل حفظ إعدادات الماسح."),
+      });
+    } finally {
+      setSavingScanner(false);
+    }
+  };
 
   useEffect(() => {
     const posCfg = (storeRecord?.posConfig || {}) as Record<string, any>;
@@ -495,6 +529,127 @@ export const CashierPolicyTab: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* ─── Centralized Barcode & Scanner Settings ─── */}
+      {scannerCfg && (
+        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className={eyebrow}>
+                {tr("Barcode & Scanner Configuration", "إعدادات الباركود والماسح الضوئي")}
+              </span>
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+                {tr(
+                  "Applies across POS, Inventory, Receiving, Orders, and Wireless Smartphone Scanners.",
+                  "تُطبّق على نقطة البيع والمخزون والاستلام والطلبات وماسح الهاتف اللاسلكي.",
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingScanner}
+              onClick={() => void handleSaveScannerSettings()}
+              className={btnPrimary}
+            >
+              {savingScanner ? tr("Saving...", "جارٍ الحفظ...") : tr("Save Scanner Settings", "حفظ إعدادات الماسح")}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-[var(--color-text-muted)] mb-1">
+                {tr("Default Scanning Method", "طريقة المسح الافتراضية")}
+              </label>
+              <select
+                value={scannerCfg.defaultMethod}
+                onChange={(e) =>
+                  setScannerCfg({
+                    ...scannerCfg,
+                    defaultMethod: e.target.value as ScannerSettings["defaultMethod"],
+                  })
+                }
+                className={inputCls}
+              >
+                <option value="KEYBOARD_WEDGE">{tr("USB / Bluetooth Scanner", "قارئ USB / Bluetooth")}</option>
+                <option value="PHONE_REMOTE">{tr("Wireless Smartphone Scanner", "ماسح الهاتف اللاسلكي")}</option>
+                <option value="CAMERA">{tr("Device Camera", "كاميرا الجهاز")}</option>
+                <option value="MANUAL">{tr("Manual Entry", "إدخال يدوي")}</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-[var(--color-text-muted)] mb-1">
+                {tr("Default Generated Barcode Format", "صيغة الباركود الافتراضية")}
+              </label>
+              <select
+                value={scannerCfg.defaultBarcodeFormat}
+                onChange={(e) =>
+                  setScannerCfg({
+                    ...scannerCfg,
+                    defaultBarcodeFormat: e.target.value as OneDBarcodeFormat,
+                  })
+                }
+                className={inputCls}
+              >
+                <option value="EAN13">EAN-13</option>
+                <option value="CODE128">Code 128</option>
+                <option value="EAN8">EAN-8</option>
+                <option value="UPCA">UPC-A</option>
+                <option value="CODE39">Code 39</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-[var(--color-text-muted)] mb-1">
+                {tr("HID Scanner Terminator Key", "مفتاح إنهاء قارئ USB/Bluetooth")}
+              </label>
+              <select
+                value={scannerCfg.keyboardWedgeTerminator}
+                onChange={(e) =>
+                  setScannerCfg({
+                    ...scannerCfg,
+                    keyboardWedgeTerminator: e.target.value as ScannerSettings["keyboardWedgeTerminator"],
+                  })
+                }
+                className={inputCls}
+              >
+                <option value="ENTER">Enter</option>
+                <option value="TAB">Tab</option>
+                <option value="BOTH">{tr("Enter or Tab", "Enter أو Tab")}</option>
+              </select>
+            </div>
+          </div>
+
+          <div className={divider} />
+
+          <div className="space-y-2.5">
+            <SettingRow
+              title={tr("Enable USB / Bluetooth Keyboard-Wedge Scanner", "تفعيل قارئ الباركود USB / Bluetooth")}
+              desc={tr("Automatically capture rapid hardware scanner input on POS and Inventory screens.", "التقاط قراءة أجهزة المسح تلقائياً في شاشات الكاشير والمخزون.")}
+              checked={scannerCfg.keyboardWedgeEnabled}
+              onChange={(v) => setScannerCfg({ ...scannerCfg, keyboardWedgeEnabled: v })}
+            />
+            <SettingRow
+              title={tr("Sound Feedback on Scan", "صوت تنبيه عند المسح")}
+              desc={tr("Play confirmation beep on valid scans and alert tone on errors.", "تشغيل نغمة تأكيد عند نجاح المسح ونغمة تنبيه عند الخطأ.")}
+              checked={scannerCfg.soundFeedback}
+              onChange={(v) => setScannerCfg({ ...scannerCfg, soundFeedback: v })}
+            />
+            <SettingRow
+              title={tr("Vibration Feedback (Mobile)", "اهتزاز عند المسح (الهاتف)")}
+              desc={tr("Haptic pulse on smartphone scanner when a code is detected.", "نبضة اهتزاز في الهاتف عند قراءة الباركود بنجاح.")}
+              checked={scannerCfg.vibrationFeedback}
+              onChange={(v) => setScannerCfg({ ...scannerCfg, vibrationFeedback: v })}
+            />
+            <SettingRow
+              title={tr("Continuous Scanning Mode", "وضع المسح المستمر")}
+              desc={tr("Keep camera open after each scan for rapid multi-item checkout or stock counting.", "إبقاء الكاميرا مفتوحة للمسح السريع لعدة منتجات متتالية.")}
+              checked={scannerCfg.continuousScanning}
+              onChange={(v) => setScannerCfg({ ...scannerCfg, continuousScanning: v })}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

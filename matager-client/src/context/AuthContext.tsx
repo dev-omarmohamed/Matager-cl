@@ -11,13 +11,31 @@ import {
 
 export type UserRole =
   | "SUPER_ADMIN"
+  | "PLATFORM_OPS"
+  | "SUPPORT"
+  | "FINANCE"
+  | "MARKETPLACE_ADMIN"
+  | "SECURITY_ADMIN"
   | "STORE_OWNER"
   | "MANAGER"
   | "CASHIER"
   | "STOCK_KEEPER"
-  | "FINANCE"
   | "WHOLESALER"
   | "CUSTOMER";
+
+export const PLATFORM_ADMIN_ROLES: readonly UserRole[] = [
+  "SUPER_ADMIN",
+  "PLATFORM_OPS",
+  "FINANCE",
+  "SUPPORT",
+  "MARKETPLACE_ADMIN",
+  "SECURITY_ADMIN",
+] as const;
+
+export function isPlatformAdminRole(role?: string | null): boolean {
+  if (!role) return false;
+  return PLATFORM_ADMIN_ROLES.includes(role.toUpperCase() as UserRole);
+}
 
 export interface AuthUser {
   id: string;

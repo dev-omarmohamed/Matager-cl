@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
-import { UserRole } from '../enums/domain.enums';
+import { AdminPermission, UserRole } from '../enums/domain.enums';
 
 export interface AuthenticatedUser {
   id: string;
@@ -12,6 +12,10 @@ export interface AuthenticatedUser {
   employeeId?: string | null;
   /** Store ID that a PIN-authenticated employee principal is strictly locked to. */
   scopedStoreId?: string | null;
+  /** Optional custom administrative role ID assigned to platform staff. */
+  adminRoleId?: string | null;
+  /** Optional per-user administrative permission overrides. */
+  adminPermissions?: AdminPermission[];
 }
 
 export const IS_PUBLIC_KEY = 'isPublic';
@@ -26,6 +30,10 @@ export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES_KEY, roles);
  */
 export const STORE_ROLES_KEY = 'storeRoles';
 export const StoreRoles = (...roles: UserRole[]) => SetMetadata(STORE_ROLES_KEY, roles);
+
+export const ADMIN_PERMISSIONS_KEY = 'adminPermissions';
+export const RequireAdminPermissions = (...permissions: AdminPermission[]) =>
+  SetMetadata(ADMIN_PERMISSIONS_KEY, permissions);
 
 export const CurrentUser = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): AuthenticatedUser | undefined => {

@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, ShoppingBag, Plus, Minus, Trash2, Tag, ArrowRight, Loader2 } from "lucide-react";
-import type { UniversalCart } from "./types";
+import React, { useEffect, useState } from "react";
+import { X, ShoppingBag, Plus, Minus, Trash2, Tag, ArrowRight, Truck } from "lucide-react";
+import { formatStorefrontPrice, getStorefrontDict } from "@/lib/storefront-i18n";
 import { getStorefrontVatRate } from "./storefront-service";
+import type { StorefrontStore, UniversalCart } from "./types";
 
 interface StorefrontCartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   isDark: boolean;
   isAr: boolean;
+  store?: StorefrontStore;
   cart: UniversalCart;
   currency: string;
   promoCode: string;
@@ -17,8 +19,8 @@ interface StorefrontCartDrawerProps {
   promoMessage: string;
   onApplyPromo: (code: string) => Promise<void>;
   onClearPromo: () => void;
-  onUpdateQty: (storeId: string, itemSku: string, delta: number) => void;
-  onRemoveItem: (storeId: string, itemSku: string) => void;
+  onUpdateQty: (storeId: string, sku: string, delta: number) => void;
+  onRemoveItem: (storeId: string, sku: string) => void;
   onProceedToCheckout: () => void;
 }
 
@@ -27,6 +29,7 @@ export function StorefrontCartDrawer({
   onClose,
   isDark,
   isAr,
+  store,
   cart,
   currency,
   promoCode,
@@ -38,40 +41,62 @@ export function StorefrontCartDrawer({
   onRemoveItem,
   onProceedToCheckout,
 }: StorefrontCartDrawerProps) {
+  const dict = getStorefrontDict(isAr ? "ar" : "en");
+  const locale = isAr ? "ar" : "en";
   const [promoInput, setPromoInput] = useState(promoCode);
-  const [checkingPromo, setCheckingPromo] = useState(false);
+  const [applyingPromo, setApplyingPromo] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isOpen && e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const storeEntries = Object.entries(cart);
-  const subtotal = storeEntries.reduce((sum, [, grp]) => sum + grp.subtotal, 0);
+  const groups = Object.entries(cart).filter(([, g]) => g.items.length > 0);
+  const activeGroup = store?.id ? cart[store.id] : undefined;
+  const subtotal = activeGroup
+    ? activeGroup.subtotal
+    : groups.reduce((s, [, g]) => s + g.subtotal, 0);
   const effectiveDiscount = Math.min(subtotal, promoDiscount);
   const taxable = Math.max(0, subtotal - effectiveDiscount);
-  const vatRate = getStorefrontVatRate(currency);
+  const vatRate = getStorefrontVatRate(currency, store?.taxRate);
   const vatAmount = Math.round(taxable * vatRate);
-  const total = taxable + vatAmount;
+  const grandTotal = taxable + vatAmount;
+
+  const freeShippingThreshold = store?.fulfillmentConfig?.freeShippingThreshold || 0;
+  const freeShippingRemaining =
+    freeShippingThreshold > 0 ? Math.max(0, freeShippingThreshold - taxable) : 0;
+  const freeShippingPct =
+    freeShippingThreshold > 0 ? Math.min(100, Math.round((taxable / freeShippingThreshold) * 100)) : 0;
 
   const handlePromoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!promoInput.trim()) return;
-    setCheckingPromo(true);
+    if (!promoInput.trim() || applyingPromo) return;
+    setApplyingPromo(true);
     try {
       await onApplyPromo(promoInput.trim());
     } finally {
-      setCheckingPromo(false);
+      setApplyingPromo(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={dict.cart.title}
+      className="fixed inset-0 z-50 flex justify-end"
+    >
+      <div onClick={onClose} className="fixed inset-0 bg-black/70 backdrop-blur-sm" />
       <div
-        onClick={onClose}
-        className="absolute inset-0 bg-black/65 backdrop-blur-sm"
-      />
-      <aside
+        dir={isAr ? "rtl" : "ltr"}
         className={`relative z-10 w-full max-w-md h-full flex flex-col border-s shadow-2xl ${
           isDark
-            ? "bg-[#080a0f] border-white/[0.1] text-white"
+            ? "bg-[#090b10] border-white/[0.1] text-white"
             : "bg-white border-slate-200 text-slate-900"
         }`}
       >
@@ -81,104 +106,116 @@ export function StorefrontCartDrawer({
             isDark ? "border-white/[0.08]" : "border-slate-200"
           }`}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-[#0083FE]" />
-            <div>
-              <h2 className="text-sm font-bold">{isAr ? "سلة التسوق السريعة" : "FastCart"}</h2>
-              <p className="text-[11px] opacity-55">
-                {storeEntries.length} {isAr ? "متجر" : storeEntries.length === 1 ? "store" : "stores"}
-              </p>
-            </div>
+            <h2 className="text-sm font-black">{dict.cart.title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={isAr ? "إغلاق" : "Close"}
-            className="p-2 rounded-xl hover:bg-white/[0.08]"
+            aria-label="Close cart"
+            className={`p-2 rounded-xl ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-slate-100"}`}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
+        {/* Free Shipping Progress Bar */}
+        {freeShippingThreshold > 0 && groups.length > 0 && (
+          <div
+            className={`px-5 py-3 border-b text-xs space-y-1.5 ${
+              isDark ? "bg-white/[0.02] border-white/[0.06]" : "bg-blue-50/50 border-slate-200"
+            }`}
+          >
+            <div className="flex items-center gap-2 font-semibold">
+              <Truck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <span>
+                {freeShippingRemaining === 0
+                  ? dict.cart.freeShippingUnlocked
+                  : dict.cart.freeShippingRemaining.replace(
+                      "{amount}",
+                      formatStorefrontPrice(freeShippingRemaining, currency, locale),
+                    )}
+              </span>
+            </div>
+            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div
+                style={{ width: `${freeShippingPct}%` }}
+                className="h-full bg-emerald-500 transition-all duration-300"
+              />
+            </div>
+          </div>
+        )}
+
         {/* Cart Items */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          {storeEntries.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center gap-3 opacity-60 py-16">
-              <ShoppingBag className="w-10 h-10" />
-              <p className="text-sm font-bold">{isAr ? "سلة التسوق فارغة" : "Your cart is empty"}</p>
-              <p className="text-xs max-w-xs">
-                {isAr
-                  ? "أضف المنتجات التي تعجبك للبدء في الطلب."
-                  : "Browse the store and add items to get started."}
-              </p>
+          {groups.length === 0 ? (
+            <div className="py-20 text-center space-y-3 opacity-65">
+              <ShoppingBag className="w-10 h-10 mx-auto" />
+              <p className="text-sm font-bold">{dict.cart.emptyTitle}</p>
+              <p className="text-xs max-w-xs mx-auto">{dict.cart.emptyDesc}</p>
             </div>
           ) : (
-            storeEntries.map(([storeId, group]) => (
-              <div
-                key={storeId}
-                className={`rounded-2xl border p-3.5 space-y-3 ${
-                  isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-slate-50 border-slate-200"
-                }`}
-              >
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#0083FE]">{group.name}</span>
-                  <span>
-                    {group.subtotal.toLocaleString()} {group.currency}
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {group.items.map((item) => (
-                    <div
-                      key={item.sku}
-                      className={`flex gap-3 p-2.5 rounded-xl border ${
-                        isDark ? "bg-black/30 border-white/[0.06]" : "bg-white border-slate-200"
-                      }`}
-                    >
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="w-14 h-14 rounded-lg object-cover shrink-0 bg-black/30"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold truncate">{item.title}</p>
-                        {(item.size || item.color) && (
-                          <p className="text-[10px] opacity-60">
-                            {[item.size, item.color].filter(Boolean).join(" · ")}
-                          </p>
-                        )}
-                        <p className="text-xs font-bold text-[#0083FE] mt-1">
-                          {(item.price * item.qty).toLocaleString()} {item.currency}
+            groups.map(([storeId, grp]) => (
+              <div key={storeId} className="space-y-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider opacity-55">
+                  {grp.name}
+                </p>
+                {grp.items.map((item) => (
+                  <div
+                    key={item.sku}
+                    className={`p-3 rounded-2xl border flex gap-3 ${
+                      isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-slate-50 border-slate-200"
+                    }`}
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-800"
+                    />
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs font-bold line-clamp-2">
+                          {isAr && item.nameAr ? item.nameAr : item.title}
                         </p>
-                      </div>
-
-                      <div className="flex flex-col items-end justify-between">
                         <button
                           type="button"
                           onClick={() => onRemoveItem(storeId, item.sku)}
-                          aria-label={isAr ? "حذف" : "Remove"}
-                          className="p-1 text-rose-400 hover:bg-rose-500/10 rounded-md"
+                          aria-label="Remove item"
+                          className="p-1 rounded-lg opacity-50 hover:opacity-100 hover:text-rose-400"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
+                      </div>
+                      {(item.size || item.color) && (
+                        <p className="text-[10px] opacity-60">
+                          {[item.color, item.size].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-xs font-black text-[#0083FE] tabular-nums">
+                          {formatStorefrontPrice(item.price * item.qty, item.currency, locale)}
+                        </span>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
+                            aria-label="Decrease quantity"
                             onClick={() => onUpdateQty(storeId, item.sku, -1)}
-                            className={`w-6 h-6 rounded-md border flex items-center justify-center ${
-                              isDark ? "border-white/15 hover:bg-white/10" : "border-slate-300 hover:bg-slate-100"
+                            className={`w-6 h-6 rounded-lg border flex items-center justify-center ${
+                              isDark ? "border-white/15 hover:bg-white/10" : "border-slate-300"
                             }`}
                           >
                             <Minus className="w-3 h-3" />
                           </button>
-                          <span className="text-xs font-bold w-5 text-center tabular-nums">
+                          <span className="w-6 text-center text-xs font-bold tabular-nums">
                             {item.qty}
                           </span>
                           <button
                             type="button"
+                            aria-label="Increase quantity"
                             onClick={() => onUpdateQty(storeId, item.sku, 1)}
-                            className={`w-6 h-6 rounded-md border flex items-center justify-center ${
-                              isDark ? "border-white/15 hover:bg-white/10" : "border-slate-300 hover:bg-slate-100"
+                            className={`w-6 h-6 rounded-lg border flex items-center justify-center ${
+                              isDark ? "border-white/15 hover:bg-white/10" : "border-slate-300"
                             }`}
                           >
                             <Plus className="w-3 h-3" />
@@ -186,89 +223,92 @@ export function StorefrontCartDrawer({
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             ))
           )}
         </div>
 
-        {/* Promo & Summary Footer */}
-        {storeEntries.length > 0 && (
+        {/* Footer Totals & Promo */}
+        {groups.length > 0 && (
           <div
-            className={`p-5 border-t space-y-4 ${
-              isDark ? "border-white/[0.08] bg-[#06080d]" : "border-slate-200 bg-slate-50"
+            className={`p-5 border-t space-y-3.5 ${
+              isDark ? "border-white/[0.08] bg-[#0b0e15]" : "border-slate-200 bg-slate-50"
             }`}
           >
+            {/* Promo Form */}
             <form onSubmit={handlePromoSubmit} className="flex gap-2">
               <div className="relative flex-1">
-                <Tag className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
+                <Tag className="w-3.5 h-3.5 absolute start-3 top-1/2 -translate-y-1/2 opacity-50" />
                 <input
                   type="text"
                   value={promoInput}
-                  onChange={(e) => setPromoInput(e.target.value)}
-                  placeholder={isAr ? "كود الخصم..." : "Promo code..."}
-                  className={`w-full h-9 pl-8 pr-3 rounded-xl text-xs border focus:outline-none focus:border-[#0083FE] ${
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder={dict.cart.promoPlaceholder}
+                  aria-label={dict.cart.promoPlaceholder}
+                  className={`w-full h-9 ps-8 pe-3 rounded-xl text-xs border focus:outline-none focus:border-[#0083FE] ${
                     isDark
-                      ? "bg-white/[0.04] border-white/[0.1] text-white"
+                      ? "bg-white/[0.04] border-white/10 text-white"
                       : "bg-white border-slate-300 text-slate-900"
                   }`}
                 />
               </div>
-              {promoDiscount > 0 ? (
+              {promoCode ? (
                 <button
                   type="button"
                   onClick={() => {
                     setPromoInput("");
                     onClearPromo();
                   }}
-                  className="px-3 h-9 rounded-xl border border-rose-500/30 text-rose-400 text-xs font-bold"
+                  className="h-9 px-3 rounded-xl border border-rose-500/40 text-rose-400 text-xs font-bold"
                 >
-                  {isAr ? "إزالة" : "Remove"}
+                  {dict.cart.removePromo}
                 </button>
               ) : (
                 <button
                   type="submit"
-                  disabled={checkingPromo}
-                  className="px-3.5 h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold flex items-center gap-1"
+                  disabled={applyingPromo || !promoInput.trim()}
+                  className="h-9 px-4 rounded-xl bg-[#0083FE] text-white text-xs font-bold disabled:opacity-50"
                 >
-                  {checkingPromo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isAr ? "تطبيق" : "Apply"}
+                  {dict.cart.applyPromo}
                 </button>
               )}
             </form>
             {promoMessage && (
-              <p className={`text-[11px] font-semibold ${promoDiscount > 0 ? "text-emerald-400" : "text-rose-400"}`}>
+              <p className={`text-[11px] font-semibold ${promoCode ? "text-emerald-400" : "text-rose-400"}`}>
                 {promoMessage}
               </p>
             )}
 
-            <div className="space-y-1.5 text-xs">
-              <div className="flex justify-between opacity-70">
-                <span>{isAr ? "المجموع الفرعي" : "Subtotal"}</span>
-                <span>
-                  {subtotal.toLocaleString()} {currency}
-                </span>
+            {/* Totals */}
+            <div className="space-y-1 text-xs">
+              <div className="flex justify-between opacity-75">
+                <span>{dict.cart.subtotal}</span>
+                <span className="tabular-nums">{formatStorefrontPrice(subtotal, currency, locale)}</span>
               </div>
               {effectiveDiscount > 0 && (
                 <div className="flex justify-between text-emerald-400 font-semibold">
-                  <span>{isAr ? `خصم (${promoCode})` : `Discount (${promoCode})`}</span>
-                  <span>
-                    -{effectiveDiscount.toLocaleString()} {currency}
+                  <span>{dict.cart.discount}</span>
+                  <span className="tabular-nums">
+                    -{formatStorefrontPrice(effectiveDiscount, currency, locale)}
                   </span>
                 </div>
               )}
               {vatAmount > 0 && (
-                <div className="flex justify-between opacity-70">
-                  <span>{isAr ? `ضريبة القيمة المضافة (${Math.round(vatRate * 100)}%)` : `VAT (${Math.round(vatRate * 100)}%)`}</span>
-                  <span>
-                    {vatAmount.toLocaleString()} {currency}
-                  </span>
+                <div className="flex justify-between opacity-75">
+                  <span>{dict.cart.estimatedVat}</span>
+                  <span className="tabular-nums">{formatStorefrontPrice(vatAmount, currency, locale)}</span>
                 </div>
               )}
+              <div className="flex justify-between opacity-65">
+                <span>{dict.checkout.shippingFee}</span>
+                <span>{dict.cart.shippingCalculated}</span>
+              </div>
               <div className="flex justify-between text-sm font-black pt-2 border-t border-white/10">
-                <span>{isAr ? "الإجمالي" : "Total"}</span>
-                <span className="text-[#0083FE]">
-                  {total.toLocaleString()} {currency}
+                <span>{dict.cart.total}</span>
+                <span className="text-[#0083FE] tabular-nums">
+                  {formatStorefrontPrice(grandTotal, currency, locale)}
                 </span>
               </div>
             </div>
@@ -276,14 +316,14 @@ export function StorefrontCartDrawer({
             <button
               type="button"
               onClick={onProceedToCheckout}
-              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#0083FE] hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 active:scale-[0.98]"
+              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#0083FE] hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-2"
             >
-              <span>{isAr ? "إتمام الطلب" : "Proceed to Checkout"}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{dict.cart.checkout}</span>
+              <ArrowRight className={`w-4 h-4 ${isAr ? "rotate-180" : ""}`} />
             </button>
           </div>
         )}
-      </aside>
+      </div>
     </div>
   );
 }
