@@ -71,6 +71,12 @@ export class EnvironmentVariables {
   @IsOptional()
   JWT_REFRESH_TTL_DAYS: number = 30;
 
+  @Type(() => Number)
+  @IsNumber()
+  @Min(1)
+  @IsOptional()
+  JWT_SESSION_TTL_HOURS: number = 12;
+
   @IsBooleanString()
   @IsOptional()
   COOKIE_SECURE?: string;

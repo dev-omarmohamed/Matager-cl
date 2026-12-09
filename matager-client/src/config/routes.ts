@@ -12,6 +12,7 @@ export const APP_ROUTES = {
   superAdmin: process.env.NEXT_PUBLIC_SUPER_ADMIN_URL || "/admin",
   storefront: process.env.NEXT_PUBLIC_STOREFRONT_URL || "/storefront",
   staticStorefront: process.env.NEXT_PUBLIC_STOREFRONT_URL || "/storefront",
+  verifyEmail: "/verify-email",
   home: "/",
 } as const;
 

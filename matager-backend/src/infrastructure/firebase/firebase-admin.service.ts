@@ -456,4 +456,33 @@ export class FirebaseAdminService implements OnModuleInit {
     }
     return { email: String(data?.email || '').trim().toLowerCase() };
   }
+
+  /**
+   * Confirms a legacy Firebase Auth email verification oobCode via Identity Toolkit REST API.
+   */
+  async applyEmailVerificationCode(
+    oobCode: string,
+  ): Promise<{ email: string; localId?: string }> {
+    const apiKey = this.getIdentityToolkitApiKey();
+    if (!apiKey) {
+      throw new ServiceUnavailableException('FIREBASE_WEB_API_KEY is not configured');
+    }
+    const baseUrl = this.getIdentityToolkitBaseUrl();
+    const res = await fetch(
+      `${baseUrl}/accounts:update?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ oobCode }),
+      },
+    );
+    const data = (await res.json().catch(() => null)) as any;
+    if (!res.ok || !data?.email) {
+      throw new UnauthorizedException('Invalid or expired email verification link');
+    }
+    return {
+      email: String(data.email).trim().toLowerCase(),
+      localId: data.localId ? String(data.localId) : undefined,
+    };
+  }
 }

@@ -273,8 +273,23 @@ function mergeUniqueById<T extends { id: string }>(
   return merged;
 }
 
+export interface StoreBranch {
+  id: string;
+  storeId?: string;
+  name: string;
+  address?: string | null;
+  city?: string | null;
+  country?: string | null;
+  phone?: string | null;
+  isDefault?: boolean;
+  isActive?: boolean;
+  createdAt?: string;
+}
+
 interface DataSlice {
   storeId?: string;
+  storeRecord?: Record<string, any> | null;
+  branches?: StoreBranch[];
   storeConfig?: Partial<StoreOwnerState["storeConfig"]>;
   subscription?: Partial<StoreOwnerState["subscription"]>;
   products: LiveProduct[];
@@ -297,8 +312,10 @@ const EMPTY_SLICE: DataSlice = {
 /* ─────────────────────────── Main Internal Hook ─────────────────────────── */
 
 export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
-  const { user, ownedStores, activeStoreId, isAuthenticated } = useAuth();
+  const { user, ownedStores, activeStoreId, isAuthenticated, refreshSession } = useAuth();
   const [uid, setUid] = useState<string>(customUid || activeStoreId || "");
+  const [storeRecord, setStoreRecord] = useState<Record<string, any> | null>(null);
+  const [branches, setBranches] = useState<StoreBranch[]>([]);
   const inFlightFetchRef = useRef<Promise<boolean> | null>(null);
   const backendSliceRef = useRef<DataSlice>({ ...EMPTY_SLICE });
   const rtdbSliceRef = useRef<DataSlice>({ ...EMPTY_SLICE });
@@ -478,6 +495,7 @@ export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
 
         const storeDoc = overview?.store || overview || {};
         const subDoc = overview?.subscription || null;
+        const rawBranches = Array.isArray(overview?.branches) ? overview.branches : [];
         const currency = String(storeDoc.currency || "EGP");
 
         const rawProdList = Array.isArray(prodRes?.items)
@@ -502,8 +520,26 @@ export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
           normalizeBackendTeamMember(m, storeDoc.id || backendStoreId),
         );
 
+        setStoreRecord(storeDoc && storeDoc.id ? storeDoc : null);
+        setBranches(
+          rawBranches.map((b: any) => ({
+            id: String(b.id),
+            storeId: b.storeId ? String(b.storeId) : undefined,
+            name: String(b.name || "Main Branch"),
+            address: b.address ?? null,
+            city: b.city ?? null,
+            country: b.country ?? null,
+            phone: b.phone ?? null,
+            isDefault: Boolean(b.isDefault),
+            isActive: b.isActive !== false,
+            createdAt: b.createdAt || undefined,
+          })),
+        );
+
         backendSliceRef.current = {
           storeId: storeDoc.id || backendStoreId,
+          storeRecord: storeDoc && storeDoc.id ? storeDoc : null,
+          branches: rawBranches,
           storeConfig: {
             ...(storeDoc.name ? { store_name: storeDoc.name } : {}),
             ...(storeDoc.legalName ? { legal_name: storeDoc.legalName } : {}),
@@ -1105,14 +1141,77 @@ export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
     [isAuthenticated, backendStoreId, fetchFromBackend, uid],
   );
 
+  const updateStoreProfile = useCallback(
+    async (patch: Record<string, unknown>) => {
+      if (!isAuthenticated || !getAccessToken() || !backendStoreId) {
+        throw new Error("Sign in to update store settings.");
+      }
+      const res = await apiClient.patch<any>(
+        `/stores/${encodeURIComponent(backendStoreId)}`,
+        patch,
+      );
+      await fetchFromBackend();
+      await refreshSession().catch(() => null);
+      return res;
+    },
+    [isAuthenticated, backendStoreId, fetchFromBackend, refreshSession],
+  );
+
+  const addBranch = useCallback(
+    async (branch: { name: string; address?: string; city?: string; country?: string; phone?: string }) => {
+      if (!isAuthenticated || !getAccessToken() || !backendStoreId) {
+        throw new Error("Sign in to add a branch.");
+      }
+      const res = await apiClient.post(
+        `/stores/${encodeURIComponent(backendStoreId)}/branches`,
+        branch,
+      );
+      await fetchFromBackend();
+      return res;
+    },
+    [isAuthenticated, backendStoreId, fetchFromBackend],
+  );
+
+  const editBranch = useCallback(
+    async (
+      branchId: string,
+      patch: { name?: string; address?: string; city?: string; country?: string; phone?: string; isActive?: boolean },
+    ) => {
+      if (!isAuthenticated || !getAccessToken() || !backendStoreId) {
+        throw new Error("Sign in to update a branch.");
+      }
+      const res = await apiClient.patch(
+        `/stores/${encodeURIComponent(backendStoreId)}/branches/${encodeURIComponent(branchId)}`,
+        patch,
+      );
+      await fetchFromBackend();
+      return res;
+    },
+    [isAuthenticated, backendStoreId, fetchFromBackend],
+  );
+
+  const removeBranch = useCallback(
+    async (branchId: string) => {
+      if (!isAuthenticated || !getAccessToken() || !backendStoreId) {
+        throw new Error("Sign in to delete a branch.");
+      }
+      await apiClient.delete(
+        `/stores/${encodeURIComponent(backendStoreId)}/branches/${encodeURIComponent(branchId)}`,
+      );
+      await fetchFromBackend();
+    },
+    [isAuthenticated, backendStoreId, fetchFromBackend],
+  );
+
   const addPosNode = useCallback(
-    async (node: Partial<LivePosNode>) => {
+    async (node: Partial<LivePosNode> & { branchId?: string }) => {
       if (isAuthenticated && getAccessToken() && backendStoreId) {
         const cleanPin = String(node.pin || "").trim();
         const res = await apiClient.post(
           `/stores/${encodeURIComponent(backendStoreId)}/pos/terminals`,
           {
             name: node.name || "POS Register",
+            ...(node.branchId ? { branchId: node.branchId } : {}),
             branchName: node.branch || "Main Branch",
             staffName: node.staffName || (node as any).staff || "Cashier",
             ...(/^\d{4,8}$/.test(cleanPin) ? { pin: cleanPin } : {}),
@@ -1125,6 +1224,32 @@ export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
       return createLivePosNode(uid, node);
     },
     [isAuthenticated, backendStoreId, fetchFromBackend, uid],
+  );
+
+  const editPosNode = useCallback(
+    async (
+      nodeId: string,
+      patch: { name?: string; branchId?: string; branchName?: string; staffName?: string; status?: "ACTIVE" | "OFFLINE" | "SUSPENDED"; pin?: string },
+    ) => {
+      if (!isAuthenticated || !getAccessToken() || !backendStoreId) {
+        throw new Error("Sign in to update a POS terminal.");
+      }
+      const cleanPin = patch.pin ? String(patch.pin).trim() : "";
+      const body: Record<string, unknown> = {};
+      if (patch.name !== undefined) body.name = patch.name;
+      if (patch.branchId !== undefined) body.branchId = patch.branchId;
+      if (patch.branchName !== undefined) body.branchName = patch.branchName;
+      if (patch.staffName !== undefined) body.staffName = patch.staffName;
+      if (patch.status !== undefined) body.status = patch.status;
+      if (/^\d{4,8}$/.test(cleanPin)) body.pin = cleanPin;
+      const res = await apiClient.patch(
+        `/stores/${encodeURIComponent(backendStoreId)}/pos/terminals/${encodeURIComponent(nodeId)}`,
+        body,
+      );
+      await fetchFromBackend();
+      return res;
+    },
+    [isAuthenticated, backendStoreId, fetchFromBackend],
   );
 
   const removePosNode = useCallback(
@@ -1175,6 +1300,41 @@ export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
     [isAuthenticated, backendStoreId, fetchFromBackend, uid],
   );
 
+  const editTeamMember = useCallback(
+    async (
+      memberId: string,
+      patch: {
+        name?: string;
+        role?: string;
+        permissions?: string[];
+        pin?: string;
+        posNodeScope?: "all" | "dedicated";
+        posNodeId?: string;
+        shiftStart?: string;
+        shiftEnd?: string;
+        status?: "ACTIVE" | "INACTIVE" | "SUSPENDED";
+      },
+    ) => {
+      if (!isAuthenticated || !getAccessToken() || !backendStoreId) {
+        throw new Error("Sign in to update a team member.");
+      }
+      const cleanPin = patch.pin ? String(patch.pin).trim() : "";
+      const body: Record<string, unknown> = { ...patch };
+      if (!/^\d{4,8}$/.test(cleanPin)) {
+        delete body.pin;
+      } else {
+        body.pin = cleanPin;
+      }
+      const res = await apiClient.patch(
+        `/stores/${encodeURIComponent(backendStoreId)}/team/${encodeURIComponent(memberId)}`,
+        body,
+      );
+      await fetchFromBackend();
+      return res;
+    },
+    [isAuthenticated, backendStoreId, fetchFromBackend],
+  );
+
   const removeTeamMember = useCallback(
     async (memberId: string) => {
       if (isAuthenticated && getAccessToken() && backendStoreId) {
@@ -1198,7 +1358,13 @@ export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
   return useMemo(
     () => ({
       ...state,
+      storeRecord,
+      branches,
       refresh: fetchFromBackend,
+      updateStoreProfile,
+      addBranch,
+      editBranch,
+      removeBranch,
       addProduct,
       editProduct,
       removeProduct,
@@ -1208,13 +1374,21 @@ export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
       addDiscount,
       removeDiscount,
       addPosNode,
+      editPosNode,
       removePosNode,
       addTeamMember,
+      editTeamMember,
       removeTeamMember,
     }),
     [
       state,
+      storeRecord,
+      branches,
       fetchFromBackend,
+      updateStoreProfile,
+      addBranch,
+      editBranch,
+      removeBranch,
       addProduct,
       editProduct,
       removeProduct,
@@ -1224,8 +1398,10 @@ export function useStoreOwnerDataInternal(customUid?: string, enabled = true) {
       addDiscount,
       removeDiscount,
       addPosNode,
+      editPosNode,
       removePosNode,
       addTeamMember,
+      editTeamMember,
       removeTeamMember,
     ],
   );

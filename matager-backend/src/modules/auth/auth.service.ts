@@ -24,28 +24,65 @@ import {
   sha256Hex,
   verifySecret,
 } from '../../common/utils/crypto.util';
-import { resolveLoginMetadata } from '../../common/utils/login-metadata.util';
+import {
+  parseDeviceInfo,
+  resolveLoginMetadata,
+} from '../../common/utils/login-metadata.util';
 import { AuthenticatedUser } from '../../common/decorators/auth.decorators';
 import { MailService } from '../mail/mail.service';
 import {
+  AuthSurface,
+  ConfirmEmailVerificationDto,
   ForgotPasswordDto,
   LoginDto,
   RegisterCashierDto,
   RegisterStoreOwnerDto,
   RegisterWholesalerDto,
+  RequestEmailVerificationDto,
   ResetPasswordDto,
+  UpdateSessionDto,
   VerifyCashierDto,
   VerifyResetCodeDto,
 } from './dto/auth.dto';
 
+const EMAIL_VERIFICATION_TTL_HOURS = 24;
+const EMAIL_VERIFICATION_COOLDOWN_SECONDS = 60;
+
+export interface AuthSessionMeta {
+  familyId: string;
+  rememberDevice: boolean;
+  expiresAt: string;
+  deviceSummary: string;
+  deviceLabel?: string | null;
+  surface: AuthSurface;
+}
+
+export interface ActiveDeviceSession {
+  familyId: string;
+  isCurrent: boolean;
+  rememberDevice: boolean;
+  deviceType: string;
+  browser: string;
+  os: string;
+  deviceSummary: string;
+  deviceLabel: string | null;
+  ipAddress: string | null;
+  surface: AuthSurface;
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+}
+
 export interface AuthSessionResponse {
   accessToken: string;
   refreshToken: string;
+  session: AuthSessionMeta;
   user: {
     id: string;
     email: string;
     name: string;
     role: UserRole;
+    emailVerified?: boolean;
     storeId?: string | null;
     wholesalerId?: string | null;
   };
@@ -88,8 +125,17 @@ export class AuthService {
       employeeId?: string;
       storeId?: string;
     },
-    meta?: { userAgent?: string; ipAddress?: string; familyId?: string },
-  ): Promise<{ accessToken: string; refreshToken: string }> {
+    meta?: {
+      userAgent?: string;
+      ipAddress?: string;
+      familyId?: string;
+      rememberDevice?: boolean;
+      absoluteExpiresAt?: string;
+      deviceLabel?: string | null;
+      surface?: AuthSurface;
+      sessionCreatedAt?: string;
+    },
+  ): Promise<{ accessToken: string; refreshToken: string; session: AuthSessionMeta }> {
     const accessToken = await this.jwt.signAsync(
       {
         sub: user.id,
@@ -104,11 +150,28 @@ export class AuthService {
       },
     );
 
+    const nowIso = new Date().toISOString();
     const refreshToken = generateOpaqueToken(48);
     const tokenHash = sha256Hex(refreshToken);
-    const ttlDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS', 30);
-    const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000).toISOString();
+    const rememberDevice = meta?.rememberDevice !== undefined ? Boolean(meta.rememberDevice) : true;
+    const rememberedTtlDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS', 30);
+    const sessionTtlHours = this.config.get<number>('JWT_SESSION_TTL_HOURS', 12);
+    const ttlMs = rememberDevice
+      ? rememberedTtlDays * 24 * 60 * 60 * 1000
+      : sessionTtlHours * 60 * 60 * 1000;
+    const expiresAt = meta?.absoluteExpiresAt || new Date(Date.now() + ttlMs).toISOString();
     const familyId = meta?.familyId || generateOpaqueToken(16);
+    const parsedDevice = parseDeviceInfo(meta?.userAgent);
+    const surface: AuthSurface =
+      meta?.surface ||
+      (user.role === UserRole.CASHIER
+        ? 'cashier'
+        : user.role === UserRole.WHOLESALER
+          ? 'wholesaler'
+          : user.role === UserRole.SUPER_ADMIN
+            ? 'admin'
+            : 'dashboard');
+    const cleanLabel = meta?.deviceLabel?.trim() ? meta.deviceLabel.trim().slice(0, 64) : null;
 
     await this.firestore.set(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, tokenHash, {
       userId: user.id,
@@ -116,22 +179,43 @@ export class AuthService {
       storeId: user.storeId || null,
       tokenHash,
       familyId,
+      rememberDevice,
+      absoluteExpiresAt: expiresAt,
       userAgent: meta?.userAgent || null,
+      deviceType: parsedDevice.deviceType,
+      browser: parsedDevice.browser,
+      os: parsedDevice.os,
+      deviceSummary: parsedDevice.summary,
+      deviceLabel: cleanLabel,
+      surface,
       ipAddress: meta?.ipAddress || null,
       expiresAt,
       revokedAt: null,
-      createdAt: new Date().toISOString(),
+      sessionCreatedAt: meta?.sessionCreatedAt || nowIso,
+      lastActiveAt: nowIso,
+      createdAt: nowIso,
     });
 
     if (!user.employeeId) {
       await this.firestore
         .update(FIRESTORE_COLLECTIONS.USERS, user.id, {
-          lastLoginAt: new Date().toISOString(),
+          lastLoginAt: nowIso,
         })
         .catch(() => null);
     }
 
-    return { accessToken, refreshToken };
+    return {
+      accessToken,
+      refreshToken,
+      session: {
+        familyId,
+        rememberDevice,
+        expiresAt,
+        deviceSummary: parsedDevice.summary,
+        deviceLabel: cleanLabel,
+        surface,
+      },
+    };
   }
 
   private async resolveStore(rawStoreId: string) {
@@ -178,7 +262,7 @@ export class AuthService {
 
   async registerStoreOwner(
     dto: RegisterStoreOwnerDto,
-    meta?: { userAgent?: string; ipAddress?: string },
+    meta?: { userAgent?: string; ipAddress?: string; locale?: 'en' | 'ar' },
   ): Promise<AuthSessionResponse> {
     const email = dto.email.trim().toLowerCase();
     const existingProfile = await this.firestore.findOne(FIRESTORE_COLLECTIONS.USERS, 'email', email);
@@ -333,13 +417,26 @@ export class AuthService {
         meta,
       );
 
-      // Fire-and-forget welcome email (must never block registration).
+      // Fire-and-forget welcome + verification emails (must never block registration).
       void this.mail.sendWelcomeEmail({
         to: email,
         name: userDoc.name,
         role: 'store_owner',
         storeName: storeDoc.name,
         storeId,
+        locale: meta?.locale,
+      });
+
+      void this.issueAndSendVerificationEmail({
+        userId: uid,
+        email,
+        name: userDoc.name,
+        locale: meta?.locale,
+        bypassCooldown: true,
+      }).catch((err: any) => {
+        this.logger.warn(
+          `Failed to dispatch initial verification email to ${email}: ${err?.message || 'unknown error'}`,
+        );
       });
 
       return {
@@ -349,6 +446,7 @@ export class AuthService {
           email,
           name: userDoc.name,
           role: UserRole.STORE_OWNER,
+          emailVerified: false,
           storeId,
         },
         store: storeDoc,
@@ -362,7 +460,7 @@ export class AuthService {
 
   async registerWholesaler(
     dto: RegisterWholesalerDto,
-    meta?: { userAgent?: string; ipAddress?: string },
+    meta?: { userAgent?: string; ipAddress?: string; locale?: 'en' | 'ar' },
   ): Promise<AuthSessionResponse> {
     const email = dto.email.trim().toLowerCase();
     const existing = await this.firestore.findOne(FIRESTORE_COLLECTIONS.USERS, 'email', email);
@@ -388,6 +486,7 @@ export class AuthService {
         phone: dto.phone.trim(),
         role: UserRole.WHOLESALER,
         status: AccountStatus.ACTIVE,
+        emailVerified: false,
         wholesalerId,
         createdAt: now,
         updatedAt: now,
@@ -435,6 +534,19 @@ export class AuthService {
         role: 'wholesaler',
         storeName: wholesalerDoc.name,
         wholesalerId,
+        locale: meta?.locale,
+      });
+
+      void this.issueAndSendVerificationEmail({
+        userId: uid,
+        email,
+        name: userDoc.name,
+        locale: meta?.locale,
+        bypassCooldown: true,
+      }).catch((err: any) => {
+        this.logger.warn(
+          `Failed to dispatch initial verification email to ${email}: ${err?.message || 'unknown error'}`,
+        );
       });
 
       return {
@@ -444,6 +556,7 @@ export class AuthService {
           email,
           name: userDoc.name,
           role: UserRole.WHOLESALER,
+          emailVerified: false,
           wholesalerId,
         },
         wholesaler: wholesalerDoc,
@@ -536,6 +649,7 @@ export class AuthService {
         name: dto.name.trim(),
         role: UserRole.CASHIER,
         status: AccountStatus.ACTIVE,
+        emailVerified: false,
         storeId: store.id,
         storeIds: [store.id],
         createdAt: now,
@@ -568,6 +682,7 @@ export class AuthService {
           email,
           name: dto.name.trim(),
           role: UserRole.CASHIER,
+          emailVerified: false,
           storeId: store.id,
         },
         store: { id: store.id, name: store.name },
@@ -641,7 +756,21 @@ export class AuthService {
       throw new ForbiddenException('Account is suspended or inactive');
     }
 
-    // 4. Issue NestJS JWT access + rotating refresh token
+    // Keep Firestore emailVerified synced if Firebase Auth already verified it
+    if (!user.emailVerified && fbRecord.emailVerified) {
+      const verifiedNow = new Date().toISOString();
+      await this.firestore
+        .update(FIRESTORE_COLLECTIONS.USERS, user.id, {
+          emailVerified: true,
+          emailVerifiedAt: verifiedNow,
+          updatedAt: verifiedNow,
+        })
+        .catch(() => null);
+      user.emailVerified = true;
+    }
+
+    // 4. Issue NestJS JWT access + rotating refresh token honoring rememberDevice
+    const rememberDevice = dto.rememberDevice !== undefined ? Boolean(dto.rememberDevice) : true;
     const tokens = await this.issueSession(
       {
         id: user.id,
@@ -649,7 +778,12 @@ export class AuthService {
         name: user.name,
         role: (user.role as UserRole) || UserRole.STORE_OWNER,
       },
-      meta,
+      {
+        ...meta,
+        rememberDevice,
+        deviceLabel: dto.deviceLabel,
+        surface: dto.surface,
+      },
     );
 
     // 5. Fire-and-forget login security notification email (device, time, location, ISP)
@@ -662,6 +796,7 @@ export class AuthService {
         email: user.email,
         name: user.name,
         role: user.role,
+        emailVerified: Boolean(user.emailVerified),
         storeId: user.storeId || user.storeIds?.[0] || null,
         wholesalerId: user.wholesalerId || null,
       },
@@ -688,7 +823,12 @@ export class AuthService {
         store.ownerId === user.id ||
         store.owner_id === user.id
       ) {
-        const tokens = await this.issueSession(user, meta);
+        const tokens = await this.issueSession(user, {
+          ...meta,
+          rememberDevice: Boolean(dto.rememberDevice),
+          deviceLabel: dto.deviceLabel,
+          surface: 'cashier',
+        });
         void this.dispatchLoginAlert({ email: user.email, name: user.name }, meta);
         return {
           ...tokens,
@@ -724,7 +864,12 @@ export class AuthService {
         throw new UnauthorizedException('Incorrect Shift PIN');
       }
 
-      const tokens = await this.issueSession(user, meta);
+      const tokens = await this.issueSession(user, {
+        ...meta,
+        rememberDevice: Boolean(dto.rememberDevice),
+        deviceLabel: dto.deviceLabel,
+        surface: 'cashier',
+      });
       void this.dispatchLoginAlert({ email: user.email, name: user.name }, meta);
       const { pinHash: _p, ...safeMember } = member;
       return {
@@ -772,7 +917,12 @@ export class AuthService {
         role: safeRole,
         ...(member.userId ? {} : { employeeId: member.id, storeId: store.id }),
       },
-      meta,
+      {
+        ...meta,
+        rememberDevice: Boolean(dto.rememberDevice),
+        deviceLabel: dto.deviceLabel,
+        surface: 'cashier',
+      },
     );
     const { pinHash: _p, ...safeMember } = member;
 
@@ -830,6 +980,16 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token expired');
     }
 
+    const preservedMeta = {
+      ...meta,
+      familyId: existing.familyId,
+      rememberDevice: existing.rememberDevice !== false,
+      absoluteExpiresAt: existing.absoluteExpiresAt || existing.expiresAt,
+      deviceLabel: existing.deviceLabel || null,
+      surface: (existing.surface as AuthSurface) || undefined,
+      sessionCreatedAt: existing.sessionCreatedAt || existing.createdAt,
+    };
+
     // Support both standard User sessions and PIN-scoped Employee sessions
     if (existing.employeeId || String(existing.userId || '').startsWith('emp:')) {
       const empId = existing.employeeId || String(existing.userId).slice(4);
@@ -853,7 +1013,7 @@ export class AuthService {
           employeeId: emp.id,
           storeId: emp.storeId,
         },
-        { ...meta, familyId: existing.familyId },
+        preservedMeta,
       );
       return {
         ...tokens,
@@ -879,7 +1039,7 @@ export class AuthService {
 
     const tokens = await this.issueSession(
       { id: user.id, email: user.email, name: user.name, role: user.role },
-      { ...meta, familyId: existing.familyId },
+      preservedMeta,
     );
 
     return {
@@ -889,6 +1049,7 @@ export class AuthService {
         email: user.email,
         name: user.name,
         role: user.role,
+        emailVerified: Boolean(user.emailVerified),
         storeId: user.storeId || user.storeIds?.[0] || null,
         wholesalerId: user.wholesalerId || null,
       },
@@ -903,16 +1064,235 @@ export class AuthService {
         tokenHash,
       );
       if (existing) {
+        const now = new Date().toISOString();
         await this.firestore.update(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, tokenHash, {
-          revokedAt: new Date().toISOString(),
+          revokedAt: now,
         });
+        // Also revoke any other active tokens in the same device family without affecting other remembered devices
+        if (existing.familyId && typeof this.firestore.query === 'function') {
+          const familyTokens = await this.firestore
+            .query<any>(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, {
+              filters: [{ field: 'familyId', op: '==', value: existing.familyId }],
+            })
+            .catch(() => []);
+          for (const ft of familyTokens) {
+            if (!ft.revokedAt && ft.id && ft.id !== tokenHash) {
+              await this.firestore
+                .update(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, ft.id, { revokedAt: now })
+                .catch(() => null);
+            }
+          }
+        }
         if (!userId) userId = existing.userId;
       }
-    }
-    if (userId && this.firebaseAdmin.isConfigured) {
+    } else if (userId && this.firebaseAdmin.isConfigured) {
       await this.firebaseAdmin.auth.revokeRefreshTokens(userId).catch(() => null);
     }
     return { loggedOut: true };
+  }
+
+  private async resolveCurrentFamilyId(rawRefreshToken?: string): Promise<string | null> {
+    if (!rawRefreshToken) return null;
+    const tokenHash = sha256Hex(rawRefreshToken);
+    const tok = await this.firestore
+      .getById<any>(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, tokenHash)
+      .catch(() => null);
+    return tok?.familyId || null;
+  }
+
+  private mapTokenToActiveSession(
+    tok: any,
+    currentFamilyId: string | null,
+  ): ActiveDeviceSession {
+    const parsed = tok.deviceSummary
+      ? {
+          deviceType: tok.deviceType || 'Unknown',
+          browser: tok.browser || 'Unknown Browser',
+          os: tok.os || 'Unknown OS',
+          summary: tok.deviceSummary,
+        }
+      : parseDeviceInfo(tok.userAgent);
+
+    return {
+      familyId: String(tok.familyId || tok.id),
+      isCurrent: Boolean(currentFamilyId && tok.familyId === currentFamilyId),
+      rememberDevice: tok.rememberDevice !== false,
+      deviceType: parsed.deviceType,
+      browser: parsed.browser,
+      os: parsed.os,
+      deviceSummary: parsed.summary,
+      deviceLabel: tok.deviceLabel || null,
+      ipAddress: tok.ipAddress || null,
+      surface: (tok.surface as AuthSurface) || 'dashboard',
+      createdAt: tok.sessionCreatedAt || tok.createdAt || new Date().toISOString(),
+      lastActiveAt: tok.lastActiveAt || tok.createdAt || new Date().toISOString(),
+      expiresAt: tok.expiresAt,
+    };
+  }
+
+  async listActiveSessions(
+    userId: string,
+    currentRawRefreshToken?: string,
+  ): Promise<{ sessions: ActiveDeviceSession[]; rememberedCount: number; temporaryCount: number }> {
+    const [currentFamilyId, allTokens] = await Promise.all([
+      this.resolveCurrentFamilyId(currentRawRefreshToken),
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, {
+        filters: [{ field: 'userId', op: '==', value: userId }],
+      }),
+    ]);
+
+    const nowMs = Date.now();
+    const byFamily = new Map<string, any>();
+
+    for (const tok of allTokens) {
+      if (tok.revokedAt) continue;
+      const expMs = new Date(tok.expiresAt || 0).getTime();
+      if (!Number.isFinite(expMs) || expMs <= nowMs) continue;
+      const fid = String(tok.familyId || tok.id);
+      const prev = byFamily.get(fid);
+      if (!prev || new Date(tok.createdAt || 0).getTime() > new Date(prev.createdAt || 0).getTime()) {
+        byFamily.set(fid, tok);
+      }
+    }
+
+    const sessions = Array.from(byFamily.values())
+      .map((tok) => this.mapTokenToActiveSession(tok, currentFamilyId))
+      .sort((a, b) => {
+        if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
+        return new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime();
+      });
+
+    const rememberedCount = sessions.filter((s) => s.rememberDevice).length;
+    return {
+      sessions,
+      rememberedCount,
+      temporaryCount: sessions.length - rememberedCount,
+    };
+  }
+
+  async updateSession(
+    userId: string,
+    familyId: string,
+    dto: UpdateSessionDto,
+    currentRawRefreshToken?: string,
+  ): Promise<{ session: ActiveDeviceSession; isCurrent: boolean }> {
+    const [currentFamilyId, userTokens] = await Promise.all([
+      this.resolveCurrentFamilyId(currentRawRefreshToken),
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, {
+        filters: [{ field: 'userId', op: '==', value: userId }],
+      }),
+    ]);
+
+    const nowMs = Date.now();
+    const activeFamilyTokens = userTokens.filter(
+      (tok) =>
+        String(tok.familyId || tok.id) === familyId &&
+        !tok.revokedAt &&
+        new Date(tok.expiresAt || 0).getTime() > nowMs,
+    );
+
+    if (activeFamilyTokens.length === 0) {
+      throw new NotFoundException('Active device session not found');
+    }
+
+    const patch: Record<string, unknown> = {};
+    if (dto.deviceLabel !== undefined) {
+      const cleaned = dto.deviceLabel.trim().slice(0, 64);
+      patch.deviceLabel = cleaned || null;
+    }
+
+    if (dto.rememberDevice !== undefined) {
+      const rememberedTtlDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS', 30);
+      const sessionTtlHours = this.config.get<number>('JWT_SESSION_TTL_HOURS', 12);
+      const nextTtlMs = dto.rememberDevice
+        ? rememberedTtlDays * 24 * 60 * 60 * 1000
+        : sessionTtlHours * 60 * 60 * 1000;
+      const nextExpiresAt = new Date(nowMs + nextTtlMs).toISOString();
+      patch.rememberDevice = Boolean(dto.rememberDevice);
+      patch.expiresAt = nextExpiresAt;
+      patch.absoluteExpiresAt = nextExpiresAt;
+    }
+
+    if (Object.keys(patch).length > 0) {
+      for (const tok of activeFamilyTokens) {
+        if (tok.id) {
+          await this.firestore.update(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, tok.id, patch);
+        }
+      }
+    }
+
+    const latest = activeFamilyTokens.sort(
+      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
+    )[0];
+    const updatedDoc = { ...latest, ...patch };
+    const mapped = this.mapTokenToActiveSession(updatedDoc, currentFamilyId);
+    return { session: mapped, isCurrent: mapped.isCurrent };
+  }
+
+  async revokeSession(
+    userId: string,
+    familyId: string,
+    currentRawRefreshToken?: string,
+  ): Promise<{ revoked: true; familyId: string; wasCurrent: boolean }> {
+    const [currentFamilyId, userTokens] = await Promise.all([
+      this.resolveCurrentFamilyId(currentRawRefreshToken),
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, {
+        filters: [{ field: 'userId', op: '==', value: userId }],
+      }),
+    ]);
+
+    const targets = userTokens.filter(
+      (tok) => String(tok.familyId || tok.id) === familyId && !tok.revokedAt,
+    );
+    if (targets.length === 0) {
+      throw new NotFoundException('Active device session not found');
+    }
+
+    const now = new Date().toISOString();
+    const batch = this.firestore.batch();
+    for (const tok of targets) {
+      batch.update(
+        this.firestore.collection(FIRESTORE_COLLECTIONS.REFRESH_TOKENS).doc(tok.id),
+        { revokedAt: now },
+      );
+    }
+    await batch.commit();
+
+    return {
+      revoked: true,
+      familyId,
+      wasCurrent: Boolean(currentFamilyId && currentFamilyId === familyId),
+    };
+  }
+
+  async revokeOtherSessions(
+    userId: string,
+    currentRawRefreshToken?: string,
+  ): Promise<{ revokedCount: number }> {
+    const [currentFamilyId, userTokens] = await Promise.all([
+      this.resolveCurrentFamilyId(currentRawRefreshToken),
+      this.firestore.query<any>(FIRESTORE_COLLECTIONS.REFRESH_TOKENS, {
+        filters: [{ field: 'userId', op: '==', value: userId }],
+      }),
+    ]);
+
+    const now = new Date().toISOString();
+    const batch = this.firestore.batch();
+    let count = 0;
+
+    for (const tok of userTokens) {
+      if (tok.revokedAt) continue;
+      const fid = String(tok.familyId || tok.id);
+      if (currentFamilyId && fid === currentFamilyId) continue;
+      batch.update(
+        this.firestore.collection(FIRESTORE_COLLECTIONS.REFRESH_TOKENS).doc(tok.id),
+        { revokedAt: now },
+      );
+      count++;
+    }
+
+    if (count > 0) await batch.commit();
+    return { revokedCount: count };
   }
 
   async revokeAllSessions(userId: string): Promise<{ revokedCount: number }> {
@@ -1046,54 +1426,344 @@ export class AuthService {
     return { reset: true };
   }
 
+  private async issueAndSendVerificationEmail(params: {
+    userId: string;
+    email: string;
+    name: string;
+    locale?: 'en' | 'ar';
+    bypassCooldown?: boolean;
+  }): Promise<{ sent: boolean; retryAfterSeconds?: number; message: string }> {
+    const normalizedEmail = params.email.trim().toLowerCase();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+
+    // Query existing tokens for this user to enforce cooldown and supersede older active links
+    const existingTokens =
+      typeof this.firestore.query === 'function'
+        ? await this.firestore
+            .query<any>(FIRESTORE_COLLECTIONS.EMAIL_VERIFICATION_TOKENS, {
+              filters: [{ field: 'userId', op: '==', value: params.userId }],
+              limit: 25,
+            })
+            .catch(() => [])
+        : [];
+
+    if (!params.bypassCooldown && existingTokens.length > 0) {
+      let latestCreatedMs = 0;
+      for (const tok of existingTokens) {
+        if (tok.deliveryFailed) continue;
+        const createdMs = new Date(tok.createdAt || 0).getTime();
+        if (createdMs > latestCreatedMs) latestCreatedMs = createdMs;
+      }
+      if (latestCreatedMs > 0) {
+        const elapsedSec = Math.floor((nowMs - latestCreatedMs) / 1000);
+        if (elapsedSec < EMAIL_VERIFICATION_COOLDOWN_SECONDS) {
+          const retryAfterSeconds = EMAIL_VERIFICATION_COOLDOWN_SECONDS - elapsedSec;
+          return {
+            sent: false,
+            retryAfterSeconds,
+            message: `Please wait ${retryAfterSeconds} seconds before requesting another verification email.`,
+          };
+        }
+      }
+    }
+
+    // Revoke any previously issued active tokens so only the newest link is valid
+    for (const tok of existingTokens) {
+      if (!tok.usedAt && !tok.revokedAt && tok.id) {
+        await this.firestore
+          .update(FIRESTORE_COLLECTIONS.EMAIL_VERIFICATION_TOKENS, tok.id, {
+            revokedAt: nowIso,
+          })
+          .catch(() => null);
+      }
+    }
+
+    // Issue a cryptographically random 32-byte token; store only its SHA-256 hash
+    const rawToken = generateOpaqueToken(32);
+    const tokenHash = sha256Hex(rawToken);
+    const expiresAt = new Date(
+      nowMs + EMAIL_VERIFICATION_TTL_HOURS * 60 * 60 * 1000,
+    ).toISOString();
+
+    await this.firestore.set(FIRESTORE_COLLECTIONS.EMAIL_VERIFICATION_TOKENS, tokenHash, {
+      id: tokenHash,
+      userId: params.userId,
+      email: normalizedEmail,
+      tokenHash,
+      expiresAt,
+      usedAt: null,
+      revokedAt: null,
+      deliveryFailed: false,
+      createdAt: nowIso,
+    });
+
+    const verificationUrl = `${this.mail.getFrontendUrl()}/verify-email?token=${encodeURIComponent(rawToken)}`;
+    const res = await this.mail.sendVerificationEmail({
+      to: normalizedEmail,
+      name: params.name || normalizedEmail,
+      verificationUrl,
+      expiresInHours: EMAIL_VERIFICATION_TTL_HOURS,
+      locale: params.locale,
+      skipDedup: true,
+    });
+
+    if (!res.sent) {
+      // Mark token as deliveryFailed + revoked so the user can retry immediately once mail is available
+      await this.firestore
+        .update(FIRESTORE_COLLECTIONS.EMAIL_VERIFICATION_TOKENS, tokenHash, {
+          revokedAt: new Date().toISOString(),
+          deliveryFailed: true,
+        })
+        .catch(() => null);
+
+      return {
+        sent: false,
+        message: res.error || 'Unable to send verification email right now. Please try again shortly.',
+      };
+    }
+
+    return {
+      sent: true,
+      retryAfterSeconds: EMAIL_VERIFICATION_COOLDOWN_SECONDS,
+      message: 'Verification email sent successfully. Please check your inbox.',
+    };
+  }
+
+  async confirmEmailVerification(dto: ConfirmEmailVerificationDto): Promise<{
+    verified: true;
+    alreadyVerified: boolean;
+    email: string;
+    role?: UserRole;
+    message: string;
+  }> {
+    const rawToken = dto.token?.trim();
+    const rawOobCode = dto.oobCode?.trim();
+
+    if (!rawToken && !rawOobCode) {
+      throw new BadRequestException({
+        code: 'INVALID_VERIFICATION_TOKEN',
+        message: 'A verification token is required.',
+      });
+    }
+
+    // Legacy Firebase Auth oobCode fallback support
+    if (!rawToken && rawOobCode) {
+      const { email, localId } = await this.firebaseAdmin.applyEmailVerificationCode(rawOobCode);
+      const user =
+        (localId
+          ? await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.USERS, localId).catch(() => null)
+          : null) ||
+        (await this.firestore.findOne<any>(FIRESTORE_COLLECTIONS.USERS, 'email', email).catch(() => null));
+
+      const nowIso = new Date().toISOString();
+      if (user?.id) {
+        await this.firestore.update(FIRESTORE_COLLECTIONS.USERS, user.id, {
+          emailVerified: true,
+          emailVerifiedAt: nowIso,
+          updatedAt: nowIso,
+        });
+      }
+
+      return {
+        verified: true,
+        alreadyVerified: Boolean(user?.emailVerified),
+        email,
+        role: user?.role,
+        message: 'Your email address has been verified successfully.',
+      };
+    }
+
+    // Primary first-party token confirmation
+    const tokenHash = sha256Hex(rawToken!);
+    const tokenDoc = await this.firestore.getById<any>(
+      FIRESTORE_COLLECTIONS.EMAIL_VERIFICATION_TOKENS,
+      tokenHash,
+    );
+    if (!tokenDoc) {
+      throw new BadRequestException({
+        code: 'INVALID_VERIFICATION_TOKEN',
+        message: 'This verification link is invalid. Please request a new verification email.',
+      });
+    }
+
+    const user = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.USERS, tokenDoc.userId);
+    if (!user || user.deletedAt) {
+      throw new NotFoundException({
+        code: 'ACCOUNT_NOT_FOUND',
+        message: 'The account associated with this verification link no longer exists.',
+      });
+    }
+
+    // Idempotent handling: if the user is already verified, return success even on re-clicks
+    if (user.emailVerified) {
+      return {
+        verified: true,
+        alreadyVerified: true,
+        email: user.email,
+        role: user.role,
+        message: 'Your email address is already verified.',
+      };
+    }
+
+    if (tokenDoc.usedAt) {
+      throw new BadRequestException({
+        code: 'VERIFICATION_TOKEN_USED',
+        message: 'This verification link has already been used.',
+      });
+    }
+
+    if (tokenDoc.revokedAt) {
+      throw new BadRequestException({
+        code: 'VERIFICATION_TOKEN_SUPERSEDED',
+        message: 'A newer verification link was sent. Please open the most recent verification email.',
+      });
+    }
+
+    if (new Date(tokenDoc.expiresAt).getTime() < Date.now()) {
+      throw new BadRequestException({
+        code: 'VERIFICATION_TOKEN_EXPIRED',
+        message: 'This verification link has expired. Please request a new verification email.',
+      });
+    }
+
+    const nowIso = new Date().toISOString();
+    await this.firestore.update(FIRESTORE_COLLECTIONS.EMAIL_VERIFICATION_TOKENS, tokenHash, {
+      usedAt: nowIso,
+    });
+    await this.firestore.update(FIRESTORE_COLLECTIONS.USERS, user.id, {
+      emailVerified: true,
+      emailVerifiedAt: nowIso,
+      updatedAt: nowIso,
+    });
+
+    // Keep Firebase Auth user record in sync (best-effort)
+    if (this.firebaseAdmin.isConfigured) {
+      await this.firebaseAdmin.auth
+        .updateUser(user.id, { emailVerified: true })
+        .catch((err: any) => {
+          this.logger.warn(
+            `Email verified in Firestore for ${user.id}, but Firebase Auth sync failed: ${err?.message || 'unknown error'}`,
+          );
+        });
+    }
+
+    return {
+      verified: true,
+      alreadyVerified: false,
+      email: user.email,
+      role: user.role,
+      message: 'Your email address has been verified successfully.',
+    };
+  }
+
   async verifyEmail(userId: string): Promise<{ verified: boolean; message: string }> {
+    const user =
+      typeof this.firestore.getById === 'function'
+        ? await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.USERS, userId).catch(() => null)
+        : null;
+
+    if (user?.emailVerified) {
+      if (this.firebaseAdmin.isConfigured && typeof this.firebaseAdmin.auth?.updateUser === 'function') {
+        await this.firebaseAdmin.auth.updateUser(userId, { emailVerified: true }).catch(() => null);
+      }
+      return { verified: true, message: 'Email is verified.' };
+    }
+
     if (this.firebaseAdmin.isConfigured) {
       const fbUser = await this.firebaseAdmin.auth.getUser(userId);
       if (fbUser.emailVerified) {
-        await this.firestore.update(FIRESTORE_COLLECTIONS.USERS, userId, { emailVerified: true });
+        const nowIso = new Date().toISOString();
+        await this.firestore.update(FIRESTORE_COLLECTIONS.USERS, userId, {
+          emailVerified: true,
+          emailVerifiedAt: nowIso,
+          updatedAt: nowIso,
+        });
         return { verified: true, message: 'Email verified and synchronized with Firebase Auth.' };
       }
       return {
         verified: false,
-        message: 'Email is not yet verified in Firebase Auth. Complete verification from your inbox first.',
+        message: 'Email is not yet verified. Please click the verification link sent to your inbox.',
       };
     }
-    const user = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.USERS, userId);
+
     return {
       verified: Boolean(user?.emailVerified),
       message: user?.emailVerified
         ? 'Email is verified.'
-        : 'Firebase Admin SDK is not configured to verify email status.',
+        : 'Email is not yet verified. Please click the verification link sent to your inbox.',
     };
   }
 
-  async resendVerificationEmail(userId: string): Promise<{ sent: boolean; message: string }> {
+  async resendVerificationEmail(
+    userId: string,
+    locale?: 'en' | 'ar',
+  ): Promise<{
+    sent: boolean;
+    alreadyVerified?: boolean;
+    retryAfterSeconds?: number;
+    message: string;
+  }> {
     const user = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.USERS, userId);
     if (!user || user.deletedAt) throw new NotFoundException('User not found');
+
     if (user.emailVerified) {
-      return { sent: false, message: 'Email is already verified.' };
+      return { sent: false, alreadyVerified: true, message: 'Email is already verified.' };
     }
 
-    let verificationUrl = `${this.mail.getFrontendUrl()}/dashboard?verified=1`;
-    if (this.firebaseAdmin.isConfigured) {
-      verificationUrl = await this.firebaseAdmin.auth.generateEmailVerificationLink(user.email, {
-        url: verificationUrl,
-      });
+    // Check Firebase Auth in case verification already completed there
+    if (this.firebaseAdmin.isConfigured && typeof this.firebaseAdmin.auth?.getUser === 'function') {
+      const fbUser = await this.firebaseAdmin.auth.getUser(userId).catch(() => null);
+      if (fbUser?.emailVerified) {
+        const nowIso = new Date().toISOString();
+        await this.firestore
+          .update(FIRESTORE_COLLECTIONS.USERS, userId, {
+            emailVerified: true,
+            emailVerifiedAt: nowIso,
+            updatedAt: nowIso,
+          })
+          .catch(() => null);
+        return { sent: false, alreadyVerified: true, message: 'Email is already verified.' };
+      }
     }
 
-    const res = await this.mail.sendVerificationEmail({
-      to: user.email,
+    return this.issueAndSendVerificationEmail({
+      userId,
+      email: user.email,
       name: user.name || user.email,
-      verificationUrl,
+      locale,
     });
-    return {
-      sent: res.sent,
-      message: res.sent
-        ? 'Verification email sent successfully.'
-        : res.skippedDuplicate
-          ? 'A verification email was recently sent. Please check your inbox.'
-          : res.error || 'Unable to send verification email.',
+  }
+
+  async requestPublicVerificationResend(
+    dto: RequestEmailVerificationDto,
+    locale?: 'en' | 'ar',
+  ): Promise<{ sent: true; message: string }> {
+    const email = dto.email.trim().toLowerCase();
+    const genericResponse = {
+      sent: true as const,
+      message:
+        'If an unverified account exists for this email address, a fresh verification link has been sent.',
     };
+
+    try {
+      const user = await this.firestore.findOne<any>(FIRESTORE_COLLECTIONS.USERS, 'email', email);
+      if (!user || user.deletedAt || user.status !== AccountStatus.ACTIVE || user.emailVerified) {
+        return genericResponse;
+      }
+      await this.issueAndSendVerificationEmail({
+        userId: user.id,
+        email: user.email,
+        name: user.name || user.email,
+        locale,
+      });
+    } catch (err: any) {
+      this.logger.warn(
+        `Public verification resend encountered an error for ${email}: ${err?.message || 'unknown error'}`,
+      );
+    }
+
+    return genericResponse;
   }
 
   async getMe(userId: string) {

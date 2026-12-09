@@ -1,7 +1,13 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { apiClient, setAccessToken, setAuthExpiredHandler } from "@/lib/api-client";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  apiClient,
+  setAccessToken,
+  setAuthExpiredHandler,
+  setSessionMetaHandler,
+  type RefreshSessionMeta,
+} from "@/lib/api-client";
 
 export type UserRole =
   | "SUPER_ADMIN"
@@ -49,8 +55,42 @@ export interface TeamMembershipSummary {
   status?: string;
 }
 
+export type AuthSurface = "dashboard" | "cashier" | "wholesaler" | "admin" | "storefront";
+
+export interface AuthSessionMeta {
+  familyId: string;
+  rememberDevice: boolean;
+  expiresAt: string;
+  deviceSummary?: string;
+  deviceLabel?: string | null;
+  surface?: AuthSurface | string;
+}
+
+export interface ActiveDeviceSession {
+  familyId: string;
+  isCurrent: boolean;
+  rememberDevice: boolean;
+  deviceType: string;
+  browser: string;
+  os: string;
+  deviceSummary: string;
+  deviceLabel: string | null;
+  ipAddress: string | null;
+  surface: AuthSurface;
+  createdAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+}
+
+export interface LoginOptions {
+  rememberDevice?: boolean;
+  deviceLabel?: string;
+  surface?: AuthSurface;
+}
+
 export interface AuthSessionPayload {
   accessToken: string;
+  session?: AuthSessionMeta;
   user: AuthUser;
   store?: OwnedStoreSummary;
   wholesaler?: Record<string, unknown>;
@@ -70,22 +110,48 @@ interface AuthMeResponse {
   wholesalerId?: string | null;
 }
 
+export interface ResendVerificationResult {
+  sent: boolean;
+  alreadyVerified?: boolean;
+  retryAfterSeconds?: number;
+  message: string;
+}
+
+export interface ConfirmEmailVerificationResult {
+  verified: true;
+  alreadyVerified: boolean;
+  email: string;
+  role?: UserRole;
+  message: string;
+}
+
 interface AuthContextValue {
   user: AuthUser | null;
+  sessionMeta: AuthSessionMeta | null;
   ownedStores: OwnedStoreSummary[];
   teamMemberships: TeamMembershipSummary[];
   wholesalerId: string | null;
   activeStoreId: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<AuthSessionPayload>;
+  login: (email: string, password: string, options?: LoginOptions) => Promise<AuthSessionPayload>;
   registerStoreOwner: (payload: Record<string, unknown>) => Promise<AuthSessionPayload>;
   registerWholesaler: (payload: Record<string, unknown>) => Promise<AuthSessionPayload>;
   verifyCashier: (payload: Record<string, unknown>) => Promise<AuthSessionPayload>;
   logout: () => Promise<void>;
+  revokeAllSessions: () => Promise<{ revokedCount: number }>;
+  revokeOtherSessions: () => Promise<{ revokedCount: number }>;
   refreshSession: () => Promise<AuthUser | null>;
-  resendVerification: () => Promise<{ sent: boolean; message: string }>;
+  resendVerification: (locale?: "en" | "ar") => Promise<ResendVerificationResult>;
   syncEmailVerification: () => Promise<{ verified: boolean; message: string }>;
+  confirmEmailVerification: (params: {
+    token?: string;
+    oobCode?: string;
+  }) => Promise<ConfirmEmailVerificationResult>;
+  requestPublicVerificationResend: (
+    email: string,
+    locale?: "en" | "ar",
+  ) => Promise<{ sent: true; message: string }>;
   setActiveStoreId: (storeId: string | null) => void;
 }
 
@@ -117,11 +183,32 @@ function clearLegacyClientAuthStorage() {
  */
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [sessionMeta, setSessionMeta] = useState<AuthSessionMeta | null>(null);
   const [ownedStores, setOwnedStores] = useState<OwnedStoreSummary[]>([]);
   const [teamMemberships, setTeamMemberships] = useState<TeamMembershipSummary[]>([]);
   const [wholesalerId, setWholesalerId] = useState<string | null>(null);
   const [activeStoreId, setActiveStoreId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const authChannelRef = useRef<BroadcastChannel | null>(null);
+
+  const clearLocalSessionState = useCallback(() => {
+    setAccessToken(null);
+    setUser(null);
+    setSessionMeta(null);
+    setOwnedStores([]);
+    setTeamMemberships([]);
+    setWholesalerId(null);
+    setActiveStoreId(null);
+    clearLegacyClientAuthStorage();
+  }, []);
+
+  const broadcastAuthEvent = useCallback((type: "LOGOUT" | "SESSION_UPDATED", payload?: unknown) => {
+    try {
+      authChannelRef.current?.postMessage({ type, payload, at: Date.now() });
+    } catch {
+      // ignore broadcast errors
+    }
+  }, []);
 
   const hydrateFromMe = useCallback(async (): Promise<AuthUser | null> => {
     try {
@@ -172,18 +259,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     setAuthExpiredHandler(() => {
-      setAccessToken(null);
-      setUser(null);
-      setOwnedStores([]);
-      setTeamMemberships([]);
-      setWholesalerId(null);
-      setActiveStoreId(null);
-      clearLegacyClientAuthStorage();
+      clearLocalSessionState();
+      broadcastAuthEvent("LOGOUT");
     });
+    setSessionMetaHandler((meta: RefreshSessionMeta | null) => {
+      if (meta) setSessionMeta(meta);
+    });
+
+    if (typeof window !== "undefined" && typeof BroadcastChannel !== "undefined") {
+      try {
+        const channel = new BroadcastChannel("matager_auth_sync");
+        authChannelRef.current = channel;
+        channel.onmessage = (event) => {
+          const data = event.data as { type?: string; payload?: AuthSessionMeta } | null;
+          if (data?.type === "LOGOUT") {
+            clearLocalSessionState();
+          } else if (data?.type === "SESSION_UPDATED" && data.payload) {
+            setSessionMeta(data.payload);
+          }
+        };
+      } catch {
+        authChannelRef.current = null;
+      }
+    }
+
     return () => {
       setAuthExpiredHandler(null);
+      setSessionMetaHandler(null);
+      try {
+        authChannelRef.current?.close();
+      } catch {
+        // ignore
+      }
+      authChannelRef.current = null;
     };
-  }, []);
+  }, [clearLocalSessionState, broadcastAuthEvent]);
 
   useEffect(() => {
     let active = true;
@@ -206,6 +316,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     async (session: AuthSessionPayload): Promise<AuthSessionPayload> => {
       setAccessToken(session.accessToken);
       setUser(session.user);
+      if (session.session) {
+        setSessionMeta(session.session);
+        broadcastAuthEvent("SESSION_UPDATED", session.session);
+      }
       if (session.store?.id) {
         setOwnedStores([session.store]);
         setActiveStoreId(session.store.id);
@@ -222,14 +336,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       void hydrateFromMe();
       return session;
     },
-    [hydrateFromMe],
+    [hydrateFromMe, broadcastAuthEvent],
   );
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, options?: LoginOptions) => {
+      const body: Record<string, unknown> = {
+        email: email.trim().toLowerCase(),
+        password,
+      };
+      if (options?.rememberDevice !== undefined) {
+        body.rememberDevice = Boolean(options.rememberDevice);
+      }
+      if (options?.deviceLabel?.trim()) {
+        body.deviceLabel = options.deviceLabel.trim();
+      }
+      if (options?.surface) {
+        body.surface = options.surface;
+      }
       const session = await apiClient.post<AuthSessionPayload>(
         "/auth/login",
-        { email: email.trim().toLowerCase(), password },
+        body,
         { skipAuth: true },
       );
       return applySessionPayload(session);
@@ -279,18 +406,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // Clear local state regardless of network failure
     } finally {
-      setAccessToken(null);
-      setUser(null);
-      setOwnedStores([]);
-      setTeamMemberships([]);
-      setWholesalerId(null);
-      setActiveStoreId(null);
-      clearLegacyClientAuthStorage();
+      clearLocalSessionState();
+      broadcastAuthEvent("LOGOUT");
     }
+  }, [clearLocalSessionState, broadcastAuthEvent]);
+
+  const revokeAllSessions = useCallback(async () => {
+    const res = await apiClient.post<{ revokedCount: number }>("/auth/revoke-sessions", {});
+    clearLocalSessionState();
+    broadcastAuthEvent("LOGOUT");
+    return res;
+  }, [clearLocalSessionState, broadcastAuthEvent]);
+
+  const revokeOtherSessions = useCallback(async () => {
+    return apiClient.post<{ revokedCount: number }>("/auth/sessions/revoke-others", {});
   }, []);
 
-  const resendVerification = useCallback(async () => {
-    return apiClient.post<{ sent: boolean; message: string }>("/auth/resend-verification", {});
+  const resendVerification = useCallback(async (locale?: "en" | "ar") => {
+    const res = await apiClient.post<ResendVerificationResult>(
+      "/auth/resend-verification",
+      {},
+      locale ? { headers: { "Accept-Language": locale } } : undefined,
+    );
+    if (res.alreadyVerified) {
+      setUser((prev) => (prev ? { ...prev, emailVerified: true } : prev));
+    }
+    return res;
   }, []);
 
   const syncEmailVerification = useCallback(async () => {
@@ -301,9 +442,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res;
   }, []);
 
+  const confirmEmailVerification = useCallback(
+    async (params: { token?: string; oobCode?: string }) => {
+      const res = await apiClient.post<ConfirmEmailVerificationResult>(
+        "/auth/verify-email/confirm",
+        params,
+        { skipAuth: true },
+      );
+      if (res.verified) {
+        setUser((prev) => {
+          if (!prev) return prev;
+          if (!res.email || prev.email.toLowerCase() === res.email.toLowerCase()) {
+            return { ...prev, emailVerified: true };
+          }
+          return prev;
+        });
+      }
+      return res;
+    },
+    [],
+  );
+
+  const requestPublicVerificationResend = useCallback(
+    async (email: string, locale?: "en" | "ar") => {
+      return apiClient.post<{ sent: true; message: string }>(
+        "/auth/resend-verification/public",
+        { email: email.trim().toLowerCase() },
+        {
+          skipAuth: true,
+          ...(locale ? { headers: { "Accept-Language": locale } } : {}),
+        },
+      );
+    },
+    [],
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      sessionMeta,
       ownedStores,
       teamMemberships,
       wholesalerId,
@@ -315,13 +492,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       registerWholesaler,
       verifyCashier,
       logout,
+      revokeAllSessions,
+      revokeOtherSessions,
       refreshSession,
       resendVerification,
       syncEmailVerification,
+      confirmEmailVerification,
+      requestPublicVerificationResend,
       setActiveStoreId,
     }),
     [
       user,
+      sessionMeta,
       ownedStores,
       teamMemberships,
       wholesalerId,
@@ -332,9 +514,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       registerWholesaler,
       verifyCashier,
       logout,
+      revokeAllSessions,
+      revokeOtherSessions,
       refreshSession,
       resendVerification,
       syncEmailVerification,
+      confirmEmailVerification,
+      requestPublicVerificationResend,
     ],
   );
 

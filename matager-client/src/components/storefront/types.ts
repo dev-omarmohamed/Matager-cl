@@ -57,6 +57,7 @@ export interface StorefrontStore {
   status?: string;
   products: StorefrontProduct[];
   isLiveBackend: boolean;
+  storefrontFeatures?: Record<string, boolean>;
 }
 
 export interface StorefrontDirectoryItem {

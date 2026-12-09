@@ -44,12 +44,13 @@ export class PosService {
   async updateTerminal(
     storeId: string,
     terminalId: string,
-    data: { name?: string; branchName?: string; staffName?: string; status?: string; pin?: string },
+    data: { name?: string; branchId?: string; branchName?: string; staffName?: string; status?: string; pin?: string },
   ) {
     const existing = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.POS_TERMINALS, terminalId);
     if (!existing || existing.storeId !== storeId) throw new NotFoundException('POS terminal not found');
     const patch: Record<string, unknown> = {};
     if (data.name !== undefined) patch.name = data.name.trim();
+    if (data.branchId !== undefined) patch.branchId = data.branchId;
     if (data.branchName !== undefined) patch.branchName = data.branchName;
     if (data.staffName !== undefined) patch.staffName = data.staffName;
     if (data.status !== undefined) patch.status = data.status;

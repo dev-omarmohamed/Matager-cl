@@ -1,10 +1,13 @@
 import {
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   Post,
   Req,
   Res,
@@ -15,12 +18,15 @@ import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import {
+  ConfirmEmailVerificationDto,
   ForgotPasswordDto,
   LoginDto,
   RegisterCashierDto,
   RegisterStoreOwnerDto,
   RegisterWholesalerDto,
+  RequestEmailVerificationDto,
   ResetPasswordDto,
+  UpdateSessionDto,
   VerifyCashierDto,
   VerifyResetCodeDto,
 } from './dto/auth.dto';
@@ -46,21 +52,45 @@ export class AuthController {
     return `/${prefix}/auth`;
   }
 
-  private setRefreshCookie(res: Response, token: string) {
+  private setRefreshCookie(
+    res: Response,
+    token: string,
+    options?: { rememberDevice?: boolean; expiresAt?: string },
+  ) {
     const isSecure =
       this.config.get<string>('COOKIE_SECURE') === 'true' ||
       this.config.get<string>('NODE_ENV') === 'production';
     const domain = this.config.get<string>('COOKIE_DOMAIN') || undefined;
-    const ttlDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS', 30);
+    const rememberDevice = options?.rememberDevice !== false;
 
-    res.cookie(REFRESH_COOKIE_NAME, token, {
+    const cookieOptions: {
+      httpOnly: boolean;
+      secure: boolean;
+      sameSite: 'lax';
+      path: string;
+      domain?: string;
+      maxAge?: number;
+    } = {
       httpOnly: true,
       secure: isSecure,
       sameSite: 'lax',
       path: this.getCookiePath(),
       domain,
-      maxAge: ttlDays * 24 * 60 * 60 * 1000,
-    });
+    };
+
+    // Only set maxAge for remembered devices; omitting maxAge issues a true browser session cookie
+    if (rememberDevice) {
+      const ttlDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS', 30);
+      const defaultMaxAge = ttlDays * 24 * 60 * 60 * 1000;
+      if (options?.expiresAt) {
+        const remaining = new Date(options.expiresAt).getTime() - Date.now();
+        cookieOptions.maxAge = Number.isFinite(remaining) && remaining > 0 ? remaining : defaultMaxAge;
+      } else {
+        cookieOptions.maxAge = defaultMaxAge;
+      }
+    }
+
+    res.cookie(REFRESH_COOKIE_NAME, token, cookieOptions);
   }
 
   private clearRefreshCookie(res: Response) {
@@ -101,8 +131,9 @@ export class AuthController {
     const session = await this.authService.registerStoreOwner(dto, {
       userAgent: req.headers['user-agent'],
       ipAddress: req.ip,
+      locale: this.detectLocale(req),
     });
-    this.setRefreshCookie(res, session.refreshToken);
+    this.setRefreshCookie(res, session.refreshToken, session.session);
     const { refreshToken: _rt, ...publicSession } = session;
     return publicSession;
   }
@@ -119,8 +150,9 @@ export class AuthController {
     const session = await this.authService.registerWholesaler(dto, {
       userAgent: req.headers['user-agent'],
       ipAddress: req.ip,
+      locale: this.detectLocale(req),
     });
-    this.setRefreshCookie(res, session.refreshToken);
+    this.setRefreshCookie(res, session.refreshToken, session.session);
     const { refreshToken: _rt, ...publicSession } = session;
     return publicSession;
   }
@@ -163,7 +195,7 @@ export class AuthController {
       ipAddress: extractClientIp(req),
       locale: this.detectLocale(req),
     });
-    this.setRefreshCookie(res, session.refreshToken);
+    this.setRefreshCookie(res, session.refreshToken, session.session);
     const { refreshToken: _rt, ...publicSession } = session;
     return publicSession;
   }
@@ -183,7 +215,7 @@ export class AuthController {
       ipAddress: extractClientIp(req),
       locale: this.detectLocale(req),
     });
-    this.setRefreshCookie(res, session.refreshToken);
+    this.setRefreshCookie(res, session.refreshToken, session.session);
     const { refreshToken: _rt, ...publicSession } = session;
     return publicSession;
   }
@@ -210,9 +242,9 @@ export class AuthController {
     const rawToken = req.cookies?.[REFRESH_COOKIE_NAME] as string;
     const session = await this.authService.refreshTokens(rawToken, {
       userAgent: req.headers['user-agent'],
-      ipAddress: req.ip,
+      ipAddress: extractClientIp(req),
     });
-    this.setRefreshCookie(res, session.refreshToken);
+    this.setRefreshCookie(res, session.refreshToken, session.session);
     const { refreshToken: _rt, ...publicSession } = session;
     return publicSession;
   }
@@ -242,6 +274,67 @@ export class AuthController {
     return result;
   }
 
+  @ApiBearerAuth()
+  @Get('sessions')
+  @ApiOperation({ summary: 'List all active and remembered device sessions for current user' })
+  async listSessions(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
+    return this.authService.listActiveSessions(user.id, rawToken);
+  }
+
+  @ApiBearerAuth()
+  @Patch('sessions/:familyId')
+  @ApiOperation({ summary: 'Rename a device session or toggle its 30-day remembered status' })
+  async updateSession(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('familyId') familyId: string,
+    @Body() dto: UpdateSessionDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
+    const result = await this.authService.updateSession(user.id, familyId, dto, rawToken);
+    if (result.isCurrent && dto.rememberDevice !== undefined && rawToken) {
+      this.setRefreshCookie(res, rawToken, {
+        rememberDevice: result.session.rememberDevice,
+        expiresAt: result.session.expiresAt,
+      });
+    }
+    return result.session;
+  }
+
+  @ApiBearerAuth()
+  @Delete('sessions/:familyId')
+  @ApiOperation({ summary: 'Revoke a specific active or remembered device session' })
+  async revokeSession(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('familyId') familyId: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
+    const result = await this.authService.revokeSession(user.id, familyId, rawToken);
+    if (result.wasCurrent) {
+      this.clearRefreshCookie(res);
+    }
+    return result;
+  }
+
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Post('sessions/revoke-others')
+  @ApiOperation({ summary: 'Revoke all other active device sessions while keeping the current device signed in' })
+  async revokeOtherSessions(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
+    return this.authService.revokeOtherSessions(user.id, rawToken);
+  }
+
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
@@ -269,21 +362,39 @@ export class AuthController {
     return this.authService.resetPassword(dto);
   }
 
+  @Public()
+  @Throttle({ default: { limit: 15, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @Post('verify-email/confirm')
+  @ApiOperation({ summary: 'Confirm email verification token (public; works logged-in or logged-out)' })
+  confirmEmailVerification(@Body() dto: ConfirmEmailVerificationDto) {
+    return this.authService.confirmEmailVerification(dto);
+  }
+
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @Post('verify-email')
-  @ApiOperation({ summary: 'Sync authenticated user email verification status from Firebase Auth' })
+  @ApiOperation({ summary: 'Sync authenticated user email verification status between Firestore and Firebase Auth' })
   verifyEmail(@CurrentUser() user: AuthenticatedUser) {
     return this.authService.verifyEmail(user.id);
   }
 
   @ApiBearerAuth()
-  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @Post('resend-verification')
-  @ApiOperation({ summary: 'Generate Firebase email verification link and deliver branded verification email' })
-  resendVerification(@CurrentUser() user: AuthenticatedUser) {
-    return this.authService.resendVerificationEmail(user.id);
+  @ApiOperation({ summary: 'Issue a fresh verification token and deliver branded verification email (60s cooldown)' })
+  resendVerification(@CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
+    return this.authService.resendVerificationEmail(user.id, this.detectLocale(req));
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  @HttpCode(HttpStatus.OK)
+  @Post('resend-verification/public')
+  @ApiOperation({ summary: 'Request a fresh verification email by address (non-enumerating, rate-limited)' })
+  requestPublicVerificationResend(@Body() dto: RequestEmailVerificationDto, @Req() req: Request) {
+    return this.authService.requestPublicVerificationResend(dto, this.detectLocale(req));
   }
 
   @ApiBearerAuth()

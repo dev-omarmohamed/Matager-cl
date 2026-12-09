@@ -14,6 +14,7 @@ class CreateTerminalDto {
 
 class UpdateTerminalDto {
   @IsOptional() @IsString() @MinLength(2) name?: string;
+  @IsOptional() @IsString() branchId?: string;
   @IsOptional() @IsString() branchName?: string;
   @IsOptional() @IsString() staffName?: string;
   @IsOptional() @IsIn(['ACTIVE', 'OFFLINE', 'SUSPENDED']) status?: string;

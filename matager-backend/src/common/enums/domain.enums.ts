@@ -54,6 +54,7 @@ export enum WholesalerInquiryStatus {
 export const FIRESTORE_COLLECTIONS = {
   USERS: 'User',
   REFRESH_TOKENS: 'RefreshToken',
+  EMAIL_VERIFICATION_TOKENS: 'EmailVerificationToken',
   STORES: 'Store',
   BRANCHES: 'Branch',
   POS_TERMINALS: 'PosTerminal',
@@ -77,5 +78,6 @@ export const FIRESTORE_COLLECTIONS = {
   STORED_FILES: 'StoredFile',
   LEAD_REQUESTS: 'LeadRequest',
   FEATURE_FLAGS: 'FeatureFlag',
+  STORE_FEATURE_CONFIGS: 'StoreFeatureConfig',
   AUDIT_LOGS: 'AuditLog',
 } as const;

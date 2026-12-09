@@ -199,29 +199,49 @@ export const MailTemplates = {
   emailVerification(params: {
     name: string;
     verificationUrl: string;
+    expiresInHours?: number;
     locale?: MailLocale;
   }): RenderedEmail {
     const locale = params.locale || 'en';
     const isAr = locale === 'ar';
+    const hours = params.expiresInHours ?? 24;
     const subject = isAr
       ? 'تأكيد بريدك الإلكتروني — منصة متاجر'
       : 'Verify Your Email Address — Matager';
     const bodyHtml = isAr
       ? `<p>مرحباً <strong>${escapeHtml(params.name)}</strong>،</p>
-         <p>يرجى النقر على الزر أدناه لتأكيد بريدك الإلكتروني وتأمين حسابك على منصة متاجر.</p>`
+         <p>شكراً لانضمامك إلى منصة متاجر. يرجى النقر على الزر أدناه لتأكيد بريدك الإلكتروني وتأمين حسابك وتفعيل تنبيهات الطلبات والمدفوعات.</p>
+         <p style="background:#0b0f19;padding:12px 16px;border-radius:10px;border:1px solid #1f2937;font-size:13px;color:#cbd5e1;">
+           هذا الرابط صالح لمدة <strong>${hours} ساعة</strong> ويمكن استخدامه مرة واحدة فقط.
+         </p>
+         <p style="font-size:12px;color:#9ca3af;margin-top:16px;word-break:break-all;">
+           إذا لم يعمل الزر أعلاه، يمكنك نسخ الرابط التالي ولصقه في متصفحك:<br/>
+           <a href="${escapeHtml(params.verificationUrl)}" style="color:#60a5fa;text-decoration:underline;">${escapeHtml(params.verificationUrl)}</a>
+         </p>`
       : `<p>Hi <strong>${escapeHtml(params.name)}</strong>,</p>
-         <p>Please confirm your email address by clicking the button below to secure your Matager account.</p>`;
+         <p>Thank you for joining Matager. Please confirm your email address by clicking the button below to secure your account and enable order, payout, and security notifications.</p>
+         <p style="background:#0b0f19;padding:12px 16px;border-radius:10px;border:1px solid #1f2937;font-size:13px;color:#cbd5e1;">
+           This verification link is valid for <strong>${hours} hours</strong> and can only be used once.
+         </p>
+         <p style="font-size:12px;color:#9ca3af;margin-top:16px;word-break:break-all;">
+           If the button above doesn&apos;t work, copy and paste this link into your browser:<br/>
+           <a href="${escapeHtml(params.verificationUrl)}" style="color:#60a5fa;text-decoration:underline;">${escapeHtml(params.verificationUrl)}</a>
+         </p>`;
     return {
       subject,
       html: renderBaseLayout({
         locale,
-        preheader: subject,
+        preheader: isAr
+          ? `قم بتأكيد بريدك الإلكتروني لتأمين حسابك في متاجر (صالح لمدة ${hours} ساعة)`
+          : `Confirm your email address to secure your Matager account (expires in ${hours}h)`,
         title: isAr ? 'تأكيد البريد الإلكتروني' : 'Verify Your Email',
         bodyHtml,
         ctaLabel: isAr ? 'تأكيد البريد الإلكتروني' : 'Verify Email Address',
         ctaUrl: params.verificationUrl,
       }),
-      text: `${subject}: ${params.verificationUrl}`,
+      text: isAr
+        ? `مرحباً ${params.name}، يرجى تأكيد بريدك الإلكتروني عبر الرابط التالي (صالح لمدة ${hours} ساعة): ${params.verificationUrl}`
+        : `Hi ${params.name}, please verify your email address using this link (expires in ${hours} hours): ${params.verificationUrl}`,
     };
   },
 

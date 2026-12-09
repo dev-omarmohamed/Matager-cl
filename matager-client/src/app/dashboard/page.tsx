@@ -10,6 +10,7 @@ import { useDash } from "@/lib/useDash";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
 import { DashboardModalProvider } from "@/components/dashboard/DashboardModalContext";
 import { TopNav } from "@/components/dashboard/TopNav";
+import { EmailVerificationBanner } from "@/components/auth/EmailVerificationBanner";
 import { KpiStrip } from "@/components/dashboard/KpiStrip";
 import { OverviewPanel } from "@/components/dashboard/OverviewPanel";
 import {
@@ -22,14 +23,53 @@ import { WholesalerPanel } from "@/components/dashboard/WholesalerPanel";
 import { Discounts } from "@/components/dashboard/Discounts";
 import { FinancePanel } from "@/components/dashboard/FinancePanel";
 import { CustomersPanel } from "@/components/dashboard/CustomersPanel";
-import { StorefrontConfig } from "@/components/dashboard/StorefrontConfig";
-import { PosNodeManager } from "@/components/dashboard/PosNodeManager";
-import { AdTracking } from "@/components/dashboard/AdTracking";
-import { TeamRoster } from "@/components/dashboard/TeamRoster";
-import { focusRing, scrollNone } from "@/components/dashboard/ui/styles";
+import { StoreCashierSettingsHub } from "@/components/dashboard/settings/StoreCashierSettingsHub";
+import { FeatureConfigPanel } from "@/components/dashboard/FeatureConfigPanel";
+import { ReportStudio } from "@/components/reports/ReportStudio";
+import { FeatureConfigProvider, useFeatureConfig } from "@/context/FeatureConfigContext";
+import { ReportCenterProvider, useReportCenter } from "@/context/ReportCenterContext";
+import type { ReportType } from "@/lib/report-service";
+import { btnGhost, focusRing, scrollNone } from "@/components/dashboard/ui/styles";
 
-type SectionId = "overview" | "orders" | "catalog" | "finance" | "customers" | "store";
-const SECTION_IDS: SectionId[] = ["overview", "orders", "catalog", "finance", "customers", "store"];
+type SectionId =
+  | "overview"
+  | "orders"
+  | "catalog"
+  | "finance"
+  | "customers"
+  | "store"
+  | "reports"
+  | "features";
+const SECTION_IDS: SectionId[] = [
+  "overview",
+  "orders",
+  "catalog",
+  "finance",
+  "customers",
+  "store",
+  "reports",
+  "features",
+];
+
+const SECTION_FEATURE_KEY: Record<SectionId, string> = {
+  overview: "dashboard.overview",
+  orders: "dashboard.orders",
+  catalog: "dashboard.catalog",
+  finance: "dashboard.finance",
+  customers: "dashboard.customers",
+  store: "dashboard.store",
+  reports: "dashboard.reports",
+  features: "dashboard.feature_config",
+};
+
+const SECTION_DEFAULT_REPORT: Partial<Record<SectionId, ReportType>> = {
+  overview: "EXECUTIVE_SUMMARY",
+  orders: "SALES_ORDERS",
+  catalog: "INVENTORY_VALUATION",
+  finance: "FINANCIAL_LEDGER",
+  customers: "CUSTOMERS_CRM",
+  store: "TEAM_ACTIVITY",
+};
 
 const readHash = (): SectionId => {
   const h = (typeof window !== "undefined" ? window.location.hash : "").replace("#", "") as SectionId;
@@ -44,14 +84,18 @@ interface NavItem {
   badge?: number;
 }
 
-function DashboardWorkspaceShell({
+function DashboardWorkspaceInner({
   effectiveDashboardUid,
+  resolvedStoreId,
 }: {
   effectiveDashboardUid?: string;
+  resolvedStoreId: string;
 }) {
   const { tr, locale } = useDash();
-  const { orders, products, discounts, posNodes, teamMembers, storeConfig, storeId } =
+  const { orders, products, discounts, posNodes, teamMembers, storeConfig } =
     useStoreOwnerData();
+  const { can } = useFeatureConfig();
+  const { openReportCenter } = useReportCenter();
   const [globalSearch, setGlobalSearch] = useState("");
   const [section, setSection] = useState<SectionId>("overview");
   const [overviewRange, setOverviewRange] = useState<OverviewTimeRange>("30d");
@@ -93,18 +137,32 @@ function DashboardWorkspaceShell({
   );
 
   const navItems = useMemo<NavItem[]>(
-    () => [
-      { id: "overview", label: tr("Overview", "نظرة عامة"), icon: "bi-speedometer2", group: "operations" },
-      { id: "orders", label: tr("Orders", "الطلبات"), icon: "bi-bag-check", group: "operations", badge: pendingOrders },
-      { id: "catalog", label: tr("Catalog & Stock", "الكتالوج والمخزون"), icon: "bi-box-seam", group: "operations" },
-      { id: "finance", label: tr("Finance", "المالية والتسويات"), icon: "bi-cash-stack", group: "growth" },
-      { id: "customers", label: tr("Customers", "العملاء"), icon: "bi-people", group: "growth" },
-      { id: "store", label: tr("Store & POS", "إعدادات المتجر والكاشير"), icon: "bi-shop", group: "settings" },
-    ],
-    [tr, pendingOrders]
+    () =>
+      (
+        [
+          { id: "overview", label: tr("Overview", "نظرة عامة"), icon: "bi-speedometer2", group: "operations" },
+          { id: "orders", label: tr("Orders", "الطلبات"), icon: "bi-bag-check", group: "operations", badge: pendingOrders },
+          { id: "catalog", label: tr("Catalog & Stock", "الكتالوج والمخزون"), icon: "bi-box-seam", group: "operations" },
+          { id: "finance", label: tr("Finance", "المالية والتسويات"), icon: "bi-cash-stack", group: "growth" },
+          { id: "customers", label: tr("Customers", "العملاء"), icon: "bi-people", group: "growth" },
+          { id: "reports", label: tr("Reports & Print", "التقارير والطباعة"), icon: "bi-printer", group: "growth" },
+          { id: "store", label: tr("Store & Cashier", "إعدادات المتجر والكاشير"), icon: "bi-sliders2", group: "settings" },
+          { id: "features", label: tr("Feature Config", "إعدادات الصلاحيات"), icon: "bi-shield-lock", group: "settings" },
+        ] as NavItem[]
+      ).filter((item) => can(SECTION_FEATURE_KEY[item.id])),
+    [tr, pendingOrders, can]
   );
 
-  const resolvedStoreId = storeId || (effectiveDashboardUid ? `store_${effectiveDashboardUid}` : "peacock_store");
+  // Auto-fallback to first permitted section if the active section is hidden by Feature Configuration
+  useEffect(() => {
+    if (navItems.length > 0 && !navItems.some((item) => item.id === section)) {
+      const fallback = navItems[0].id;
+      setSection(fallback);
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `#${fallback}`);
+      }
+    }
+  }, [navItems, section]);
 
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] font-ui selection:bg-[var(--color-primary-light)]/25 pb-[max(4rem,env(safe-area-inset-bottom))] transition-colors duration-200">
@@ -114,6 +172,8 @@ function DashboardWorkspaceShell({
         onNavigateSection={changeSection}
         storeOwnerUid={effectiveDashboardUid}
       />
+
+      <EmailVerificationBanner />
 
       {/* Mobile / Tablet Section Bar */}
       <nav
@@ -294,47 +354,76 @@ function DashboardWorkspaceShell({
             </div>
           )}
 
+          {/* Contextual Quick Print Bar for Operational Sections */}
+          {can("dashboard.reports") && SECTION_DEFAULT_REPORT[section] && (
+            <div className="mb-4 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  openReportCenter({ reportType: SECTION_DEFAULT_REPORT[section] })
+                }
+                className={btnGhost}
+              >
+                <i className="bi bi-printer text-[var(--color-primary-light)]" aria-hidden="true" />
+                <span>{tr("Print / Export Section Report", "طباعة / تصدير تقرير القسم")}</span>
+              </button>
+            </div>
+          )}
+
           <div key={section} className="space-y-4 sm:space-y-6 animate-in fade-in duration-200">
-            {section === "overview" && (
+            {section === "overview" && can("dashboard.overview") && (
               <>
-                <KpiStrip
-                  range={overviewRange}
-                  onRangeChange={setOverviewRange}
-                  analytics={overviewAnalytics}
-                  onNavigate={changeSection}
-                />
-                <OverviewPanel
-                  range={overviewRange}
-                  analytics={overviewAnalytics}
-                  onNavigate={changeSection}
-                />
+                {can("dashboard.overview.kpis") && (
+                  <KpiStrip
+                    range={overviewRange}
+                    onRangeChange={setOverviewRange}
+                    analytics={overviewAnalytics}
+                    onNavigate={changeSection}
+                  />
+                )}
+                {can("dashboard.overview.analytics") && (
+                  <OverviewPanel
+                    range={overviewRange}
+                    analytics={overviewAnalytics}
+                    onNavigate={changeSection}
+                  />
+                )}
               </>
             )}
 
-            {section === "orders" && <RecentOrders externalFilter={globalSearch} />}
+            {section === "orders" && can("dashboard.orders") && (
+              <RecentOrders externalFilter={globalSearch} />
+            )}
 
-            {section === "catalog" && (
+            {section === "catalog" && can("dashboard.catalog") && (
               <>
-                <InventoryPanel
-                  externalFilter={globalSearch}
-                  storeOwnerUid={effectiveDashboardUid}
-                />
-                <Discounts externalFilter={globalSearch} />
-                <WholesalerPanel />
+                {can("dashboard.catalog.products") && (
+                  <InventoryPanel
+                    externalFilter={globalSearch}
+                    storeOwnerUid={effectiveDashboardUid}
+                  />
+                )}
+                {can("dashboard.catalog.discounts") && (
+                  <Discounts externalFilter={globalSearch} />
+                )}
+                {can("dashboard.catalog.wholesalers") && <WholesalerPanel />}
               </>
             )}
 
-            {section === "finance" && <FinancePanel />}
+            {section === "finance" && can("dashboard.finance") && <FinancePanel />}
 
-            {section === "customers" && <CustomersPanel externalFilter={globalSearch} />}
+            {section === "customers" && can("dashboard.customers") && (
+              <CustomersPanel externalFilter={globalSearch} />
+            )}
 
-            {section === "store" && (
-              <>
-                <StorefrontConfig />
-                <PosNodeManager />
-                <TeamRoster />
-                <AdTracking />
-              </>
+            {section === "store" && can("dashboard.store") && <StoreCashierSettingsHub />}
+
+            {section === "reports" && can("dashboard.reports") && (
+              <ReportStudio storeId={resolvedStoreId} />
+            )}
+
+            {section === "features" && can("dashboard.feature_config") && (
+              <FeatureConfigPanel />
             )}
           </div>
         </main>
@@ -343,11 +432,39 @@ function DashboardWorkspaceShell({
   );
 }
 
+function DashboardWorkspaceShell({
+  effectiveDashboardUid,
+}: {
+  effectiveDashboardUid?: string;
+}) {
+  const { storeId } = useStoreOwnerData();
+  const resolvedStoreId =
+    storeId || (effectiveDashboardUid ? `store_${effectiveDashboardUid}` : "peacock_store");
+
+  return (
+    <FeatureConfigProvider storeId={resolvedStoreId}>
+      <ReportCenterProvider storeId={resolvedStoreId}>
+        <DashboardWorkspaceInner
+          effectiveDashboardUid={effectiveDashboardUid}
+          resolvedStoreId={resolvedStoreId}
+        />
+      </ReportCenterProvider>
+    </FeatureConfigProvider>
+  );
+}
+
 function DashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, activeStoreId, isLoading: authLoading } = useAuth();
+  const { user, activeStoreId, isLoading: authLoading, syncEmailVerification } = useAuth();
   const urlStoreId = searchParams.get("storeId") || searchParams.get("store");
+  const verifiedParam = searchParams.get("verified");
+
+  useEffect(() => {
+    if (!authLoading && user && verifiedParam === "1" && user.emailVerified === false) {
+      void syncEmailVerification();
+    }
+  }, [authLoading, user, verifiedParam, syncEmailVerification]);
 
   /* Strict server-backed Auth / Role Guard */
   useEffect(() => {

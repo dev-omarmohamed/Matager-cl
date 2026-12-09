@@ -7,16 +7,18 @@ interface SwitchProps {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
+  disabled?: boolean;
 }
 
-export const Switch: React.FC<SwitchProps> = ({ checked, onChange, label }) => (
+export const Switch: React.FC<SwitchProps> = ({ checked, onChange, label, disabled = false }) => (
   <button
     type="button"
     role="switch"
     aria-checked={checked}
     aria-label={label}
-    onClick={() => onChange(!checked)}
-    className={`relative w-9 h-5 rounded-full shrink-0 border transition-colors duration-200 ${focusRing} ${
+    disabled={disabled}
+    onClick={() => !disabled && onChange(!checked)}
+    className={`relative w-9 h-5 rounded-full shrink-0 border transition-colors duration-200 disabled:opacity-45 disabled:cursor-not-allowed ${focusRing} ${
       checked
         ? "bg-[var(--color-status-green)] border-transparent"
         : "bg-[var(--color-surface-elevated)] border-[var(--color-border)]"

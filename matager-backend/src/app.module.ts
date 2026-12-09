@@ -25,6 +25,8 @@ import { RequestsModule } from './modules/requests/requests.module';
 import { SearchModule } from './modules/search/search.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { MailModule } from './modules/mail/mail.module';
+import { FeatureConfigModule } from './modules/feature-config/feature-config.module';
+import { ReportsModule } from './modules/reports/reports.module';
 
 /**
  * Root NestJS Modular Monolith (`AppModule`)
@@ -68,6 +70,8 @@ import { MailModule } from './modules/mail/mail.module';
     SearchModule,
     AdminModule,
     MailModule,
+    FeatureConfigModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },

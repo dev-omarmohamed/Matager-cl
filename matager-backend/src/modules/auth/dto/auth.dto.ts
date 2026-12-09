@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsIn,
@@ -7,10 +8,14 @@ import {
   IsOptional,
   IsString,
   Matches,
+  MaxLength,
   Min,
   MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export const AUTH_SURFACES = ['dashboard', 'cashier', 'wholesaler', 'admin', 'storefront'] as const;
+export type AuthSurface = (typeof AUTH_SURFACES)[number];
 
 export class LoginDto {
   @ApiProperty({ example: 'mohamed@peacockstore.com' })
@@ -21,6 +26,28 @@ export class LoginDto {
   @IsString()
   @MinLength(6)
   password!: string;
+
+  @ApiPropertyOptional({
+    description: 'Persist session cookie for 30 days on this trusted device; when false, issues a browser-session cookie capped at 12 hours',
+    default: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  rememberDevice?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Optional human-friendly device label (e.g. "Maadi Flagship Counter")',
+    maxLength: 64,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  deviceLabel?: string;
+
+  @ApiPropertyOptional({ enum: AUTH_SURFACES })
+  @IsOptional()
+  @IsIn(AUTH_SURFACES)
+  surface?: AuthSurface;
 }
 
 export class RegisterStoreOwnerDto {
@@ -243,6 +270,38 @@ export class VerifyCashierDto {
   @IsString()
   @Matches(/^\d{4,8}$/, { message: 'PIN must be 4 to 8 digits' })
   pin?: string;
+
+  @ApiPropertyOptional({
+    description: 'Remember this POS terminal for 30 days; defaults to false for shared POS safety',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  rememberDevice?: boolean;
+
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  deviceLabel?: string;
+}
+
+export class UpdateSessionDto {
+  @ApiPropertyOptional({
+    description: 'Custom human-friendly label for this device/terminal',
+    maxLength: 64,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  deviceLabel?: string;
+
+  @ApiPropertyOptional({
+    description: 'Promote a temporary session to a 30-day remembered device, or downgrade a remembered device to a temporary session',
+  })
+  @IsOptional()
+  @IsBoolean()
+  rememberDevice?: boolean;
 }
 
 export class ForgotPasswordDto {
@@ -275,4 +334,24 @@ export class FirebaseExchangeDto {
   @IsString()
   @MinLength(20)
   idToken!: string;
+}
+
+export class ConfirmEmailVerificationDto {
+  @ApiPropertyOptional({ description: 'First-party opaque email verification token' })
+  @IsOptional()
+  @IsString()
+  @MinLength(16)
+  token?: string;
+
+  @ApiPropertyOptional({ description: 'Legacy Firebase Auth email verification oobCode' })
+  @IsOptional()
+  @IsString()
+  @MinLength(16)
+  oobCode?: string;
+}
+
+export class RequestEmailVerificationDto {
+  @ApiProperty({ example: 'merchant@example.com' })
+  @IsEmail()
+  email!: string;
 }

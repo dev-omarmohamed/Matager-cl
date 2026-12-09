@@ -31,6 +31,7 @@ interface CashierSidebarProps {
     storeUid?: string;
     cashierMember?: CashierTeamAccount | null;
     onSignOut?: () => void;
+    allowedFeatures?: Record<string, boolean>;
 }
 
 export function CashierSidebar({
@@ -47,14 +48,17 @@ export function CashierSidebar({
     storeUid,
     cashierMember,
     onSignOut,
+    allowedFeatures,
 }: CashierSidebarProps) {
-    const navItems: Array<{
+    const canPos = (key: string) => !allowedFeatures || allowedFeatures[key] !== false;
+    const allNavItems: Array<{
         id: CashierViewTab;
         label: string;
         sublabel: string;
         icon: React.ComponentType<{ className?: string }>;
         badge?: number;
         accent?: string;
+        featureKey?: string;
     }> = [
             {
                 id: "catalog",
@@ -62,6 +66,7 @@ export function CashierSidebar({
                 sublabel: "POS & Both channels",
                 icon: LayoutGrid,
                 badge: posProductCount,
+                featureKey: "pos.catalog",
             },
             {
                 id: "import_storefront",
@@ -70,6 +75,7 @@ export function CashierSidebar({
                 icon: DownloadCloud,
                 badge: storefrontProducts.length,
                 accent: "amber",
+                featureKey: "pos.import_storefront",
             },
             {
                 id: "held_orders",
@@ -77,6 +83,7 @@ export function CashierSidebar({
                 sublabel: "Paused registers",
                 icon: PauseCircle,
                 badge: heldOrdersCount,
+                featureKey: "pos.held_orders",
             },
             {
                 id: "online_orders",
@@ -84,8 +91,10 @@ export function CashierSidebar({
                 sublabel: "Live web orders",
                 icon: Zap,
                 badge: onlineOrdersCount,
+                featureKey: "pos.online_orders",
             },
         ];
+    const navItems = allNavItems.filter((item) => !item.featureKey || canPos(item.featureKey));
 
     return (
         <aside

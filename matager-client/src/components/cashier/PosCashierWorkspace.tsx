@@ -16,7 +16,11 @@ import {
     Cpu,
     AlertTriangle,
     X,
+    Printer,
 } from "lucide-react";
+import { fetchEffectivePermissions } from "@/lib/feature-config-service";
+import { DashboardLanguageProvider } from "@/lib/i18n";
+import { ReportStudio } from "@/components/reports/ReportStudio";
 import { onAuthStateChanged } from "firebase/auth";
 import { buildDashboardUrl } from "@/config/routes";
 import { useAuth } from "@/context/AuthContext";
@@ -93,12 +97,26 @@ export function PosCashierWorkspace() {
     const [productsError, setProductsError] = useState<string | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
     const [importingId, setImportingId] = useState<string | null>(null);
+    const [posFeatures, setPosFeatures] = useState<Record<string, boolean> | undefined>(undefined);
+    const [isReportModalOpen, setIsReportModalOpen] = useState<boolean>(false);
+
+    const canPos = useCallback(
+        (key: string) => !posFeatures || posFeatures[key] !== false,
+        [posFeatures]
+    );
 
     // Aside view state
     const [activeView, setActiveView] = useState<CashierViewTab>("catalog");
 
     // Store-linked Cashier Access & Shift state
     const [isShiftOpen, setIsShiftOpen] = useState<boolean>(false);
+
+    useEffect(() => {
+        if (!storeUid || !isShiftOpen) return;
+        fetchEffectivePermissions(storeUid)
+            .then((res) => setPosFeatures(res.effectiveFeatures))
+            .catch(() => null);
+    }, [storeUid, isShiftOpen]);
     const [verifiedMember, setVerifiedMember] = useState<CashierTeamAccount | null>(null);
     const [activeShift, setActiveShift] = useState<PosShiftSession | null>(null);
     const [shiftCashSales, setShiftCashSales] = useState<number>(0);
@@ -618,17 +636,31 @@ export function PosCashierWorkspace() {
                         <span className="hidden sm:inline">{syncingStock ? "Syncing..." : "Sync Stock"}</span>
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setRightSubView(rightSubView === "online_orders" ? "checkout" : "online_orders");
-                            setIsCartDrawerOpen(true);
-                        }}
-                        className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-blue-600/15 border border-blue-500/30 rounded-lg hover:bg-blue-600/30 text-blue-400 text-[10px] font-bold transition-all"
-                    >
-                        <Zap className="w-3 h-3" />
-                        <span className="hidden md:inline">FastCart</span>
-                    </button>
+                    {canPos("pos.online_orders") && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setRightSubView(rightSubView === "online_orders" ? "checkout" : "online_orders");
+                                setIsCartDrawerOpen(true);
+                            }}
+                            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-blue-600/15 border border-blue-500/30 rounded-lg hover:bg-blue-600/30 text-blue-400 text-[10px] font-bold transition-all"
+                        >
+                            <Zap className="w-3 h-3" />
+                            <span className="hidden md:inline">FastCart</span>
+                        </button>
+                    )}
+
+                    {canPos("pos.receipt_print") && (
+                        <button
+                            type="button"
+                            onClick={() => setIsReportModalOpen(true)}
+                            title="Print & Export POS Reports"
+                            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-emerald-600/15 border border-emerald-500/30 rounded-lg hover:bg-emerald-600/30 text-emerald-400 text-[10px] font-bold transition-all"
+                        >
+                            <Printer className="w-3 h-3" />
+                            <span className="hidden md:inline">Reports</span>
+                        </button>
+                    )}
 
                     {/* Smooth Light / Dark Mode Switch */}
                     <button
@@ -648,17 +680,19 @@ export function PosCashierWorkspace() {
                         )}
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setRightSubView(rightSubView === "close_shift" ? "checkout" : "close_shift");
-                            setIsCartDrawerOpen(true);
-                        }}
-                        className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-red-500/10 border border-red-500/20 rounded-lg hover:bg-red-500/20 text-red-400 text-[10px] font-bold uppercase tracking-wider transition-all"
-                    >
-                        <Lock className="w-3 h-3" />
-                        <span className="hidden sm:inline">Close Shift</span>
-                    </button>
+                    {canPos("pos.shift_management") && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setRightSubView(rightSubView === "close_shift" ? "checkout" : "close_shift");
+                                setIsCartDrawerOpen(true);
+                            }}
+                            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-red-500/10 border border-red-500/20 rounded-lg hover:bg-red-500/20 text-red-400 text-[10px] font-bold uppercase tracking-wider transition-all"
+                        >
+                            <Lock className="w-3 h-3" />
+                            <span className="hidden sm:inline">Close Shift</span>
+                        </button>
+                    )}
 
                     <button
                         type="button"
@@ -688,6 +722,7 @@ export function PosCashierWorkspace() {
                         importingId={importingId}
                         onImportProduct={handleImportSingleProduct}
                         onImportAllStorefront={handleImportAllStorefront}
+                        allowedFeatures={posFeatures}
                         storeUid={storeUid}
                         cashierMember={verifiedMember}
                         onSignOut={handleSignOutCashier}
@@ -870,6 +905,28 @@ export function PosCashierWorkspace() {
                     />
                 </aside>
             </div>
+
+            {isReportModalOpen && storeUid && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) setIsReportModalOpen(false);
+                    }}
+                >
+                    <div className="w-full max-w-[1200px] max-h-[94vh] overflow-y-auto rounded-2xl bg-[var(--color-canvas)] border border-[var(--color-border)] shadow-2xl p-3 sm:p-5">
+                        <DashboardLanguageProvider>
+                            <ReportStudio
+                                storeId={storeUid}
+                                preset={{ reportType: "POS_SHIFTS", channel: "POS" }}
+                                compactModal
+                                onClose={() => setIsReportModalOpen(false)}
+                            />
+                        </DashboardLanguageProvider>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

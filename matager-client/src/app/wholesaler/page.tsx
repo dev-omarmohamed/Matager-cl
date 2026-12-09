@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { DashboardLanguageProvider } from "@/lib/i18n";
 import { WholesalerTopNav } from "@/components/wholesaler/WholesalerTopNav";
+import { EmailVerificationBanner } from "@/components/auth/EmailVerificationBanner";
 import { WholesalerKpiStrip } from "@/components/wholesaler/WholesalerKpiStrip";
 import { CatalogManager } from "@/components/wholesaler/CatalogManager";
 import { AddProductDrawer } from "@/components/wholesaler/AddProductDrawer";
@@ -103,6 +104,9 @@ function WholesalerConsoleContent() {
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] font-ui pb-16 transition-colors duration-200">
       {/* Top Navbar */}
       <WholesalerTopNav wholesaler={wholesaler} />
+
+      {/* Email Verification Banner */}
+      <EmailVerificationBanner />
 
       {/* Main Console Canvas */}
       <main className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">

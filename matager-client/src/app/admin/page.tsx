@@ -43,6 +43,7 @@ export default function SuperAdminPage() {
   const isAuthorized = Boolean(user && user.role === "SUPER_ADMIN");
   const [adminEmailInput, setAdminEmailInput] = useState("");
   const [adminKeyInput, setAdminKeyInput] = useState("");
+  const [rememberAdminDevice, setRememberAdminDevice] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
@@ -232,7 +233,10 @@ export default function SuperAdminPage() {
     }
     setAuthBusy(true);
     try {
-      const session = await login(cleanEmail, adminKeyInput);
+      const session = await login(cleanEmail, adminKeyInput, {
+        rememberDevice: rememberAdminDevice,
+        surface: "admin",
+      });
       if (session.user.role !== "SUPER_ADMIN") {
         await logout();
         setAuthError("Access Denied: Account does not hold SUPER_ADMIN privileges.");
@@ -354,6 +358,23 @@ export default function SuperAdminPage() {
                 placeholder="Enter Super Admin Security Key"
                 className="w-full bg-black/60 border border-white/10 rounded-xl p-3 text-white text-xs focus:outline-none focus:border-red-500"
               />
+            </div>
+
+            <div className="space-y-1 pt-0.5">
+              <label className="flex items-center gap-2 cursor-pointer text-[11px] text-white/75">
+                <input
+                  type="checkbox"
+                  checked={rememberAdminDevice}
+                  onChange={(e) => setRememberAdminDevice(e.target.checked)}
+                  className="w-3.5 h-3.5 rounded accent-red-500 cursor-pointer"
+                />
+                <span>Remember this admin device for 30 days</span>
+              </label>
+              <p className="text-[10px] text-white/40 pl-5">
+                {rememberAdminDevice
+                  ? "Trusted admin workstation — persists for 30 days unless revoked."
+                  : "Recommended: ephemeral session that expires when the browser closes (max 12h)."}
+              </p>
             </div>
 
             <button

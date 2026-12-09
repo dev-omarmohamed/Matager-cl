@@ -132,4 +132,50 @@ describe('MailService & MailTemplates', () => {
     expect(ar.html).toContain('dir="rtl"');
     expect(ar.html).toContain('WE');
   });
+
+  it('does not lock dedupKey when email delivery fails', async () => {
+    const config = new ConfigService({ RESEND_API_KEY: 're_test_123', MAIL_FROM: 'Matager <no-reply@matager.com>' });
+    const cache = buildCache();
+    const service = new MailService(config, cache);
+
+    const origFetch = global.fetch;
+    global.fetch = jest.fn(async () => ({
+      ok: false,
+      status: 500,
+      json: async () => ({ message: 'Temporary provider outage' }),
+    })) as any;
+
+    try {
+      const first = await service.send({
+        to: 'owner@example.com',
+        subject: 'Verify',
+        html: '<p>Hi</p>',
+        dedupKey: 'verify:owner@example.com',
+      });
+      expect(first.sent).toBe(false);
+      expect(cache.set).not.toHaveBeenCalled();
+    } finally {
+      global.fetch = origFetch;
+    }
+  });
+
+  it('renders bilingual emailVerification template with expiry notice and fallback URL', () => {
+    const en = MailTemplates.emailVerification({
+      name: 'Omar',
+      verificationUrl: 'http://localhost:3000/verify-email?token=abc123',
+      expiresInHours: 24,
+      locale: 'en',
+    });
+    expect(en.html).toContain('24 hours');
+    expect(en.html).toContain('http://localhost:3000/verify-email?token=abc123');
+
+    const ar = MailTemplates.emailVerification({
+      name: 'عمر',
+      verificationUrl: 'http://localhost:3000/verify-email?token=abc123',
+      expiresInHours: 24,
+      locale: 'ar',
+    });
+    expect(ar.html).toContain('dir="rtl"');
+    expect(ar.html).toContain('24 ساعة');
+  });
 });

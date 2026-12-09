@@ -150,14 +150,19 @@ export class MailService implements OnModuleInit {
     }
 
     // Duplicate notification guard (prevents double-send on retries/double-clicks)
-    if (options.dedupKey) {
-      const cacheKey = `mail:dedup:${options.dedupKey}`;
-      const seen = await this.cache.get<boolean>(cacheKey);
+    const dedupCacheKey = options.dedupKey ? `mail:dedup:${options.dedupKey}` : null;
+    if (dedupCacheKey) {
+      const seen = await this.cache.get<boolean>(dedupCacheKey);
       if (seen) {
         return { sent: false, provider: 'none', skippedDuplicate: true };
       }
-      await this.cache.set(cacheKey, true, options.dedupTtlSeconds ?? 60);
     }
+
+    const markSent = async () => {
+      if (dedupCacheKey) {
+        await this.cache.set(dedupCacheKey, true, options.dedupTtlSeconds ?? 60);
+      }
+    };
 
     // Attempt 1: SMTP via Nodemailer
     if (this.transporter) {
@@ -169,6 +174,7 @@ export class MailService implements OnModuleInit {
           html: options.html,
           text: options.text,
         });
+        await markSent();
         this.logger.log(`Email sent via SMTP (messageId=${info.messageId})`);
         return { sent: true, provider: 'smtp', messageId: info.messageId };
       } catch (err: any) {
@@ -202,6 +208,7 @@ export class MailService implements OnModuleInit {
           this.logger.warn(`Resend delivery failed: ${msg}`);
           return { sent: false, provider: 'resend', error: msg };
         }
+        await markSent();
         this.logger.log(`Email sent via Resend (id=${data?.id || 'ok'})`);
         return { sent: true, provider: 'resend', messageId: data?.id };
       } catch (err: any) {
@@ -271,16 +278,21 @@ export class MailService implements OnModuleInit {
     to: string;
     name: string;
     verificationUrl: string;
+    expiresInHours?: number;
     locale?: MailLocale;
+    skipDedup?: boolean;
   }): Promise<SendMailResult> {
     return this.sendRendered(
       params.to,
       MailTemplates.emailVerification({
         name: params.name,
         verificationUrl: params.verificationUrl,
+        expiresInHours: params.expiresInHours,
         locale: params.locale,
       }),
-      { dedupKey: `verify_email:${params.to.toLowerCase()}`, dedupTtlSeconds: 60 },
+      params.skipDedup
+        ? undefined
+        : { dedupKey: `verify_email:${params.to.toLowerCase()}`, dedupTtlSeconds: 60 },
     );
   }
 

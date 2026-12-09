@@ -224,6 +224,10 @@ export async function fetchLiveStorefront(storeKey: string): Promise<StorefrontS
           logoUrl: data.logoUrl ? String(data.logoUrl) : undefined,
           bannerUrl: data.bannerUrl ? String(data.bannerUrl) : undefined,
           status: String(data.status || "ACTIVE"),
+          storefrontFeatures:
+            data.storefrontFeatures && typeof data.storefrontFeatures === "object"
+              ? data.storefrontFeatures
+              : undefined,
         };
 
         const rawList = Array.isArray(data.products) ? data.products : [];

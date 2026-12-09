@@ -162,18 +162,32 @@ function StorefrontWorkspace() {
     } catch {}
   }, []);
 
+  const sfCan = useCallback(
+    (key: string) => {
+      if (!store.storefrontFeatures) return true;
+      return store.storefrontFeatures[key] !== false;
+    },
+    [store.storefrontFeatures],
+  );
+
   // Derived categories & filtered products
   const categories = useMemo(() => {
+    if (!sfCan("storefront.categories")) return ["All"];
     const set = new Set<string>(["All"]);
     for (const p of store.products) {
       if (p.category) set.add(p.category);
     }
     return Array.from(set);
-  }, [store.products]);
+  }, [store.products, sfCan]);
+
+  const effectiveProducts = useMemo(() => {
+    if (sfCan("storefront.prices")) return store.products;
+    return store.products.map((p) => ({ ...p, hidePrice: true }));
+  }, [store.products, sfCan]);
 
   const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    let list = store.products.filter((p) => {
+    const q = sfCan("storefront.search") ? searchQuery.trim().toLowerCase() : "";
+    let list = effectiveProducts.filter((p) => {
       if (activeCategory !== "All" && p.category !== activeCategory) return false;
       if (inStockOnly && p.stock <= 0) return false;
       if (showFavoritesOnly && !favorites.includes(p.id)) return false;
@@ -423,46 +437,73 @@ function StorefrontWorkspace() {
         store={store}
         isDark={isDark}
         isAr={isAr}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        cartCount={cartCount}
-        favoritesCount={favorites.length}
-        ordersCount={orders.length}
-        showFavoritesOnly={showFavoritesOnly}
-        onToggleFavoritesOnly={() => setShowFavoritesOnly((v) => !v)}
-        onOpenCart={() => setIsCartOpen(true)}
-        onOpenOrders={() => setIsOrdersOpen(true)}
-        onOpenStoreSwitcher={() => setIsSwitcherOpen(true)}
+        searchQuery={sfCan("storefront.search") ? searchQuery : ""}
+        onSearchChange={(q) => {
+          if (sfCan("storefront.search")) setSearchQuery(q);
+        }}
+        cartCount={sfCan("storefront.cart_checkout") ? cartCount : 0}
+        favoritesCount={sfCan("storefront.favorites") ? favorites.length : 0}
+        ordersCount={sfCan("storefront.order_tracking") ? orders.length : 0}
+        showFavoritesOnly={sfCan("storefront.favorites") ? showFavoritesOnly : false}
+        onToggleFavoritesOnly={() => {
+          if (sfCan("storefront.favorites")) setShowFavoritesOnly((v) => !v);
+        }}
+        onOpenCart={() => {
+          if (sfCan("storefront.cart_checkout")) setIsCartOpen(true);
+        }}
+        onOpenOrders={() => {
+          if (sfCan("storefront.order_tracking")) setIsOrdersOpen(true);
+        }}
+        onOpenStoreSwitcher={() => {
+          if (sfCan("storefront.store_switcher")) setIsSwitcherOpen(true);
+        }}
         onToggleTheme={toggleTheme}
         onToggleLocale={toggleLocale}
       />
 
-      <StorefrontCatalog
-        store={store}
-        loading={loadingStore}
-        isDark={isDark}
-        isAr={isAr}
-        categories={categories}
-        activeCategory={activeCategory}
-        onSelectCategory={setActiveCategory}
-        sortBy={sortBy}
-        onSortChange={setSortBy}
-        inStockOnly={inStockOnly}
-        onToggleInStockOnly={() => setInStockOnly((v) => !v)}
-        showFavoritesOnly={showFavoritesOnly}
-        onResetFilters={() => {
-          setSearchQuery("");
-          setActiveCategory("All");
-          setSortBy("featured");
-          setInStockOnly(false);
-          setShowFavoritesOnly(false);
-        }}
-        products={filteredProducts}
-        favorites={favorites}
-        onToggleFavorite={handleToggleFavorite}
-        onOpenProduct={(p) => setSelectedProduct(p)}
-        onAddToCart={(p) => handleAddToCart(p)}
-      />
+      {!sfCan("storefront.enabled") ? (
+        <div className="max-w-lg mx-auto my-20 p-8 rounded-2xl border border-white/10 bg-white/[0.03] text-center space-y-3">
+          <h2 className="text-lg font-bold">
+            {isAr ? "المتجر غير متاح مؤقتاً" : "Storefront Temporarily Unavailable"}
+          </h2>
+          <p className="text-xs opacity-70">
+            {isAr
+              ? "قام مالك المتجر بتعطيل عرض المتجر الإلكتروني مؤقتاً."
+              : "The merchant has temporarily paused public storefront access."}
+          </p>
+        </div>
+      ) : (
+        <StorefrontCatalog
+          store={store}
+          loading={loadingStore}
+          isDark={isDark}
+          isAr={isAr}
+          categories={categories}
+          activeCategory={activeCategory}
+          onSelectCategory={setActiveCategory}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+          inStockOnly={inStockOnly}
+          onToggleInStockOnly={() => setInStockOnly((v) => !v)}
+          showFavoritesOnly={showFavoritesOnly}
+          onResetFilters={() => {
+            setSearchQuery("");
+            setActiveCategory("All");
+            setSortBy("featured");
+            setInStockOnly(false);
+            setShowFavoritesOnly(false);
+          }}
+          products={filteredProducts}
+          favorites={favorites}
+          onToggleFavorite={(id) => {
+            if (sfCan("storefront.favorites")) handleToggleFavorite(id);
+          }}
+          onOpenProduct={(p) => setSelectedProduct(p)}
+          onAddToCart={(p) => {
+            if (sfCan("storefront.cart_checkout")) handleAddToCart(p);
+          }}
+        />
+      )}
 
       {/* Product Detail Sheet */}
       <ProductDetailSheet

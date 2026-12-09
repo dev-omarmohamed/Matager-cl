@@ -44,6 +44,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { STORE_CATEGORIES, StoreCategory, CATEGORY_LABELS } from "@/lib/categories";
 import { WholesalerSignupWizard } from "@/components/auth/WholesalerSignupWizard";
 import { PasswordResetInboxPopup } from "@/components/auth/PasswordResetInboxPopup";
+import { getEmailInboxInfo } from "@/lib/email-inbox";
 import type { InitialPlanOptions } from "@/components/landing/PricingCalculator";
 import {
   ARAB_COUNTRIES,
@@ -790,7 +791,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     setIsSigningIn(true);
     try {
-      const session = await authLogin(cleanIdentifier, password);
+      const session = await authLogin(cleanIdentifier, password, {
+        rememberDevice,
+        surface: "dashboard",
+      });
       const role = session.user.role;
 
       if (role === "WHOLESALER") {
@@ -889,7 +893,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
     setIsSigningIn(true);
     try {
-      const session = await authLogin(cleanEmail, password);
+      const session = await authLogin(cleanEmail, password, {
+        rememberDevice,
+        surface: "wholesaler",
+      });
       if (session.user.role !== "WHOLESALER" && session.user.role !== "SUPER_ADMIN") {
         await authLogout();
         setRoleError(t.auth.wholesalerSignup.wrongRoleError);
@@ -1130,6 +1137,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           </div>
                         </div>
 
+                        <div className="space-y-1 pt-0.5">
+                          <label className="flex items-center gap-2 cursor-pointer text-[11px] text-[var(--color-text-secondary)]">
+                            <input
+                              type="checkbox"
+                              checked={rememberDevice}
+                              onChange={(e) => setRememberDevice(e.target.checked)}
+                              className="w-3.5 h-3.5 rounded border-[var(--color-border)] accent-[var(--color-primary-dark)] cursor-pointer"
+                            />
+                            <span>{isAr ? "تذكر هذا الجهاز لمدة 30 يوماً" : "Remember device for 30 days"}</span>
+                          </label>
+                          <p className="text-[10px] text-[var(--color-text-muted)] ps-5">
+                            {rememberDevice
+                              ? isAr
+                                ? "ستبقى مسجلاً للدخول على هذا الجهاز لمدة 30 يوماً ويمكنك إدارته من إعدادات الأمان."
+                                : "Stay signed in on this trusted device for 30 days. Manage anytime in Security & Devices."
+                              : isAr
+                                ? "جلسة مؤقتة تنتهي تلقائياً عند إغلاق المتصفح (بحد أقصى 12 ساعة)."
+                                : "Temporary session — ends when you close the browser (max 12 hours)."}
+                          </p>
+                        </div>
+
                         <div className="pt-1">
                           <button
                             type="button"
@@ -1206,6 +1234,38 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           {isAr ? "مفعل وجاهز" : "Active & Live"}
                         </span>
                       </div>
+                      {signupSuccessData.email && (() => {
+                        const inbox = getEmailInboxInfo(signupSuccessData.email);
+                        return (
+                          <div className="pt-2 border-t border-[var(--color-border-subtle)] flex items-center justify-between gap-2 text-[11px]">
+                            <span className="inline-flex items-center gap-1.5 text-[var(--color-status-amber)] min-w-0">
+                              <Mail className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">
+                                {isAr
+                                  ? `تم إرسال رابط التأكيد إلى ${signupSuccessData.email}`
+                                  : `Verification link sent to ${signupSuccessData.email}`}
+                              </span>
+                            </span>
+                            <a
+                              href={inbox.url}
+                              target={inbox.isWebmail ? "_blank" : undefined}
+                              rel={inbox.isWebmail ? "noopener noreferrer" : undefined}
+                              className="shrink-0 text-[var(--color-primary-light)] font-semibold hover:underline inline-flex items-center gap-1"
+                            >
+                              <span>
+                                {inbox.providerName
+                                  ? isAr
+                                    ? `فتح ${inbox.providerNameAr}`
+                                    : `Open ${inbox.providerName}`
+                                  : isAr
+                                    ? "البريد"
+                                    : "Inbox"}
+                              </span>
+                              {inbox.isWebmail && <ExternalLink className="w-3 h-3" />}
+                            </a>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     <div className="p-3 rounded-[12px] bg-gradient-to-r from-[var(--color-primary-dark)]/10 via-[var(--color-primary-light)]/10 to-[var(--color-primary-dark)]/10 border border-[var(--color-primary-light)]/20">
@@ -2275,16 +2335,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between text-[11px] pt-1">
-                          <label className="flex items-center gap-2 cursor-pointer text-[var(--color-text-secondary)]">
-                            <input
-                              type="checkbox"
-                              checked={rememberDevice}
-                              onChange={(e) => setRememberDevice(e.target.checked)}
-                              className="w-3.5 h-3.5 rounded border-[var(--color-border)] accent-[var(--color-primary-dark)] cursor-pointer"
-                            />
-                            <span>{isAr ? "تذكر هذا الجهاز لمدة 30 يوماً" : "Remember device for 30 days"}</span>
-                          </label>
+                        <div className="space-y-1 pt-1">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <label className="flex items-center gap-2 cursor-pointer text-[var(--color-text-secondary)]">
+                              <input
+                                type="checkbox"
+                                checked={rememberDevice}
+                                onChange={(e) => setRememberDevice(e.target.checked)}
+                                className="w-3.5 h-3.5 rounded border-[var(--color-border)] accent-[var(--color-primary-dark)] cursor-pointer"
+                              />
+                              <span>{isAr ? "تذكر هذا الجهاز لمدة 30 يوماً" : "Remember device for 30 days"}</span>
+                            </label>
+                          </div>
+                          <p className="text-[10px] text-[var(--color-text-muted)] ps-5">
+                            {rememberDevice
+                              ? isAr
+                                ? "ستبقى مسجلاً للدخول على هذا الجهاز لمدة 30 يوماً ويمكنك إلغاء الثقة من إعدادات الأمان."
+                                : "Stay signed in on this trusted device for 30 days. Revoke anytime in Security & Devices."
+                              : isAr
+                                ? "جلسة مؤقتة تنتهي تلقائياً عند إغلاق المتصفح (بحد أقصى 12 ساعة)."
+                                : "Temporary session — ends when you close the browser (max 12 hours)."}
+                          </p>
                         </div>
 
                         <div className="pt-1">

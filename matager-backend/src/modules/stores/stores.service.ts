@@ -1,13 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { FIRESTORE_COLLECTIONS, StoreStatus } from '../../common/enums/domain.enums';
 import { FirestoreService } from '../../infrastructure/firebase/firestore.service';
 import { CacheService } from '../cache/cache.service';
+import { FeatureConfigService } from '../feature-config/feature-config.service';
 
 @Injectable()
 export class StoresService {
   constructor(
     private readonly firestore: FirestoreService,
     private readonly cache: CacheService,
+    @Optional() private readonly featureConfig?: FeatureConfigService,
   ) {}
 
   async listPublicStores() {
@@ -101,7 +103,15 @@ export class StoresService {
         ['BOTH', 'STOREFRONT', 'both', 'storefront'].includes(String(p.sellingChannel || 'BOTH')),
     );
 
-    const payload = { ...store, products: visibleProducts };
+    const storefrontFeatures = this.featureConfig
+      ? await this.featureConfig.getPublicStorefrontFeatures(store.id)
+      : undefined;
+
+    const payload = {
+      ...store,
+      products: visibleProducts,
+      ...(storefrontFeatures ? { storefrontFeatures } : {}),
+    };
     await this.cache.set(cacheKey, payload, 60);
     return payload;
   }
@@ -247,5 +257,34 @@ export class StoresService {
       isDefault: false,
       isActive: true,
     });
+  }
+
+  async updateBranch(
+    storeId: string,
+    branchId: string,
+    data: { name?: string; address?: string; city?: string; country?: string; phone?: string; isActive?: boolean },
+  ) {
+    const existing = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.BRANCHES, branchId);
+    if (!existing || existing.storeId !== storeId) {
+      throw new NotFoundException('Branch not found');
+    }
+    const patch: Record<string, unknown> = {};
+    if (data.name !== undefined) patch.name = data.name.trim();
+    if (data.address !== undefined) patch.address = data.address;
+    if (data.city !== undefined) patch.city = data.city;
+    if (data.country !== undefined) patch.country = data.country;
+    if (data.phone !== undefined) patch.phone = data.phone;
+    if (data.isActive !== undefined) patch.isActive = data.isActive;
+    await this.firestore.update(FIRESTORE_COLLECTIONS.BRANCHES, existing.id, patch);
+    return this.firestore.getById(FIRESTORE_COLLECTIONS.BRANCHES, existing.id);
+  }
+
+  async deleteBranch(storeId: string, branchId: string) {
+    const existing = await this.firestore.getById<any>(FIRESTORE_COLLECTIONS.BRANCHES, branchId);
+    if (!existing || existing.storeId !== storeId) {
+      throw new NotFoundException('Branch not found');
+    }
+    await this.firestore.delete(FIRESTORE_COLLECTIONS.BRANCHES, existing.id);
+    return { deleted: true, id: existing.id };
   }
 }

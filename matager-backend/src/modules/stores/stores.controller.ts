@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsObject, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsBoolean, IsNumber, IsObject, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
 import { Public, StoreRoles } from '../../common/decorators/auth.decorators';
 import { UserRole } from '../../common/enums/domain.enums';
 import { StoreAccessGuard } from '../../common/guards/store-access.guard';
@@ -9,10 +9,12 @@ import { StoresService } from './stores.service';
 class UpdateStoreDto {
   @IsOptional() @IsString() @MinLength(2) name?: string;
   @IsOptional() @IsString() legalName?: string;
+  @IsOptional() @IsString() subdomain?: string;
   @IsOptional() @IsString() tagline?: string;
   @IsOptional() @IsString() taglineAr?: string;
   @IsOptional() @IsString() category?: string;
   @IsOptional() @IsString() currency?: string;
+  @IsOptional() @IsNumber() @Min(0) @Max(50) taxRate?: number;
   @IsOptional() @IsString() phone?: string;
   @IsOptional() @IsString() email?: string;
   @IsOptional() @IsString() city?: string;
@@ -21,6 +23,8 @@ class UpdateStoreDto {
   @IsOptional() @IsString() logoUrl?: string;
   @IsOptional() @IsString() bannerUrl?: string;
   @IsOptional() @IsObject() storefrontConfig?: Record<string, unknown>;
+  @IsOptional() @IsObject() posConfig?: Record<string, unknown>;
+  @IsOptional() @IsObject() fulfillmentConfig?: Record<string, unknown>;
 }
 
 class CreateBranchDto {
@@ -29,6 +33,15 @@ class CreateBranchDto {
   @IsOptional() @IsString() city?: string;
   @IsOptional() @IsString() country?: string;
   @IsOptional() @IsString() phone?: string;
+}
+
+class UpdateBranchDto {
+  @IsOptional() @IsString() @MinLength(2) name?: string;
+  @IsOptional() @IsString() address?: string;
+  @IsOptional() @IsString() city?: string;
+  @IsOptional() @IsString() country?: string;
+  @IsOptional() @IsString() phone?: string;
+  @IsOptional() @IsBoolean() isActive?: boolean;
 }
 
 @ApiTags('Stores')
@@ -90,5 +103,32 @@ export class StoresController {
     @Body() dto: CreateBranchDto,
   ) {
     return this.storesService.createBranch(req.resolvedStore.id, dto);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(StoreAccessGuard)
+  @StoreRoles(UserRole.STORE_OWNER, UserRole.MANAGER)
+  @Patch(':storeId/branches/:branchId')
+  @ApiOperation({ summary: 'Update a store branch' })
+  updateBranch(
+    @Param('storeId') _storeId: string,
+    @Param('branchId') branchId: string,
+    @Req() req: { resolvedStore: { id: string } },
+    @Body() dto: UpdateBranchDto,
+  ) {
+    return this.storesService.updateBranch(req.resolvedStore.id, branchId, dto);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(StoreAccessGuard)
+  @StoreRoles(UserRole.STORE_OWNER, UserRole.MANAGER)
+  @Delete(':storeId/branches/:branchId')
+  @ApiOperation({ summary: 'Delete a store branch' })
+  deleteBranch(
+    @Param('storeId') _storeId: string,
+    @Param('branchId') branchId: string,
+    @Req() req: { resolvedStore: { id: string } },
+  ) {
+    return this.storesService.deleteBranch(req.resolvedStore.id, branchId);
   }
 }

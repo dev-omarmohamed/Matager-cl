@@ -90,6 +90,8 @@ export const CashierAccessGate: React.FC<CashierAccessGateProps> = ({
     const [employeeIdInput, setEmployeeIdInput] = useState<string>("");
     const [pinInput, setPinInput] = useState<string>("");
     const [openingFloatInput, setOpeningFloatInput] = useState<string>("1000");
+    // Default false on POS terminals so shared cashier counters stay ephemeral unless explicitly trusted
+    const [rememberTerminal, setRememberTerminal] = useState<boolean>(false);
 
     // Create Cashier Account state
     const [regName, setRegName] = useState<string>("");
@@ -168,11 +170,13 @@ export const CashierAccessGate: React.FC<CashierAccessGateProps> = ({
                           email: emailInput.trim().toLowerCase(),
                           password: passwordInput,
                           pin: pinInput.trim() || undefined,
+                          rememberDevice: rememberTerminal,
                       }
                     : {
                           storeId: storeIdField.trim(),
                           employeeIdOrEmail: employeeIdInput.trim(),
                           pin: pinInput.trim(),
+                          rememberDevice: rememberTerminal,
                       };
 
             const session = await verifyCashier(payload);
@@ -559,6 +563,23 @@ export const CashierAccessGate: React.FC<CashierAccessGateProps> = ({
                                 onChange={(e) => setOpeningFloatInput(e.target.value)}
                                 className={inputCls}
                             />
+                        </div>
+
+                        <div className="space-y-1 pt-0.5">
+                            <label className="flex items-center gap-2 cursor-pointer text-[11px] opacity-85">
+                                <input
+                                    type="checkbox"
+                                    checked={rememberTerminal}
+                                    onChange={(e) => setRememberTerminal(e.target.checked)}
+                                    className="w-3.5 h-3.5 rounded accent-[#0083FE] cursor-pointer"
+                                />
+                                <span className="font-medium">Remember this POS terminal for 30 days</span>
+                            </label>
+                            <p className="text-[10px] opacity-55 pl-5">
+                                {rememberTerminal
+                                    ? "Dedicated register mode — stays signed in for 30 days."
+                                    : "Shared terminal mode — session ends when browser closes (max 12h)."}
+                            </p>
                         </div>
 
                         <button

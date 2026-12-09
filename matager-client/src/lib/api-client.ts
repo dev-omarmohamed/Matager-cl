@@ -26,12 +26,26 @@ export class ApiError extends Error {
   }
 }
 
+export interface RefreshSessionMeta {
+  familyId: string;
+  rememberDevice: boolean;
+  expiresAt: string;
+  deviceSummary?: string;
+  deviceLabel?: string | null;
+  surface?: string;
+}
+
 let memoryAccessToken: string | null = null;
 let refreshInFlight: Promise<string | null> | null = null;
 let authExpiredHandler: (() => void) | null = null;
+let sessionMetaHandler: ((meta: RefreshSessionMeta | null) => void) | null = null;
 
 export function setAuthExpiredHandler(handler: (() => void) | null): void {
   authExpiredHandler = handler;
+}
+
+export function setSessionMetaHandler(handler: ((meta: RefreshSessionMeta | null) => void) | null): void {
+  sessionMetaHandler = handler;
 }
 
 export function setAccessToken(token: string | null): void {
@@ -57,8 +71,12 @@ async function tryRefreshAccessToken(): Promise<string | null> {
         return null;
       }
       const json = await res.json().catch(() => null);
-      const token = json?.data?.accessToken || json?.accessToken || null;
+      const payload = json?.data || json || null;
+      const token = payload?.accessToken || null;
       memoryAccessToken = token;
+      if (payload?.session) {
+        sessionMetaHandler?.(payload.session as RefreshSessionMeta);
+      }
       return token;
     } catch {
       memoryAccessToken = null;
@@ -183,6 +201,42 @@ export const apiClient = {
     if (params?.folder) qs.set("folder", params.folder);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return request<T>("POST", `/uploads${suffix}`, form, opts);
+  },
+  downloadBlob: async (
+    path: string,
+    body?: unknown,
+    opts: RequestOptions = {},
+  ): Promise<{ blob: Blob; filename: string | null }> => {
+    const url = path.startsWith("http") ? path : `${API_BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+    const execute = async (skipRetry: boolean): Promise<{ blob: Blob; filename: string | null }> => {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        ...(opts.headers || {}),
+      };
+      if (!opts.skipAuth && memoryAccessToken) {
+        headers["Authorization"] = `Bearer ${memoryAccessToken}`;
+      }
+      const res = await fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal: opts.signal,
+      });
+      if (res.status === 401 && !opts.skipAuth && !skipRetry) {
+        const refreshed = await tryRefreshAccessToken();
+        if (refreshed) return execute(true);
+        authExpiredHandler?.();
+      }
+      if (!res.ok) {
+        throw await parseErrorResponse(res);
+      }
+      const disposition = res.headers.get("Content-Disposition") || "";
+      const match = /filename="?([^";\n]+)"?/i.exec(disposition);
+      const blob = await res.blob();
+      return { blob, filename: match ? match[1] : null };
+    };
+    return execute(Boolean(opts.skipRefreshRetry));
   },
   refreshAccessToken: tryRefreshAccessToken,
 };

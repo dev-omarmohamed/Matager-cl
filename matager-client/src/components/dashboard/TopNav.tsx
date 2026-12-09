@@ -9,6 +9,8 @@ import { getStoreProfile } from "@/lib/store-registry";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
 import { useAuth } from "@/context/AuthContext";
 import { useDash } from "@/lib/useDash";
+import { useFeatureConfig } from "@/context/FeatureConfigContext";
+import { useReportCenter } from "@/context/ReportCenterContext";
 import type { DashboardSectionId } from "@/lib/dashboard-search";
 import { DashboardCommandSearch } from "./DashboardCommandSearch";
 import { focusRing } from "./ui/styles";
@@ -50,10 +52,12 @@ const iconBtn = `w-9 h-9 sm:w-8 sm:h-8 rounded-lg flex items-center justify-cent
 
 export const TopNav: React.FC<TopNavProps> = React.memo(
   ({ onSearchChange, searchValue = "", onNavigateSection, storeOwnerUid }) => {
-    const { toggleLocale, t, tr } = useDash();
+    const { locale, toggleLocale, t, tr } = useDash();
     const { theme, toggleTheme } = useTheme();
     const searchParams = useSearchParams();
     const { user, activeStoreId, logout, resendVerification } = useAuth();
+    const { can } = useFeatureConfig();
+    const { openReportCenter } = useReportCenter();
     const [verifyFeedback, setVerifyFeedback] = useState<string | null>(null);
     const { storeConfig } = useStoreOwnerData();
 
@@ -103,21 +107,25 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
       [onNavigateSection]
     );
 
-    const quickLinks: Array<{
+    const allQuickLinks: Array<{
       label: string;
       icon: string;
       href: string;
       section?: DashboardSectionId;
+      featureKey?: string;
       tone: string;
       external?: boolean;
     }> = [
-      { label: tr("Orders", "الطلبات"), icon: "bi-bag-check", href: "#orders", section: "orders", tone: "text-[var(--color-status-blue)] bg-[var(--color-status-blue-bg)]" },
-      { label: tr("Catalog", "الكتالوج"), icon: "bi-box-seam", href: "#catalog", section: "catalog", tone: "text-[var(--color-status-purple)] bg-[var(--color-status-purple-bg)]" },
-      { label: tr("Customers", "العملاء"), icon: "bi-people", href: "#customers", section: "customers", tone: "text-[var(--color-status-green)] bg-[var(--color-status-green-bg)]" },
-      { label: tr("Finance", "المالية"), icon: "bi-bar-chart", href: "#finance", section: "finance", tone: "text-[var(--color-status-amber)] bg-[var(--color-status-amber-bg)]" },
-      { label: tr("Cashier", "الكاشير"), icon: "bi-pc-display", href: buildCashierUrl(storeId), tone: "text-[var(--color-primary-light)] bg-[var(--color-primary-light)]/10", external: true },
-      { label: tr("Store", "المتجر"), icon: "bi-gear", href: "#store", section: "store", tone: "text-[var(--color-text-secondary)] bg-[var(--color-surface-elevated)]" },
+      { label: tr("Orders", "الطلبات"), icon: "bi-bag-check", href: "#orders", section: "orders", featureKey: "dashboard.orders", tone: "text-[var(--color-status-blue)] bg-[var(--color-status-blue-bg)]" },
+      { label: tr("Catalog", "الكتالوج"), icon: "bi-box-seam", href: "#catalog", section: "catalog", featureKey: "dashboard.catalog", tone: "text-[var(--color-status-purple)] bg-[var(--color-status-purple-bg)]" },
+      { label: tr("Customers", "العملاء"), icon: "bi-people", href: "#customers", section: "customers", featureKey: "dashboard.customers", tone: "text-[var(--color-status-green)] bg-[var(--color-status-green-bg)]" },
+      { label: tr("Finance", "المالية"), icon: "bi-bar-chart", href: "#finance", section: "finance", featureKey: "dashboard.finance", tone: "text-[var(--color-status-amber)] bg-[var(--color-status-amber-bg)]" },
+      { label: tr("Reports", "التقارير"), icon: "bi-printer", href: "#reports", section: "reports", featureKey: "dashboard.reports", tone: "text-[var(--color-primary-light)] bg-[var(--color-status-blue-bg)]" },
+      { label: tr("Permissions", "الصلاحيات"), icon: "bi-shield-lock", href: "#features", section: "features", featureKey: "dashboard.feature_config", tone: "text-[var(--color-status-purple)] bg-[var(--color-status-purple-bg)]" },
+      { label: tr("Cashier", "الكاشير"), icon: "bi-pc-display", href: buildCashierUrl(storeId), featureKey: "pos.enabled", tone: "text-[var(--color-primary-light)] bg-[var(--color-primary-light)]/10", external: true },
+      { label: tr("Store", "المتجر"), icon: "bi-gear", href: "#store", section: "store", featureKey: "dashboard.store", tone: "text-[var(--color-text-secondary)] bg-[var(--color-surface-elevated)]" },
     ];
+    const quickLinks = allQuickLinks.filter((item) => !item.featureKey || can(item.featureKey));
 
     const closePop = useCallback(() => setPopover(null), []);
     useDismiss(popover === "quick", closePop, quickRef);
@@ -254,6 +262,20 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                 )}
               </button>
 
+              {/* Global Print / Export Reports Trigger */}
+              {can("dashboard.reports") && (
+                <button
+                  type="button"
+                  onClick={() => openReportCenter()}
+                  title={tr("Print & Export Reports", "طباعة وتصدير التقارير")}
+                  aria-label={tr("Print & Export Reports", "طباعة وتصدير التقارير")}
+                  className={`h-9 sm:h-8 px-2.5 rounded-lg flex items-center gap-1.5 shrink-0 text-xs font-semibold bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-primary-light)] hover:border-[var(--color-primary-light)]/50 active:scale-95 transition-all ${focusRing}`}
+                >
+                  <i className="bi bi-printer text-[13px]" aria-hidden="true" />
+                  <span className="hidden xl:inline">{tr("Reports", "التقارير")}</span>
+                </button>
+              )}
+
               {/* Quick navigation */}
               <div className="relative" ref={quickRef}>
                 <button
@@ -367,12 +389,27 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                     <i className="bi bi-shop text-sm text-[var(--color-primary-light)]" aria-hidden="true" />
                     {tr("Store Settings", "إعدادات المتجر")}
                   </a>
-                  {user && !user.emailVerified && (
+                  <a
+                    href="#store"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo("store");
+                      setTimeout(() => {
+                        window.dispatchEvent(new CustomEvent("matager:select-settings-tab", { detail: "security" }));
+                      }, 50);
+                      closePop();
+                    }}
+                    className="w-full text-start px-4 py-2.5 text-xs font-medium text-[var(--color-text-secondary)] flex items-center gap-2 hover:bg-[var(--color-surface-elevated)] active:bg-[var(--color-surface-elevated)]"
+                  >
+                    <i className="bi bi-shield-lock text-sm text-[var(--color-status-green)]" aria-hidden="true" />
+                    {tr("Security & Devices", "الأمان والأجهزة")}
+                  </a>
+                  {user && user.emailVerified === false && (
                     <button
                       type="button"
                       onClick={async () => {
                         try {
-                          const res = await resendVerification();
+                          const res = await resendVerification(locale === "ar" ? "ar" : "en");
                           setVerifyFeedback(res.message);
                         } catch {
                           setVerifyFeedback(tr("Could not send verification email.", "تعذر إرسال رسالة التأكيد."));

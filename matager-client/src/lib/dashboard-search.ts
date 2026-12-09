@@ -12,7 +12,9 @@ export type DashboardSectionId =
   | "catalog"
   | "finance"
   | "customers"
-  | "store";
+  | "store"
+  | "reports"
+  | "features";
 
 export type SearchCategory =
   | "all"
