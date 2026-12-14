@@ -141,10 +141,10 @@ function ResetPasswordContent() {
       dir={dir}
       className="min-h-screen w-full bg-[var(--color-canvas)] text-[var(--color-text-primary)] flex items-center justify-center p-4 sm:p-6"
     >
-      <div className="w-full max-w-[460px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[20px] p-6 sm:p-8 shadow-2xl space-y-6">
+      <div className="w-full max-w-[460px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 sm:p-8 shadow-[var(--shadow-pop)] space-y-6">
         <div className="flex items-center justify-between pb-4 border-b border-[var(--color-border-subtle)]">
           <MatagerLogo size="sm" showWordmark={true} animated={false} />
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-text-muted)]">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--color-text-muted)]">
             <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-primary-light)]" />
             {isAr ? "استعادة الحساب" : "Account Recovery"}
           </span>
@@ -159,7 +159,7 @@ function ResetPasswordContent() {
           </div>
         ) : resetSuccess ? (
           <div className="py-4 text-center space-y-4" data-testid="reset-success">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
+            <div className="w-14 h-14 rounded-full bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] flex items-center justify-center text-[var(--color-status-green)] mx-auto">
               <CheckCircle2 className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">

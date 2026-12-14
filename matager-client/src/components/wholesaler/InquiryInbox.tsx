@@ -88,7 +88,7 @@ export const InquiryInbox: React.FC<InquiryInboxProps> = ({
       {/* Header bar */}
       <div className="p-4 sm:p-5 border-b border-[var(--color-border-subtle)] flex flex-wrap justify-between items-center gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center font-bold text-sm">
+          <div className="w-8 h-8 rounded-lg bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-primary)] flex items-center justify-center font-bold text-sm">
             <i className="bi bi-inbox" />
           </div>
           <div>
@@ -147,7 +147,7 @@ export const InquiryInbox: React.FC<InquiryInboxProps> = ({
                   return (
                     <tr
                       key={inq.id}
-                      className="hover:bg-[var(--color-surface-hover)]/30 transition-colors"
+                      className="hover:bg-[color-mix(in_srgb,var(--color-surface-hover)_30%,transparent)] transition-colors"
                     >
                       {/* Date & Store */}
                       <td className="py-3.5 px-4">
@@ -197,7 +197,7 @@ export const InquiryInbox: React.FC<InquiryInboxProps> = ({
                           <button
                             type="button"
                             onClick={() => handleWhatsApp(inq)}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition-all"
+                            className="px-2.5 py-1 rounded-lg bg-[var(--color-status-green-bg)] hover:bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)] text-[11px] font-bold flex items-center gap-1 transition-all"
                             title={t.wholesaler.replyWhatsApp}
                           >
                             <i className="bi bi-whatsapp text-xs" />

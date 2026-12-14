@@ -70,14 +70,14 @@ export const PosCustomerModal: React.FC<PosCustomerModalProps> = ({
 
   return (
     <div dir={dir} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden shadow-[var(--shadow-pop)]">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-canvas)]">
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">{pt.customers}</h2>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setCreating((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-primary)] text-white text-xs font-semibold"
             >
               <UserPlus className="w-3.5 h-3.5" />
               {pt.quickAddCustomer}
@@ -90,14 +90,14 @@ export const PosCustomerModal: React.FC<PosCustomerModalProps> = ({
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-xs">
               {error}
             </div>
           )}
 
           {creating && (
-            <form onSubmit={handleCreate} className="p-4 rounded-xl bg-[var(--color-canvas)] border border-blue-500/30 space-y-3">
-              <div className="text-xs font-bold text-blue-500">{pt.quickAddCustomer}</div>
+            <form onSubmit={handleCreate} className="p-4 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-primary-light)] space-y-3">
+              <div className="text-xs font-bold text-[var(--color-primary-light)]">{pt.quickAddCustomer}</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input
                   type="text"
@@ -125,7 +125,7 @@ export const PosCustomerModal: React.FC<PosCustomerModalProps> = ({
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-lg bg-[var(--color-status-green-solid)] hover:brightness-110 text-white text-xs font-semibold"
               >
                 {pt.saveCustomer}
               </button>
@@ -160,7 +160,7 @@ export const PosCustomerModal: React.FC<PosCustomerModalProps> = ({
                 onSelect(null);
                 onClose();
               }}
-              className="w-full py-2 rounded-xl border border-dashed border-[var(--color-border)] text-xs text-[var(--color-text-muted)] hover:text-red-500"
+              className="w-full py-2 rounded-xl border border-dashed border-[var(--color-border)] text-xs text-[var(--color-text-muted)] hover:text-[var(--color-status-red)]"
             >
               {isAr ? "إزالة العميل (البيع لعميل نقدي)" : "Detach Customer (Walk-in Guest)"}
             </button>
@@ -186,25 +186,25 @@ export const PosCustomerModal: React.FC<PosCustomerModalProps> = ({
                   }}
                   className={`w-full text-start p-3.5 rounded-xl border transition flex items-center justify-between ${
                     selectedCustomer?.id === c.id
-                      ? "border-blue-500 bg-blue-500/10"
-                      : "border-[var(--color-border)] bg-[var(--color-canvas)] hover:border-blue-500/50"
+                      ? "border-[var(--color-primary-light)] bg-[var(--color-primary)]"
+                      : "border-[var(--color-border)] bg-[var(--color-canvas)] hover:border-[var(--color-primary-light)]"
                   }`}
                 >
                   <div>
                     <div className="font-semibold text-xs text-[var(--color-text-primary)]">
-                      {c.name} {c.tier !== "REGULAR" && <span className="text-amber-500">({c.tier})</span>}
+                      {c.name} {c.tier !== "REGULAR" && <span className="text-[var(--color-status-amber)]">({c.tier})</span>}
                     </div>
                     <div className="text-[11px] text-[var(--color-text-muted)] mt-0.5">
                       {c.phone} · {c.ordersCount} {isAr ? "طلب" : "orders"}
                     </div>
                   </div>
                   <div className="text-end text-[11px] space-y-0.5">
-                    <div className="inline-flex items-center gap-1 text-emerald-500 font-semibold">
+                    <div className="inline-flex items-center gap-1 text-[var(--color-status-green)] font-semibold">
                       <Award className="w-3.5 h-3.5" />
                       {c.loyaltyPoints} {isAr ? "نقطة" : "pts"}
                     </div>
                     {c.outstandingBalance > 0 && (
-                      <div className="text-amber-500 font-medium">
+                      <div className="text-[var(--color-status-amber)] font-medium">
                         {pt.creditBalance}: {c.outstandingBalance} {currency}
                       </div>
                     )}

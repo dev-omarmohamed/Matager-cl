@@ -44,6 +44,11 @@ interface StorefrontHeaderProps {
   onToggleLocale: () => void;
 }
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--color-primary-light)_55%,transparent)]";
+
+const toolBtn = `relative w-9 h-9 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] flex items-center justify-center hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] active:translate-y-px transition-[background-color,border-color,color] duration-150 ${focusRing}`;
+
 export function StorefrontHeader({
   store,
   storeSlug,
@@ -101,17 +106,11 @@ export function StorefrontHeader({
           .slice(0, 4)
       : [];
 
-  const accent = store.storefrontConfig?.brandColor || "#0083FE";
+  const accent = store.storefrontConfig?.brandColor || "#2f5bff";
 
   return (
-    <header
-      className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-colors ${
-        isDark
-          ? "bg-[#050608]/92 border-white/[0.08] text-white"
-          : "bg-white/95 border-slate-200 text-slate-900"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-canvas)_90%,transparent)] backdrop-blur-xl">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         {/* Store Brand & Optional Switcher */}
         <div className="flex items-center gap-2 min-w-0">
           {showStoreSwitcher ? (
@@ -119,15 +118,11 @@ export function StorefrontHeader({
               type="button"
               onClick={onOpenStoreSwitcher}
               aria-label={dict.header.switchStore}
-              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border transition-colors min-w-0 ${
-                isDark
-                  ? "bg-white/[0.04] border-white/[0.08] hover:bg-white/[0.08]"
-                  : "bg-slate-100 border-slate-200 hover:bg-slate-200/70"
-              }`}
+              className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] transition-colors min-w-0 ${focusRing}`}
             >
               <div
                 style={{ backgroundColor: accent }}
-                className="w-8 h-8 rounded-lg text-white flex items-center justify-center shrink-0 overflow-hidden"
+                className="w-8 h-8 rounded-md text-white flex items-center justify-center shrink-0 overflow-hidden"
               >
                 {store.logoUrl ? (
                   <img src={store.logoUrl} alt={store.name} className="w-full h-full object-cover" />
@@ -136,21 +131,23 @@ export function StorefrontHeader({
                 )}
               </div>
               <div className="text-start min-w-0 hidden sm:block">
-                <p className="text-xs font-bold truncate max-w-[160px] leading-tight">{store.name}</p>
-                <p className={`text-[10px] truncate ${isDark ? "text-white/50" : "text-slate-500"}`}>
+                <p className="text-xs font-semibold truncate max-w-[160px] leading-tight text-[var(--color-text-primary)]">
+                  {store.name}
+                </p>
+                <p className="text-[10px] truncate text-[var(--color-text-muted)]">
                   {store.category || dict.header.onlineStore}
                 </p>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 opacity-60 shrink-0" />
+              <ChevronDown className="w-3.5 h-3.5 text-[var(--color-text-muted)] shrink-0" />
             </button>
           ) : (
             <Link
               href={`/store/${encodeURIComponent(storeSlug)}`}
-              className="flex items-center gap-2.5 min-w-0"
+              className={`flex items-center gap-2.5 min-w-0 rounded-md ${focusRing}`}
             >
               <div
                 style={{ backgroundColor: accent }}
-                className="w-8 h-8 rounded-lg text-white flex items-center justify-center shrink-0 overflow-hidden"
+                className="w-8 h-8 rounded-md text-white flex items-center justify-center shrink-0 overflow-hidden"
               >
                 {store.logoUrl ? (
                   <img src={store.logoUrl} alt={store.name} className="w-full h-full object-cover" />
@@ -158,7 +155,9 @@ export function StorefrontHeader({
                   <Store className="w-4 h-4" />
                 )}
               </div>
-              <span className="text-sm font-black truncate max-w-[160px]">{store.name}</span>
+              <span className="text-sm font-heading font-bold truncate max-w-[160px] text-[var(--color-text-primary)]">
+                {store.name}
+              </span>
             </Link>
           )}
         </div>
@@ -167,9 +166,7 @@ export function StorefrontHeader({
         {showSearch && (
           <div ref={searchWrapRef} className="flex-1 max-w-md relative">
             <Search
-              className={`w-4 h-4 absolute top-1/2 -translate-y-1/2 pointer-events-none ${
-                isAr ? "right-3" : "left-3"
-              } ${isDark ? "text-white/40" : "text-slate-400"}`}
+              className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none text-[var(--color-text-muted)]"
             />
             <input
               type="search"
@@ -181,13 +178,7 @@ export function StorefrontHeader({
               }}
               placeholder={dict.header.searchPlaceholder}
               aria-label={dict.header.searchPlaceholder}
-              className={`w-full h-10 rounded-xl text-xs border transition-all focus:outline-none focus:ring-2 focus:ring-[#0083FE]/40 focus:border-[#0083FE] ${
-                isAr ? "pr-9 pl-8" : "pl-9 pr-8"
-              } ${
-                isDark
-                  ? "bg-white/[0.05] border-white/[0.1] text-white placeholder:text-white/35"
-                  : "bg-slate-100 border-slate-200 text-slate-900 placeholder:text-slate-400"
-              }`}
+              className="w-full h-10 rounded-md text-xs border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] ps-9 pe-8 transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] hover:border-[var(--color-border-hover)]"
             />
             {searchQuery && (
               <button
@@ -197,9 +188,7 @@ export function StorefrontHeader({
                   setSuggestOpen(false);
                 }}
                 aria-label={dict.header.clearSearch}
-                className={`absolute top-1/2 -translate-y-1/2 p-1 rounded-md opacity-60 hover:opacity-100 ${
-                  isAr ? "left-2" : "right-2"
-                }`}
+                className={`absolute top-1/2 -translate-y-1/2 end-2 p-1 rounded text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] ${focusRing}`}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -207,20 +196,14 @@ export function StorefrontHeader({
 
             {/* Autocomplete Dropdown */}
             {suggestOpen && normQ.length >= 1 && (
-              <div
-                className={`absolute top-full mt-2 inset-x-0 rounded-2xl border shadow-2xl overflow-hidden z-50 ${
-                  isDark
-                    ? "bg-[#0b0f18] border-white/[0.12] text-white"
-                    : "bg-white border-slate-200 text-slate-900"
-                }`}
-              >
+              <div className="absolute top-full mt-2 inset-x-0 rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-pop)] overflow-hidden z-50">
                 {instantProducts.length === 0 && instantCategories.length === 0 ? (
-                  <p className="p-4 text-xs opacity-60 text-center">{dict.header.noSuggestions}</p>
+                  <p className="p-4 text-xs text-[var(--color-text-muted)] text-center">{dict.header.noSuggestions}</p>
                 ) : (
-                  <div className="divide-y divide-white/10">
+                  <div className="divide-y divide-[var(--color-border-subtle)]">
                     {instantCategories.length > 0 && (
                       <div className="p-2.5">
-                        <p className="text-[10px] font-bold uppercase opacity-50 px-2 mb-1.5">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[var(--color-text-muted)] px-2 mb-1.5">
                           {dict.header.suggestedCategories}
                         </p>
                         <div className="flex flex-wrap gap-1.5 px-1">
@@ -232,11 +215,7 @@ export function StorefrontHeader({
                                 onSelectCategory?.(cat);
                                 setSuggestOpen(false);
                               }}
-                              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
-                                isDark
-                                  ? "bg-white/[0.04] border-white/10 hover:bg-white/10"
-                                  : "bg-slate-100 border-slate-200 hover:bg-slate-200"
-                              }`}
+                              className={`px-2.5 py-1 rounded text-[11px] font-semibold border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-border)] hover:text-[var(--color-text-primary)] transition-colors ${focusRing}`}
                             >
                               {cat}
                             </button>
@@ -246,7 +225,7 @@ export function StorefrontHeader({
                     )}
                     {instantProducts.length > 0 && (
                       <div className="p-2">
-                        <p className="text-[10px] font-bold uppercase opacity-50 px-2 mb-1">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[var(--color-text-muted)] px-2 mb-1">
                           {dict.header.suggestedProducts}
                         </p>
                         {instantProducts.map((p) => (
@@ -257,20 +236,18 @@ export function StorefrontHeader({
                               onSelectProduct?.(p);
                               setSuggestOpen(false);
                             }}
-                            className={`w-full flex items-center gap-3 p-2 rounded-xl text-start transition-colors ${
-                              isDark ? "hover:bg-white/[0.06]" : "hover:bg-slate-100"
-                            }`}
+                            className={`w-full flex items-center gap-3 p-2 rounded-md text-start transition-colors hover:bg-[var(--color-surface-hover)] ${focusRing}`}
                           >
                             <img
                               src={p.image}
                               alt={p.title}
-                              className="w-9 h-9 rounded-lg object-cover shrink-0 bg-slate-800"
+                              className="w-9 h-9 rounded object-cover shrink-0 bg-[var(--color-surface-elevated)]"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold truncate">
+                              <p className="text-xs font-semibold truncate text-[var(--color-text-primary)]">
                                 {isAr && p.nameAr ? p.nameAr : p.title}
                               </p>
-                              <p className="text-[11px] text-[#0083FE] font-bold">
+                              <p className="text-[11px] font-semibold text-[var(--color-primary-light)]">
                                 {p.hidePrice || p.askForPrice
                                   ? dict.product.askForPrice
                                   : formatStorefrontPrice(p.price, p.currency, isAr ? "ar" : "en")}
@@ -293,11 +270,7 @@ export function StorefrontHeader({
             type="button"
             onClick={onToggleLocale}
             title={isAr ? "Switch to English" : "التبديل للعربية"}
-            className={`h-9 px-2.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition-colors ${
-              isDark
-                ? "bg-white/[0.04] border-white/[0.08] hover:bg-white/[0.09]"
-                : "bg-slate-100 border-slate-200 hover:bg-slate-200/70"
-            }`}
+            className={`h-9 px-2.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[11px] font-semibold text-[var(--color-text-secondary)] flex items-center gap-1 hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] transition-[background-color,border-color,color] duration-150 ${focusRing}`}
           >
             <Globe className="w-3.5 h-3.5" />
             <span className="hidden md:inline">{isAr ? dict.header.switchToEn : dict.header.switchToAr}</span>
@@ -307,23 +280,15 @@ export function StorefrontHeader({
             type="button"
             onClick={onToggleTheme}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${
-              isDark
-                ? "bg-white/[0.04] border-white/[0.08] hover:bg-white/[0.09]"
-                : "bg-slate-100 border-slate-200 hover:bg-slate-200/70"
-            }`}
+            className={toolBtn}
           >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+            {isDark ? <Sun className="w-4 h-4 text-[var(--color-status-amber)]" /> : <Moon className="w-4 h-4 text-[var(--color-text-secondary)]" />}
           </button>
 
           <Link
             href={`/store/${encodeURIComponent(storeSlug)}/account`}
             aria-label={dict.header.account}
-            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${
-              isDark
-                ? "bg-white/[0.04] border-white/[0.08] hover:bg-white/[0.09]"
-                : "bg-slate-100 border-slate-200 hover:bg-slate-200/70"
-            }`}
+            className={toolBtn}
           >
             <User className="w-4 h-4" />
           </Link>
@@ -333,17 +298,15 @@ export function StorefrontHeader({
               type="button"
               onClick={onToggleFavoritesOnly}
               aria-label={dict.header.favorites}
-              className={`relative w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${
+              className={`relative w-9 h-9 rounded-md border flex items-center justify-center transition-[background-color,border-color,color] duration-150 ${focusRing} ${
                 showFavoritesOnly
-                  ? "bg-rose-500/15 border-rose-500/40 text-rose-400"
-                  : isDark
-                    ? "bg-white/[0.04] border-white/[0.08] hover:bg-white/[0.09]"
-                    : "bg-slate-100 border-slate-200 hover:bg-slate-200/70"
+                  ? "bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)] text-[var(--color-status-red)]"
+                  : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)]"
               }`}
             >
-              <Heart className={`w-4 h-4 ${showFavoritesOnly ? "fill-rose-500 text-rose-500" : ""}`} />
+              <Heart className={`w-4 h-4 ${showFavoritesOnly ? "fill-current" : ""}`} />
               {favoritesCount > 0 && (
-                <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1 -end-1 min-w-[16px] h-4 px-1 rounded-full bg-[var(--color-status-red)] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
                   {favoritesCount}
                 </span>
               )}
@@ -355,16 +318,12 @@ export function StorefrontHeader({
               type="button"
               onClick={onOpenOrders}
               aria-label={dict.header.orders}
-              className={`relative h-9 px-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-                isDark
-                  ? "bg-white/[0.04] border-white/[0.08] hover:bg-white/[0.09]"
-                  : "bg-slate-100 border-slate-200 hover:bg-slate-200/70"
-              }`}
+              className={`relative h-9 px-2.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text-secondary)] flex items-center gap-1.5 hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] transition-[background-color,border-color,color] duration-150 ${focusRing}`}
             >
               <Package className="w-4 h-4" />
               <span className="hidden lg:inline">{dict.header.orders}</span>
               {ordersCount > 0 && (
-                <span className="min-w-[16px] h-4 px-1 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center">
+                <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--color-status-green)] text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
                   {ordersCount}
                 </span>
               )}
@@ -376,11 +335,11 @@ export function StorefrontHeader({
               type="button"
               onClick={onOpenCart}
               style={{ backgroundColor: accent }}
-              className="relative h-9 px-3 rounded-xl hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+              className={`relative h-9 px-3 rounded-md hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-[filter,transform] active:translate-y-px ${focusRing}`}
             >
               <ShoppingBag className="w-4 h-4" />
               <span className="hidden sm:inline">{dict.header.cart}</span>
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-white/20 text-white text-[10px] font-black flex items-center justify-center tabular-nums">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-white/20 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                 {cartCount}
               </span>
             </button>

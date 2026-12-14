@@ -729,7 +729,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
 
   const inputClsR = (err?: boolean, extra = "") =>
     `${inputCls} !rounded-[10px] transition-all duration-200 ease-out ${err
-      ? "!border-[var(--color-status-red)] !ring-2 !ring-[var(--color-status-red)]/25 focus:!border-[var(--color-status-red)] focus:!ring-[var(--color-status-red)]/40 focus:!outline-none focus:!ring-offset-0"
+      ? "!border-[var(--color-status-red)] !ring-2 !ring-[color-mix(in_srgb,var(--color-status-red)_25%,transparent)] focus:!border-[var(--color-status-red)] focus:!ring-[color-mix(in_srgb,var(--color-status-red)_40%,transparent)] focus:!outline-none focus:!ring-offset-0"
       : ""
       } ${extra}`.trim();
 
@@ -1987,7 +1987,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                 onDrop={handleMediaDrop}
                 onPaste={handleMediaPaste}
                 className={`border-2 border-dashed rounded-[10px] p-4 text-center text-xs transition-all duration-200 ease-out ${isDraggingMedia
-                  ? "border-[var(--color-primary-light)] bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)]"
+                  ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)]"
                   : "border-[var(--color-border-subtle)] text-[var(--color-text-muted)]"
                   }`}
               >
@@ -2021,7 +2021,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveImage(idx)}
-                        className="absolute top-1 end-1 w-5 h-5 rounded-full bg-red-600/85 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-out"
+                        className="absolute top-1 end-1 w-5 h-5 rounded-full bg-[var(--color-status-red-bg)] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-out"
                         aria-label="Remove image"
                       >
                         <i className="bi bi-x text-xs" />
@@ -2232,7 +2232,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                           );
                                           setOpenSuggestionMenu(null);
                                         }}
-                                        className="w-full text-start px-2.5 py-1.5 rounded-[7px] text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-primary-light)]/15 hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
+                                        className="w-full text-start px-2.5 py-1.5 rounded-[7px] text-xs font-medium text-[var(--color-text-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
                                       >
                                         {s}
                                       </button>
@@ -2309,7 +2309,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                                     updateRange(v, "from", s);
                                                     setOpenSuggestionMenu(null);
                                                   }}
-                                                  className="w-full text-start px-2 py-1 rounded-[6px] text-[11px] font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-primary-light)]/15 hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
+                                                  className="w-full text-start px-2 py-1 rounded-[6px] text-[11px] font-medium text-[var(--color-text-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
                                                 >
                                                   {s}
                                                 </button>
@@ -2365,7 +2365,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                                     updateRange(v, "to", s);
                                                     setOpenSuggestionMenu(null);
                                                   }}
-                                                  className="w-full text-start px-2 py-1 rounded-[6px] text-[11px] font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-primary-light)]/15 hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
+                                                  className="w-full text-start px-2 py-1 rounded-[6px] text-[11px] font-medium text-[var(--color-text-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
                                                 >
                                                   {s}
                                                 </button>
@@ -2428,7 +2428,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                               );
                                               setOpenSuggestionMenu(null);
                                             }}
-                                            className="w-full text-start px-2.5 py-1.5 rounded-[7px] text-xs font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-primary-light)]/15 hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
+                                            className="w-full text-start px-2.5 py-1.5 rounded-[7px] text-xs font-medium text-[var(--color-text-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
                                           >
                                             {s}
                                           </button>
@@ -2545,7 +2545,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                         )
                                       }
                                       className={`px-2 py-1 rounded-[8px] text-[10px] font-bold border flex items-center gap-1.5 transition-all duration-200 ease-out ${v.colorRefImage === img
-                                        ? "border-[var(--color-primary-light)] bg-[var(--color-primary-light)]/15 text-[var(--color-primary-light)]"
+                                        ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)]"
                                         : "border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
                                         }`}
                                     >
@@ -2579,7 +2579,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                 className={`w-full py-1.5 px-3 rounded-[10px] border text-xs font-bold flex items-center justify-between gap-2 transition-all duration-200 ease-out ${hidePrice || askForPrice
                                   ? "opacity-45 cursor-not-allowed border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
                                   : v.useCustomPrice
-                                    ? "border-[var(--color-primary-light)] bg-[var(--color-primary-light)]/12 text-[var(--color-primary-light)]"
+                                    ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] text-[var(--color-primary-light)]"
                                     : "border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-border)]"
                                   }`}
                               >
@@ -2698,9 +2698,9 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                             )
                                       }
                                       className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border text-[11px] font-bold transition-all duration-200 ease-out ${isMain
-                                        ? "bg-[var(--color-primary-light)]/15 border-2 border-blue-500 text-[var(--color-primary-light)]"
+                                        ? "bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] border-2 border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
                                         : isLinked
-                                          ? "bg-[var(--color-primary-light)]/12 border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
+                                          ? "bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
                                           : "bg-[var(--color-surface-elevated)] border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:border-[var(--color-border)]"
                                         }`}
                                     >
@@ -2716,7 +2716,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                         )}
                                       </span>
                                       {isMain && (
-                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-blue-500 text-white">
+                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-[var(--color-primary)] text-white">
                                           {tr("Main", "رئيسية")}
                                         </span>
                                       )}
@@ -2765,7 +2765,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                           )
                                         }
                                         className={`relative aspect-square rounded-[8px] overflow-hidden cursor-pointer bg-[var(--color-surface)] transition-all duration-200 ease-out ${isMain
-                                          ? "border-2 border-blue-500"
+                                          ? "border-2 border-[var(--color-primary-light)]"
                                           : "border border-[var(--color-border-subtle)]"
                                           }`}
                                       >
@@ -2775,7 +2775,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                           className="w-full h-full object-cover"
                                         />
                                         {isMain && (
-                                          <span className="absolute bottom-0 inset-x-0 bg-blue-500/90 text-white text-[8px] text-center font-bold py-0.5">
+                                          <span className="absolute bottom-0 inset-x-0 bg-[var(--color-primary)] text-white text-[8px] text-center font-bold py-0.5">
                                             {tr("Main", "رئيسية")}
                                           </span>
                                         )}
@@ -2866,7 +2866,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
             <div className="p-3.5 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-3 transition-all duration-300 ease-out">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-[10px] flex items-center justify-center bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] border border-[var(--color-primary-light)]/30 shrink-0">
+                  <span className="w-8 h-8 rounded-[10px] flex items-center justify-center bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)] border border-[color-mix(in_srgb,var(--color-primary-light)_30%,transparent)] shrink-0">
                     <i className="bi bi-box-seam text-sm" />
                   </span>
                   <div>

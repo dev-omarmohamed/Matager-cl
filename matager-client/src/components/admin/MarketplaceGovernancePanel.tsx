@@ -81,39 +81,39 @@ export function MarketplaceGovernancePanel() {
   }, []);
 
   return (
-    <div className="space-y-6 text-slate-100">
+    <div className="space-y-6 text-[var(--color-text-dim)]">
       {/* KPI Strip */}
       {overview && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-            <div className="text-[11px] text-slate-400">Suppliers (Verified)</div>
+          <div className="rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-4">
+            <div className="text-[11px] text-[var(--color-text-muted)]">Suppliers (Verified)</div>
             <div className="mt-1 text-xl font-extrabold">
-              {overview.suppliers.total} <span className="text-xs text-emerald-400">({overview.suppliers.verified})</span>
+              {overview.suppliers.total} <span className="text-xs text-[var(--color-status-green)]">({overview.suppliers.verified})</span>
             </div>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-            <div className="text-[11px] text-slate-400">Pending Verification</div>
-            <div className="mt-1 text-xl font-extrabold text-amber-400">{overview.suppliers.pendingVerification}</div>
+          <div className="rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-4">
+            <div className="text-[11px] text-[var(--color-text-muted)]">Pending Verification</div>
+            <div className="mt-1 text-xl font-extrabold text-[var(--color-status-amber)]">{overview.suppliers.pendingVerification}</div>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-            <div className="text-[11px] text-slate-400">B2B GMV ({overview.orders.total} orders)</div>
-            <div className="mt-1 text-xl font-extrabold text-blue-400">{formatEgp(overview.orders.gmv)}</div>
+          <div className="rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-4">
+            <div className="text-[11px] text-[var(--color-text-muted)]">B2B GMV ({overview.orders.total} orders)</div>
+            <div className="mt-1 text-xl font-extrabold text-[var(--color-primary-light)]">{formatEgp(overview.orders.gmv)}</div>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-            <div className="text-[11px] text-slate-400">Platform Commission</div>
-            <div className="mt-1 text-xl font-extrabold text-emerald-400">{formatEgp(overview.orders.platformCommission)}</div>
+          <div className="rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-4">
+            <div className="text-[11px] text-[var(--color-text-muted)]">Platform Commission</div>
+            <div className="mt-1 text-xl font-extrabold text-[var(--color-status-green)]">{formatEgp(overview.orders.platformCommission)}</div>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-            <div className="text-[11px] text-slate-400">Open Disputes / Active RFQs</div>
+          <div className="rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-4">
+            <div className="text-[11px] text-[var(--color-text-muted)]">Open Disputes / Active RFQs</div>
             <div className="mt-1 text-xl font-extrabold">
-              <span className="text-red-400">{overview.disputes.open}</span> / {overview.rfqs.active}
+              <span className="text-[var(--color-status-red)]">{overview.disputes.open}</span> / {overview.rfqs.active}
             </div>
           </div>
         </div>
       )}
 
       {statusMsg && (
-        <div className="rounded-xl border border-emerald-800 bg-emerald-950/50 px-4 py-2.5 text-xs font-semibold text-emerald-300">
+        <div className="rounded-xl border border-[var(--color-status-green)] bg-[var(--color-status-green-bg)] px-4 py-2.5 text-xs font-semibold text-[var(--color-status-green)]">
           {statusMsg}
         </div>
       )}
@@ -134,8 +134,8 @@ export function MarketplaceGovernancePanel() {
               onClick={() => setSubTab(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold ${
                 subTab === t.id
-                  ? "bg-blue-600 text-white"
-                  : "border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800"
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] text-[var(--color-text-dim)] hover:bg-[var(--color-surface-elevated)]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -147,9 +147,9 @@ export function MarketplaceGovernancePanel() {
 
       {/* Suppliers Table */}
       {subTab === "suppliers" && (
-        <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/70">
+        <div className="overflow-x-auto rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 text-slate-400">
+            <thead className="border-b border-[var(--color-border-hover)] text-[var(--color-text-muted)]">
               <tr>
                 <th className="p-3">Supplier</th>
                 <th className="p-3">CR / Tax</th>
@@ -158,16 +158,16 @@ export function MarketplaceGovernancePanel() {
                 <th className="p-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-[var(--color-border-hover)]">
               {suppliers.map((s) => (
                 <tr key={s.id}>
                   <td className="p-3 font-bold">
                     <div className="flex items-center gap-1.5">
                       {s.name}
-                      {s.verificationStatus === "APPROVED" && <BadgeCheck className="h-4 w-4 text-emerald-400" />}
+                      {s.verificationStatus === "APPROVED" && <BadgeCheck className="h-4 w-4 text-[var(--color-status-green)]" />}
                     </div>
                   </td>
-                  <td className="p-3 text-slate-400">{s.crNumber || "—"} / {s.taxNumber || "—"}</td>
+                  <td className="p-3 text-[var(--color-text-muted)]">{s.crNumber || "—"} / {s.taxNumber || "—"}</td>
                   <td className="p-3">{s.verificationStatus || "NOT_SUBMITTED"}</td>
                   <td className="p-3">{s.status}</td>
                   <td className="p-3 text-right">
@@ -182,7 +182,7 @@ export function MarketplaceGovernancePanel() {
                           setStatusMsg(`Approved & verified ${s.name}`);
                           await loadAll();
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600/20 px-2.5 py-1 font-semibold text-emerald-300 hover:bg-emerald-600/30"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-status-green-bg)] px-2.5 py-1 font-semibold text-[var(--color-status-green)] hover:bg-[var(--color-status-green-bg)]"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" /> Verify
                       </button>
@@ -197,7 +197,7 @@ export function MarketplaceGovernancePanel() {
                           setStatusMsg(`Rejected ${s.name}`);
                           await loadAll();
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-red-600/20 px-2.5 py-1 font-semibold text-red-300 hover:bg-red-600/30"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-status-red-bg)] px-2.5 py-1 font-semibold text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)]"
                       >
                         <XCircle className="h-3.5 w-3.5" /> Reject
                       </button>
@@ -212,9 +212,9 @@ export function MarketplaceGovernancePanel() {
 
       {/* Product Moderation */}
       {subTab === "products" && (
-        <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/70">
+        <div className="overflow-x-auto rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)]">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 text-slate-400">
+            <thead className="border-b border-[var(--color-border-hover)] text-[var(--color-text-muted)]">
               <tr>
                 <th className="p-3">SKU</th>
                 <th className="p-3">Product</th>
@@ -223,7 +223,7 @@ export function MarketplaceGovernancePanel() {
                 <th className="p-3 text-right">Moderation</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-[var(--color-border-hover)]">
               {products.map((p) => (
                 <tr key={p.id}>
                   <td className="p-3 font-mono">{p.sku}</td>
@@ -239,7 +239,7 @@ export function MarketplaceGovernancePanel() {
                           setStatusMsg(`Approved product ${p.sku}`);
                           await loadAll();
                         }}
-                        className="rounded-lg bg-emerald-600/20 px-2.5 py-1 font-semibold text-emerald-300"
+                        className="rounded-lg bg-[var(--color-status-green-bg)] px-2.5 py-1 font-semibold text-[var(--color-status-green)]"
                       >
                         Approve
                       </button>
@@ -253,7 +253,7 @@ export function MarketplaceGovernancePanel() {
                           setStatusMsg(`Rejected product ${p.sku}`);
                           await loadAll();
                         }}
-                        className="rounded-lg bg-red-600/20 px-2.5 py-1 font-semibold text-red-300"
+                        className="rounded-lg bg-[var(--color-status-red-bg)] px-2.5 py-1 font-semibold text-[var(--color-status-red)]"
                       >
                         Reject
                       </button>
@@ -270,17 +270,17 @@ export function MarketplaceGovernancePanel() {
       {subTab === "disputes" && (
         <div className="space-y-3">
           {disputes.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center text-xs text-slate-400">
+            <div className="rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-8 text-center text-xs text-[var(--color-text-muted)]">
               No B2B disputes reported.
             </div>
           ) : (
             disputes.map((d) => (
-              <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-xs">
+              <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-4 text-xs">
                 <div>
                   <div className="font-bold">
-                    {d.disputeNumber} • Order {d.orderNumber} • <span className="text-amber-400">{d.status}</span>
+                    {d.disputeNumber} • Order {d.orderNumber} • <span className="text-[var(--color-status-amber)]">{d.status}</span>
                   </div>
-                  <div className="mt-1 text-slate-400">{d.category}: {d.description}</div>
+                  <div className="mt-1 text-[var(--color-text-muted)]">{d.category}: {d.description}</div>
                 </div>
                 <button
                   type="button"
@@ -293,7 +293,7 @@ export function MarketplaceGovernancePanel() {
                     setStatusMsg(`Resolved dispute ${d.disputeNumber}`);
                     await loadAll();
                   }}
-                  className="rounded-xl bg-blue-600 px-3.5 py-2 font-bold text-white hover:bg-blue-500"
+                  className="rounded-xl bg-[var(--color-primary)] px-3.5 py-2 font-bold text-white hover:bg-[var(--color-primary)]"
                 >
                   Resolve Dispute
                 </button>
@@ -311,11 +311,11 @@ export function MarketplaceGovernancePanel() {
             await marketplaceApi.adminUpdateConfig(config);
             setStatusMsg("Marketplace configuration saved and audit-logged.");
           }}
-          className="max-w-xl space-y-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-xs"
+          className="max-w-xl space-y-4 rounded-2xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-6 text-xs"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-slate-400">Default Platform Commission (%)</label>
+              <label className="mb-1 block text-[var(--color-text-muted)]">Default Platform Commission (%)</label>
               <input
                 type="number"
                 step="0.1"
@@ -323,11 +323,11 @@ export function MarketplaceGovernancePanel() {
                 max={50}
                 value={config.defaultCommissionRate}
                 onChange={(e) => setConfig({ ...config, defaultCommissionRate: Number(e.target.value) })}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white"
+                className="w-full rounded-xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-2.5 text-white"
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Default Egypt VAT Rate (%)</label>
+              <label className="mb-1 block text-[var(--color-text-muted)]">Default Egypt VAT Rate (%)</label>
               <input
                 type="number"
                 step="0.5"
@@ -335,7 +335,7 @@ export function MarketplaceGovernancePanel() {
                 max={30}
                 value={config.defaultVatRate}
                 onChange={(e) => setConfig({ ...config, defaultVatRate: Number(e.target.value) })}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white"
+                className="w-full rounded-xl border border-[var(--color-border-hover)] bg-[var(--color-surface-elevated)] p-2.5 text-white"
               />
             </div>
           </div>
@@ -367,7 +367,7 @@ export function MarketplaceGovernancePanel() {
             </label>
           </div>
 
-          <button type="submit" className="rounded-xl bg-blue-600 px-5 py-2.5 font-bold text-white hover:bg-blue-500">
+          <button type="submit" className="rounded-xl bg-[var(--color-primary)] px-5 py-2.5 font-bold text-white hover:bg-[var(--color-primary)]">
             Save Marketplace Configuration
           </button>
         </form>

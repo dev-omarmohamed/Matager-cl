@@ -996,7 +996,7 @@ export const PosCashierWorkspace: React.FC = () => {
   if (!user || !hasValidPosRole || !shiftReady) {
     return (
       <div dir={dir} className="min-h-[100dvh] bg-[var(--color-canvas)] text-[var(--color-text-primary)] flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-6 shadow-2xl space-y-5">
+        <div className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 shadow-[var(--shadow-pop)] space-y-5">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-lg font-bold">{pt.title}</h1>
@@ -1021,7 +1021,7 @@ export const PosCashierWorkspace: React.FC = () => {
           </div>
 
           {authError && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-xs">
               {authError}
             </div>
           )}
@@ -1033,7 +1033,7 @@ export const PosCashierWorkspace: React.FC = () => {
                   type="button"
                   onClick={() => setAuthMode("pin")}
                   className={`py-2 rounded-lg text-xs font-semibold ${
-                    authMode === "pin" ? "bg-blue-600 text-white" : "text-[var(--color-text-muted)]"
+                    authMode === "pin" ? "bg-[var(--color-primary)] text-white" : "text-[var(--color-text-muted)]"
                   }`}
                 >
                   {isAr ? "دخول برقم الكاشير (PIN)" : "Employee PIN"}
@@ -1042,7 +1042,7 @@ export const PosCashierWorkspace: React.FC = () => {
                   type="button"
                   onClick={() => setAuthMode("password")}
                   className={`py-2 rounded-lg text-xs font-semibold ${
-                    authMode === "password" ? "bg-blue-600 text-white" : "text-[var(--color-text-muted)]"
+                    authMode === "password" ? "bg-[var(--color-primary)] text-white" : "text-[var(--color-text-muted)]"
                   }`}
                 >
                   {isAr ? "البريد وكلمة المرور" : "Email & Password"}
@@ -1090,7 +1090,7 @@ export const PosCashierWorkspace: React.FC = () => {
               <button
                 type="submit"
                 disabled={authSubmitting}
-                className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold"
+                className="w-full py-3 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-sm font-bold"
               >
                 {authSubmitting ? (isAr ? "جاري التحقق..." : "Verifying...") : (isAr ? "دخول إلى نقطة البيع" : "Sign In to POS")}
               </button>
@@ -1101,7 +1101,7 @@ export const PosCashierWorkspace: React.FC = () => {
                 <span>
                   {pt.cashier}: <strong>{user.name || user.email}</strong>
                 </span>
-                <button type="button" onClick={handleSignOut} className="text-red-500 font-semibold">
+                <button type="button" onClick={handleSignOut} className="text-[var(--color-status-red)] font-semibold">
                   {pt.signOut}
                 </button>
               </div>
@@ -1170,7 +1170,7 @@ export const PosCashierWorkspace: React.FC = () => {
               <button
                 type="submit"
                 disabled={authSubmitting || !selectedTerminalId}
-                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold"
+                className="w-full py-3 rounded-xl bg-[var(--color-status-green-solid)] hover:brightness-110 text-white text-sm font-bold"
               >
                 {authSubmitting ? (isAr ? "جاري الفتح..." : "Opening...") : pt.openShift}
               </button>
@@ -1189,7 +1189,7 @@ export const PosCashierWorkspace: React.FC = () => {
       {/* Top Bar */}
       <header className="pos-no-print shrink-0 h-14 px-3 sm:px-4 border-b border-[var(--color-border)] bg-[var(--color-surface)] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-sm shrink-0">
+          <div className="w-8 h-8 rounded-[var(--radius-sm)] bg-[var(--color-primary)] text-white flex items-center justify-center font-heading font-bold text-sm shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
             M
           </div>
           <div className="min-w-0">
@@ -1199,7 +1199,7 @@ export const PosCashierWorkspace: React.FC = () => {
             <div className="text-[10px] text-[var(--color-text-muted)] truncate flex items-center gap-1.5">
               <span>{activeTerminal?.branchName || (isAr ? "الفرع الرئيسي" : "Main Branch")}</span>
               <span>·</span>
-              <span className={isOnline ? "text-emerald-500 inline-flex items-center gap-0.5" : "text-amber-500 inline-flex items-center gap-0.5"}>
+              <span className={isOnline ? "text-[var(--color-status-green)] inline-flex items-center gap-0.5" : "text-[var(--color-status-amber)] inline-flex items-center gap-0.5"}>
                 {isOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
                 {isOnline ? pt.online : pt.offline}
               </span>
@@ -1213,7 +1213,7 @@ export const PosCashierWorkspace: React.FC = () => {
               type="button"
               onClick={handleSyncOfflineQueue}
               disabled={!isOnline || syncingOffline}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 text-xs font-semibold shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)] text-xs font-semibold shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncingOffline ? "animate-spin" : ""}`} />
               {pt.syncPending} ({offlineQueue.length})
@@ -1223,7 +1223,7 @@ export const PosCashierWorkspace: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowCameraScanner(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 text-xs font-semibold shrink-0"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] text-xs font-semibold shrink-0 transition-colors hover:border-[var(--color-primary-light)] hover:text-[var(--color-primary-light)]"
             title={isAr ? "مسح باركود بالكاميرا" : "Scan with Camera"}
           >
             <Camera className="w-3.5 h-3.5" />
@@ -1235,7 +1235,7 @@ export const PosCashierWorkspace: React.FC = () => {
             onClick={() => setShowPhoneScannerModal(true)}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold shrink-0 transition ${
               phoneScanner.isPaired
-                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
+                ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
                 : "border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]"
             }`}
             title={isAr ? "ربط الهاتف كماسح لاسلكي" : "Connect Phone Scanner"}
@@ -1265,7 +1265,7 @@ export const PosCashierWorkspace: React.FC = () => {
               onClick={() => setShowShiftModal(true)}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-surface-hover)] text-xs font-medium shrink-0"
             >
-              <Wallet className="w-3.5 h-3.5 text-emerald-500" />
+              <Wallet className="w-3.5 h-3.5 text-[var(--color-status-green)]" />
               <span className="hidden lg:inline">{pt.shiftManagement}</span>
             </button>
           )}
@@ -1276,7 +1276,7 @@ export const PosCashierWorkspace: React.FC = () => {
               onClick={() => setShowReportsModal(true)}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-surface-hover)] text-xs font-medium shrink-0"
             >
-              <BarChart3 className="w-3.5 h-3.5 text-blue-500" />
+              <BarChart3 className="w-3.5 h-3.5 text-[var(--color-primary-light)]" />
               <span className="hidden xl:inline">{pt.reports}</span>
             </button>
           )}
@@ -1318,7 +1318,7 @@ export const PosCashierWorkspace: React.FC = () => {
           <button
             type="button"
             onClick={handleSignOut}
-            className="p-2 rounded-lg border border-red-500/30 text-red-500 hover:bg-red-500/10 shrink-0"
+            className="p-2 rounded-lg border border-[var(--color-status-red-border)] text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)] shrink-0"
             title={pt.signOut}
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -1348,9 +1348,9 @@ export const PosCashierWorkspace: React.FC = () => {
                     }
                   }}
                   placeholder={pt.searchPlaceholder}
-                  className="w-full ps-9 pe-10 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full ps-9 pe-10 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] text-sm focus:outline-none focus:border-[var(--color-primary-light)]"
                 />
-                <Barcode className="w-4 h-4 absolute end-3 top-1/2 -translate-y-1/2 text-blue-500 opacity-75" />
+                <Barcode className="w-4 h-4 absolute end-3 top-1/2 -translate-y-1/2 text-[var(--color-primary-light)] opacity-75" />
               </div>
             </div>
 
@@ -1370,7 +1370,7 @@ export const PosCashierWorkspace: React.FC = () => {
                     onClick={() => setCatalogTab(id)}
                     className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition ${
                       catalogTab === id
-                        ? "bg-blue-600 text-white"
+                        ? "bg-[var(--color-primary)] text-white"
                         : "bg-[var(--color-canvas)] border border-[var(--color-border)] text-[var(--color-text-secondary)]"
                     }`}
                   >
@@ -1391,7 +1391,7 @@ export const PosCashierWorkspace: React.FC = () => {
                     }}
                     className={`px-2.5 py-1 rounded-lg text-xs shrink-0 transition ${
                       activeCategory === cat && catalogTab === "all"
-                        ? "bg-blue-500/15 text-blue-500 font-semibold"
+                        ? "bg-[var(--color-primary)] text-white font-semibold"
                         : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
                     }`}
                   >
@@ -1430,7 +1430,7 @@ export const PosCashierWorkspace: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleResumeHeldCart(h)}
-                          className="flex-1 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
+                          className="flex-1 py-1.5 rounded-lg bg-[var(--color-primary)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
                         >
                           <PlayCircle className="w-3.5 h-3.5" />
                           {isAr ? "استئناف" : "Resume"}
@@ -1441,7 +1441,7 @@ export const PosCashierWorkspace: React.FC = () => {
                             await posApi.discardHeldCart(storeId, h.id);
                             setHeldCarts((prev) => prev.filter((x) => x.id !== h.id));
                           }}
-                          className="p-1.5 rounded-lg border border-red-500/30 text-red-500"
+                          className="p-1.5 rounded-lg border border-[var(--color-status-red-border)] text-[var(--color-status-red)]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1467,7 +1467,7 @@ export const PosCashierWorkspace: React.FC = () => {
                       className={`group relative rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5 flex flex-col justify-between transition cursor-pointer ${
                         out && !settings.allowNegativeStock
                           ? "opacity-50 cursor-not-allowed"
-                          : "hover:border-blue-500 hover:shadow-md active:scale-[0.98]"
+                          : "hover:border-[var(--color-primary-light)] hover:shadow-md active:scale-[0.98]"
                       }`}
                     >
                       <button
@@ -1480,7 +1480,7 @@ export const PosCashierWorkspace: React.FC = () => {
                         }}
                         className="absolute top-2 end-2 z-10 p-1 rounded-full bg-black/30 text-white hover:bg-black/50"
                       >
-                        <Star className={`w-3 h-3 ${isFav ? "fill-amber-400 text-amber-400" : ""}`} />
+                        <Star className={`w-3 h-3 ${isFav ? "fill-[var(--color-status-amber)] text-[var(--color-status-amber)]" : ""}`} />
                       </button>
 
                       <div className="aspect-[4/3] rounded-lg bg-[var(--color-canvas)] mb-2 overflow-hidden flex items-center justify-center">
@@ -1503,14 +1503,14 @@ export const PosCashierWorkspace: React.FC = () => {
                       </div>
 
                       <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[var(--color-border)]">
-                        <span className="font-bold text-xs text-blue-500">{fmt(displayPrice)}</span>
+                        <span className="font-bold text-xs text-[var(--color-primary-light)]">{fmt(displayPrice)}</span>
                         <span
                           className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
                             out
-                              ? "bg-red-500/15 text-red-500"
+                              ? "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
                               : low
-                                ? "bg-amber-500/15 text-amber-500"
-                                : "bg-emerald-500/15 text-emerald-500"
+                                ? "bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
+                                : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
                           }`}
                         >
                           {out ? pt.outOfStock : p.stockQty}
@@ -1542,7 +1542,7 @@ export const PosCashierWorkspace: React.FC = () => {
                     onClick={() => setActiveCartIndex(idx)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 ${
                       idx === activeCartIndex
-                        ? "bg-blue-600 text-white"
+                        ? "bg-[var(--color-primary)] text-white"
                         : "bg-[var(--color-canvas)] border border-[var(--color-border)] text-[var(--color-text-muted)]"
                     }`}
                   >
@@ -1556,7 +1556,7 @@ export const PosCashierWorkspace: React.FC = () => {
                       setCarts((prev) => [...prev, createBlankCart(prev.length + 1)]);
                       setActiveCartIndex(carts.length);
                     }}
-                    className="p-1 rounded-lg border border-dashed border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-blue-500"
+                    className="p-1 rounded-lg border border-dashed border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-primary-light)]"
                     title={pt.newCart}
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -1569,7 +1569,7 @@ export const PosCashierWorkspace: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleHoldCurrentCart}
-                    className="p-1.5 rounded-lg border border-[var(--color-border)] text-amber-500 hover:bg-amber-500/10"
+                    className="p-1.5 rounded-lg border border-[var(--color-border)] text-[var(--color-status-amber)] hover:bg-[var(--color-status-amber-bg)]"
                     title={pt.holdCart}
                   >
                     <PauseCircle className="w-4 h-4" />
@@ -1581,7 +1581,7 @@ export const PosCashierWorkspace: React.FC = () => {
                         updateActiveCart(() => createBlankCart(activeCartIndex + 1));
                       }
                     }}
-                    className="p-1.5 rounded-lg border border-[var(--color-border)] text-red-500 hover:bg-red-500/10"
+                    className="p-1.5 rounded-lg border border-[var(--color-border)] text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)]"
                     title={pt.clearCart}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -1594,13 +1594,13 @@ export const PosCashierWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowCustomerModal(true)}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] hover:border-blue-500 text-xs"
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] hover:border-[var(--color-primary-light)] text-xs"
             >
               <span className="inline-flex items-center gap-2 font-medium">
-                <User className="w-3.5 h-3.5 text-blue-500" />
+                <User className="w-3.5 h-3.5 text-[var(--color-primary-light)]" />
                 {activeCart.customer ? activeCart.customer.name : pt.walkInGuest}
               </span>
-              <span className="text-[11px] text-blue-500 font-semibold">
+              <span className="text-[11px] text-[var(--color-primary-light)] font-semibold">
                 {activeCart.customer ? `${activeCart.customer.loyaltyPoints} pts` : pt.attachCustomer}
               </span>
             </button>
@@ -1638,7 +1638,7 @@ export const PosCashierWorkspace: React.FC = () => {
                           items: c.items.filter((_, i) => i !== idx),
                         }))
                       }
-                      className="text-[var(--color-text-muted)] hover:text-red-500 p-0.5"
+                      className="text-[var(--color-text-muted)] hover:text-[var(--color-status-red)] p-0.5"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1694,7 +1694,7 @@ export const PosCashierWorkspace: React.FC = () => {
 
                     {settings.allowCashierDiscounts && (
                       <div className="flex items-center gap-1">
-                        <Tag className="w-3 h-3 text-emerald-500" />
+                        <Tag className="w-3 h-3 text-[var(--color-status-green)]" />
                         <input
                           type="number"
                           min={0}
@@ -1741,7 +1741,7 @@ export const PosCashierWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleApplyPromo}
-                  className="px-2.5 py-1.5 rounded-lg bg-blue-600/15 text-blue-500 text-xs font-semibold shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-[var(--color-primary)] text-white text-xs font-semibold shrink-0 transition-[filter] hover:brightness-110"
                 >
                   {pt.apply}
                 </button>
@@ -1768,7 +1768,7 @@ export const PosCashierWorkspace: React.FC = () => {
                 </div>
               )}
             </div>
-            {promoError && <div className="text-[11px] text-red-500">{promoError}</div>}
+            {promoError && <div className="text-[11px] text-[var(--color-status-red)]">{promoError}</div>}
 
             {/* Totals */}
             <div className="space-y-1 text-xs">
@@ -1777,7 +1777,7 @@ export const PosCashierWorkspace: React.FC = () => {
                 <span>{fmt(cartSummary.subtotal)}</span>
               </div>
               {cartSummary.totalDisc > 0 && (
-                <div className="flex justify-between text-emerald-500 font-medium">
+                <div className="flex justify-between text-[var(--color-status-green)] font-medium">
                   <span>{pt.cartDiscount}</span>
                   <span>-{fmt(cartSummary.totalDisc)}</span>
                 </div>
@@ -1791,7 +1791,7 @@ export const PosCashierWorkspace: React.FC = () => {
               </div>
               <div className="flex justify-between text-base font-extrabold pt-1.5 border-t border-[var(--color-border)]">
                 <span>{pt.totalPayable}</span>
-                <span className="text-blue-500">{fmt(cartSummary.totalAmount)}</span>
+                <span className="text-[var(--color-primary-light)]">{fmt(cartSummary.totalAmount)}</span>
               </div>
             </div>
 
@@ -1802,7 +1802,7 @@ export const PosCashierWorkspace: React.FC = () => {
                 setCheckoutError(null);
                 setShowCheckout(true);
               }}
-              className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-sm font-bold shadow-lg shadow-blue-600/20 transition"
+              className="w-full py-3.5 rounded-xl bg-[var(--color-primary)] hover:brightness-110 disabled:opacity-40 text-white text-sm font-bold shadow-[var(--shadow-xs)] transition"
             >
               {pt.checkout} · {fmt(cartSummary.totalAmount)}
             </button>
@@ -1833,10 +1833,10 @@ export const PosCashierWorkspace: React.FC = () => {
                       addLineToCart(variantModalProduct, v, variantModalProduct.unitOfMeasure || "piece");
                       setVariantModalProduct(null);
                     }}
-                    className="p-2.5 rounded-xl border border-[var(--color-border)] hover:border-blue-500 text-start text-xs"
+                    className="p-2.5 rounded-xl border border-[var(--color-border)] hover:border-[var(--color-primary-light)] text-start text-xs"
                   >
                     <div className="font-semibold">{v.label || [v.size, v.color].filter(Boolean).join(" / ") || v.sku}</div>
-                    <div className="text-blue-500 font-bold mt-0.5">
+                    <div className="text-[var(--color-primary-light)] font-bold mt-0.5">
                       {fmt(v.price ?? variantModalProduct.price)}
                     </div>
                   </button>
@@ -1853,7 +1853,7 @@ export const PosCashierWorkspace: React.FC = () => {
                       addLineToCart(variantModalProduct, null, variantModalProduct.unitOfMeasure || "piece");
                       setVariantModalProduct(null);
                     }}
-                    className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-xs font-semibold hover:border-blue-500"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-xs font-semibold hover:border-[var(--color-primary-light)]"
                   >
                     {variantModalProduct.unitOfMeasure || "piece"} ({fmt(variantModalProduct.price)})
                   </button>
@@ -1865,7 +1865,7 @@ export const PosCashierWorkspace: React.FC = () => {
                         addLineToCart(variantModalProduct, null, u.unit);
                         setVariantModalProduct(null);
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-xs font-semibold hover:border-blue-500"
+                      className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] text-xs font-semibold hover:border-[var(--color-primary-light)]"
                     >
                       {u.unit} (×{u.factor}) · {fmt(u.price ?? variantModalProduct.price * u.factor)}
                     </button>
@@ -1967,10 +1967,10 @@ export const PosCashierWorkspace: React.FC = () => {
         <div
           className={`pos-no-print fixed bottom-5 start-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border ${
             toast.type === "error"
-              ? "bg-red-600 text-white border-red-500"
+              ? "bg-[var(--color-status-red-solid)] text-white border-[var(--color-status-red)]"
               : toast.type === "success"
-                ? "bg-emerald-600 text-white border-emerald-500"
-                : "bg-slate-900 text-white border-slate-700"
+                ? "bg-[var(--color-status-green-solid)] text-white border-[var(--color-status-green)]"
+                : "bg-[var(--color-surface-elevated)] text-white border-[var(--color-border-hover)]"
           }`}
         >
           {toast.text}

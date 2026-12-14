@@ -43,21 +43,21 @@ export function WholesalerPanel({ storeId }: { storeId?: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/marketplace/rfq"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--color-surface-hover)]"
           >
-            <ClipboardList className="h-3.5 w-3.5 text-blue-600" />
+            <ClipboardList className="h-3.5 w-3.5 text-[var(--color-primary-light)]" />
             {tr("Request Quote (RFQ)", "طلب عرض سعر")}
           </Link>
           <Link
             href="/marketplace/orders"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--color-surface-hover)]"
           >
-            <ShoppingCart className="h-3.5 w-3.5 text-emerald-600" />
+            <ShoppingCart className="h-3.5 w-3.5 text-[var(--color-status-green)]" />
             {tr("Wholesale Orders", "طلبات الجملة")}
           </Link>
           <Link
             href="/marketplace"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[var(--color-primary-dark)]"
           >
             <Building2 className="h-3.5 w-3.5" />
             {tr("Open Full Marketplace", "فتح سوق الجملة")}
@@ -69,11 +69,11 @@ export function WholesalerPanel({ storeId }: { storeId?: string }) {
       {loading ? (
         <div className="grid gap-3 sm:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+            <div key={i} className="h-28 animate-pulse rounded-xl bg-[var(--color-surface-active)] dark:bg-[var(--color-surface-elevated)]" />
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500 dark:border-slate-700">
+        <div className="rounded-xl border border-dashed border-[var(--color-border)] p-6 text-center text-xs text-[var(--color-text-muted)]">
           {tr(
             "Browse the B2B Marketplace or publish a custom RFQ to receive quotations from verified Egyptian suppliers.",
             "تصفح سوق الجملة أو انشر طلب عرض سعر خاص لتلقي عروض من الموردين الموثقين في مصر.",
@@ -85,28 +85,28 @@ export function WholesalerPanel({ storeId }: { storeId?: string }) {
             <Link
               key={p.id}
               href={`/marketplace/products/${p.id}`}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs transition hover:border-blue-400 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60"
+              className="flex flex-col justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] p-3.5 text-xs transition hover:border-[var(--color-primary-light)] hover:bg-white dark:bg-[var(--color-surface)]"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                    <Package className="h-3.5 w-3.5 text-blue-600" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-text-muted)]">
+                    <Package className="h-3.5 w-3.5 text-[var(--color-primary-light)]" />
                     {isAr ? p.supplier?.nameAr || p.supplier?.name : p.supplier?.name}
-                    {p.supplier?.verified && <BadgeCheck className="h-3.5 w-3.5 text-emerald-500" />}
+                    {p.supplier?.verified && <BadgeCheck className="h-3.5 w-3.5 text-[var(--color-status-green)]" />}
                   </span>
-                  <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold dark:bg-slate-800">
+                  <span className="rounded bg-[var(--color-surface-active)] px-1.5 py-0.5 text-[10px] font-semibold dark:bg-[var(--color-surface-elevated)]">
                     MOQ {p.moq} {p.unit}
                   </span>
                 </div>
-                <div className="mt-1.5 font-bold text-slate-900 dark:text-white">
+                <div className="mt-1.5 font-bold text-[var(--color-text-primary)]">
                   {isAr ? p.nameAr || p.name : p.name}
                 </div>
               </div>
-              <div className="mt-3 flex items-baseline justify-between border-t border-slate-200/70 pt-2 dark:border-slate-800">
-                <span className="text-sm font-extrabold text-blue-600 dark:text-blue-400">
+              <div className="mt-3 flex items-baseline justify-between border-t border-[var(--color-border)] pt-2">
+                <span className="text-sm font-extrabold text-[var(--color-primary-light)] dark:text-[var(--color-primary-light)]">
                   {formatEgp(p.basePrice, locale)}
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-[var(--color-text-muted)]">
                   {p.tiers?.length ? tr(`${p.tiers.length} bulk tiers`, `${p.tiers.length} شرائح سعر`) : tr("View Offer", "عرض التفاصيل")}
                 </span>
               </div>

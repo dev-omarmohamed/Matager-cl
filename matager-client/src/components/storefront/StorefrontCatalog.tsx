@@ -11,13 +11,13 @@ import {
   SlidersHorizontal,
   Truck,
   CheckCircle2,
-  Loader2,
   Star,
   Store,
   Tag,
   X,
 } from "lucide-react";
 import { formatStorefrontPrice, getStorefrontDict } from "@/lib/storefront-i18n";
+import { SkeletonBlock } from "@/components/ui/Skeleton";
 import type { StorefrontProduct, StorefrontSortOption, StorefrontStore } from "./types";
 
 interface StorefrontCatalogProps {
@@ -56,11 +56,13 @@ interface StorefrontCatalogProps {
 
 const PAGE_SIZE = 16;
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--store-accent,var(--color-primary-light))_55%,transparent)]";
+
 export function StorefrontCatalog({
   store,
   storeSlug,
   loading,
-  isDark,
   isAr,
   categories,
   activeCategory,
@@ -94,7 +96,7 @@ export function StorefrontCatalog({
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   const locale = isAr ? "ar" : "en";
-  const accent = store.storefrontConfig?.brandColor || "#0083FE";
+  const accent = store.storefrontConfig?.brandColor || "var(--color-primary)";
 
   const brands = useMemo(() => {
     const set = new Set<string>();
@@ -133,65 +135,47 @@ export function StorefrontCatalog({
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-      {/* Dynamic Store Hero Banner */}
+      {/* Editorial Store Hero Banner */}
       {showHeroBanner && (
-        <section
-          className={`relative overflow-hidden rounded-3xl border p-6 sm:p-10 ${
-            isDark
-              ? "bg-gradient-to-br from-[#0a0f1f] via-[#070a12] to-[#050608] border-white/[0.08]"
-              : "bg-gradient-to-br from-blue-50 via-white to-slate-50 border-slate-200"
-          }`}
-        >
+        <section className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-10 shadow-[var(--shadow-glass-card)]">
+          {/* Subtle architectural dot/grid scrim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 dot-grid opacity-60"
+          />
+
           {store.bannerUrl && (
             <div className="absolute inset-0 pointer-events-none">
               <img
                 src={store.bannerUrl}
                 alt={store.name}
-                className="w-full h-full object-cover opacity-25"
+                className="w-full h-full object-cover opacity-20"
               />
-              <div
-                className={`absolute inset-0 ${
-                  isDark
-                    ? "bg-gradient-to-r from-[#050608]/95 via-[#050608]/75 to-transparent"
-                    : "bg-gradient-to-r from-white/95 via-white/80 to-transparent"
-                }`}
-              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-surface)] via-[color-mix(in_srgb,var(--color-surface)_85%,transparent)] to-transparent rtl:bg-gradient-to-l" />
             </div>
           )}
 
-          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-3.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] border border-[var(--color-status-green-border)]">
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   {dict.hero.verifiedMerchant}
                 </span>
                 {store.category && (
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                      isDark
-                        ? "bg-white/[0.04] border-white/[0.1] text-white/75"
-                        : "bg-white border-slate-200 text-slate-600"
-                    }`}
-                  >
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)]">
                     {store.category}
                   </span>
                 )}
-                <span
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-                    isDark
-                      ? "bg-white/[0.04] border-white/[0.1] text-white/75"
-                      : "bg-white border-slate-200 text-slate-600"
-                  }`}
-                >
+                <span className="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium tabular-nums border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]">
                   {store.products.length} {dict.hero.productsCount} · {store.currency}
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+              <h1 className="font-heading text-2xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.1] text-[var(--color-text-primary)]">
                 {store.name}
               </h1>
-              <p className={`text-sm sm:text-base max-w-xl ${isDark ? "text-white/70" : "text-slate-600"}`}>
+              <p className="text-sm sm:text-base max-w-xl text-[var(--color-text-secondary)] leading-relaxed">
                 {tagline}
               </p>
 
@@ -199,7 +183,7 @@ export function StorefrontCatalog({
                 <a
                   href="#catalog-grid"
                   style={{ backgroundColor: accent }}
-                  className="px-5 py-2.5 rounded-xl text-white text-xs font-black hover:brightness-110 transition-all"
+                  className={`px-5 py-2.5 rounded-[var(--radius-buttons)] text-white text-xs font-semibold hover:brightness-110 transition-[filter] ${focusRing}`}
                 >
                   {dict.hero.shopNow}
                 </a>
@@ -210,27 +194,19 @@ export function StorefrontCatalog({
                       if (!onSaleOnly) onToggleOnSaleOnly();
                       document.getElementById("catalog-grid")?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 ${
-                      isDark
-                        ? "bg-white/[0.05] border-white/15 hover:bg-white/10"
-                        : "bg-white border-slate-300 hover:bg-slate-100"
-                    }`}
+                    className={`px-4 py-2.5 rounded-[var(--radius-buttons)] text-xs font-semibold border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] inline-flex items-center gap-1.5 transition-colors ${focusRing}`}
                   >
-                    <Tag className="w-3.5 h-3.5 text-rose-500" />
+                    <Tag className="w-3.5 h-3.5 text-[var(--color-status-red)]" aria-hidden="true" />
                     <span>{dict.hero.viewOffers}</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Real Merchant Fulfillment Highlights */}
-            <div className="flex flex-wrap items-center gap-2.5 text-xs">
-              <div
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border ${
-                  isDark ? "bg-white/[0.04] border-white/[0.08]" : "bg-white border-slate-200"
-                }`}
-              >
-                <Truck className="w-4 h-4 text-[#0083FE]" />
+            {/* Merchant Fulfillment Highlights */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs shrink-0">
+              <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)]">
+                <Truck className="w-4 h-4 text-[var(--store-accent,var(--color-primary-light))] shrink-0" aria-hidden="true" />
                 <span>
                   {freeShippingThreshold > 0
                     ? isAr
@@ -239,21 +215,13 @@ export function StorefrontCatalog({
                     : dict.hero.fastDelivery}
                 </span>
               </div>
-              <div
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border ${
-                  isDark ? "bg-white/[0.04] border-white/[0.08]" : "bg-white border-slate-200"
-                }`}
-              >
-                <Sparkles className="w-4 h-4 text-emerald-400" />
+              <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)]">
+                <Sparkles className="w-4 h-4 text-[var(--color-status-green)] shrink-0" aria-hidden="true" />
                 <span>{dict.hero.secureCheckout}</span>
               </div>
               {store.fulfillmentConfig?.pickupEnabled && (
-                <div
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border ${
-                    isDark ? "bg-white/[0.04] border-white/[0.08]" : "bg-white border-slate-200"
-                  }`}
-                >
-                  <Store className="w-4 h-4 text-amber-400" />
+                <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)]">
+                  <Store className="w-4 h-4 text-[var(--color-status-amber)] shrink-0" aria-hidden="true" />
                   <span>{dict.hero.storePickup}</span>
                 </div>
               )}
@@ -262,53 +230,50 @@ export function StorefrontCatalog({
         </section>
       )}
 
-      {/* Special Offers Highlight Row (only when real discounted products exist & no filters active) */}
+      {/* Special Offers Highlight Row */}
       {!hasActiveFilters && discountedHighlights.length > 0 && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base sm:text-lg font-black flex items-center gap-2">
-              <Tag className="w-4 h-4 text-rose-500" />
+          <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-2.5">
+            <h2 className="font-heading text-base sm:text-lg font-semibold flex items-center gap-2 text-[var(--color-text-primary)]">
+              <Tag className="w-4 h-4 text-[var(--color-status-red)]" aria-hidden="true" />
               <span>{dict.sections.specialOffers}</span>
             </h2>
             <button
               type="button"
               onClick={onToggleOnSaleOnly}
-              className="text-xs font-bold text-[#0083FE] hover:underline"
+              className="text-xs font-semibold text-[var(--store-accent,var(--color-primary-light))] hover:underline"
             >
               {dict.hero.viewOffers}
             </button>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {discountedHighlights.map((prod) => (
-              <div
+              <button
                 key={`offer_${prod.id}`}
+                type="button"
                 onClick={() => onOpenProduct(prod)}
-                className={`cursor-pointer rounded-2xl border p-3 flex items-center gap-3 transition-colors ${
-                  isDark
-                    ? "bg-white/[0.03] border-white/[0.08] hover:border-rose-500/40"
-                    : "bg-white border-slate-200 hover:border-rose-400"
-                }`}
+                className={`text-start rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 flex items-center gap-3 transition-colors hover:border-[var(--color-status-red-border)] hover:bg-[var(--color-surface-elevated)] ${focusRing}`}
               >
                 <img
                   src={prod.image}
                   alt={prod.title}
                   loading="lazy"
-                  className="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-800"
+                  className="w-16 h-16 rounded-[var(--radius-md)] object-cover shrink-0 bg-[var(--color-surface-elevated)]"
                 />
                 <div className="min-w-0 flex-1">
                   {prod.discountPercent && (
-                    <span className="inline-block px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black mb-1">
+                    <span className="inline-block px-1.5 py-0.5 rounded bg-[var(--color-status-red-solid)] text-white text-[9px] font-mono font-bold mb-1">
                       -{prod.discountPercent}%
                     </span>
                   )}
-                  <p className="text-xs font-bold truncate">
+                  <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
                     {isAr && prod.nameAr ? prod.nameAr : prod.title}
                   </p>
-                  <p className="text-xs font-black text-[#0083FE] mt-0.5">
+                  <p className="numeric text-xs font-semibold text-[var(--store-accent,var(--color-primary-light))] mt-0.5">
                     {formatStorefrontPrice(prod.price, prod.currency, locale)}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </section>
@@ -318,7 +283,7 @@ export function StorefrontCatalog({
       <section id="catalog-grid" className="space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Categories */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {categories.map((cat) => {
               const active = activeCategory === cat;
               return (
@@ -330,12 +295,10 @@ export function StorefrontCatalog({
                     setPage(1);
                   }}
                   style={active ? { backgroundColor: accent, borderColor: accent } : undefined}
-                  className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                  className={`shrink-0 px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold border transition-colors ${focusRing} ${
                     active
-                      ? "text-white shadow-sm"
-                      : isDark
-                        ? "bg-white/[0.04] border-white/[0.08] text-white/75 hover:text-white"
-                        : "bg-white border-slate-200 text-slate-600 hover:text-slate-900"
+                      ? "text-white shadow-[var(--shadow-xs)]"
+                      : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
                   }`}
                 >
                   {cat === "All" ? dict.filters.all : cat}
@@ -352,12 +315,11 @@ export function StorefrontCatalog({
                 onToggleInStockOnly();
                 setPage(1);
               }}
-              className={`h-9 px-3 rounded-xl text-xs font-semibold border transition-colors ${
+              aria-pressed={inStockOnly}
+              className={`h-9 px-3 rounded-[var(--radius-md)] text-xs font-semibold border transition-colors ${focusRing} ${
                 inStockOnly
-                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
-                  : isDark
-                    ? "bg-white/[0.04] border-white/[0.08] text-white/75"
-                    : "bg-white border-slate-200 text-slate-600"
+                  ? "bg-[var(--color-status-green-bg)] border-[var(--color-status-green-border)] text-[var(--color-status-green)]"
+                  : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >
               {dict.filters.inStockOnly}
@@ -369,12 +331,11 @@ export function StorefrontCatalog({
                 onToggleOnSaleOnly();
                 setPage(1);
               }}
-              className={`h-9 px-3 rounded-xl text-xs font-semibold border transition-colors ${
+              aria-pressed={onSaleOnly}
+              className={`h-9 px-3 rounded-[var(--radius-md)] text-xs font-semibold border transition-colors ${focusRing} ${
                 onSaleOnly
-                  ? "bg-rose-500/15 border-rose-500/40 text-rose-400"
-                  : isDark
-                    ? "bg-white/[0.04] border-white/[0.08] text-white/75"
-                    : "bg-white border-slate-200 text-slate-600"
+                  ? "bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)] text-[var(--color-status-red)]"
+                  : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >
               {dict.filters.onSaleOnly}
@@ -383,15 +344,14 @@ export function StorefrontCatalog({
             <button
               type="button"
               onClick={() => setShowAdvancedFilters((v) => !v)}
-              className={`h-9 px-3 rounded-xl text-xs font-semibold border inline-flex items-center gap-1.5 ${
+              aria-expanded={showAdvancedFilters}
+              className={`h-9 px-3 rounded-[var(--radius-md)] text-xs font-semibold border inline-flex items-center gap-1.5 transition-colors ${focusRing} ${
                 showAdvancedFilters
-                  ? "border-[#0083FE] text-[#0083FE] bg-[#0083FE]/10"
-                  : isDark
-                    ? "bg-white/[0.04] border-white/[0.08] text-white/75"
-                    : "bg-white border-slate-200 text-slate-600"
+                  ? "border-[var(--store-accent,var(--color-primary-light))] text-[var(--store-accent,var(--color-primary-light))] bg-[color-mix(in_srgb,var(--store-accent,var(--color-primary-light))_10%,transparent)]"
+                  : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
               }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{dict.filters.filtersBtn}</span>
             </button>
 
@@ -399,11 +359,7 @@ export function StorefrontCatalog({
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as StorefrontSortOption)}
               aria-label={dict.filters.sortBy}
-              className={`h-9 px-3 rounded-xl text-xs font-semibold border focus:outline-none focus:border-[#0083FE] ${
-                isDark
-                  ? "bg-[#0b0e14] border-white/[0.1] text-white"
-                  : "bg-white border-slate-200 text-slate-800"
-              }`}
+              className={`h-9 px-3 rounded-[var(--radius-md)] text-xs font-semibold border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--store-accent,var(--color-primary-light))] ${focusRing}`}
             >
               <option value="featured">{dict.filters.sortFeatured}</option>
               <option value="newest">{dict.filters.sortNewest}</option>
@@ -417,25 +373,17 @@ export function StorefrontCatalog({
 
         {/* Advanced Filter Panel (Brand + Price Range) */}
         {showAdvancedFilters && (
-          <div
-            className={`p-4 rounded-2xl border grid grid-cols-1 sm:grid-cols-3 gap-3 ${
-              isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-white border-slate-200"
-            }`}
-          >
+          <div className="p-4 rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] grid grid-cols-1 sm:grid-cols-3 gap-3">
             {brands.length > 0 && (
               <div>
-                <label className="block text-[11px] font-bold opacity-70 mb-1">
-                  {dict.filters.brand}
-                </label>
+                <label className="field-label">{dict.filters.brand}</label>
                 <select
                   value={selectedBrand}
                   onChange={(e) => {
                     onSelectBrand(e.target.value);
                     setPage(1);
                   }}
-                  className={`w-full h-9 px-3 rounded-xl text-xs border ${
-                    isDark ? "bg-[#0b0e14] border-white/10 text-white" : "bg-slate-50 border-slate-200"
-                  }`}
+                  className="field h-9 py-1.5"
                 >
                   <option value="">{dict.filters.allBrands}</option>
                   {brands.map((b) => (
@@ -447,7 +395,7 @@ export function StorefrontCatalog({
               </div>
             )}
             <div>
-              <label className="block text-[11px] font-bold opacity-70 mb-1">
+              <label className="field-label">
                 {dict.filters.minPrice} ({store.currency})
               </label>
               <input
@@ -459,13 +407,11 @@ export function StorefrontCatalog({
                   setPage(1);
                 }}
                 placeholder="0"
-                className={`w-full h-9 px-3 rounded-xl text-xs border ${
-                  isDark ? "bg-white/[0.04] border-white/10 text-white" : "bg-slate-50 border-slate-200"
-                }`}
+                className="field h-9 py-1.5"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold opacity-70 mb-1">
+              <label className="field-label">
                 {dict.filters.maxPrice} ({store.currency})
               </label>
               <input
@@ -477,17 +423,15 @@ export function StorefrontCatalog({
                   setPage(1);
                 }}
                 placeholder="100000"
-                className={`w-full h-9 px-3 rounded-xl text-xs border ${
-                  isDark ? "bg-white/[0.04] border-white/10 text-white" : "bg-slate-50 border-slate-200"
-                }`}
+                className="field h-9 py-1.5"
               />
             </div>
           </div>
         )}
 
         {/* Active Filter Summary & Clear All */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs opacity-75">
-          <span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-text-muted)]">
+          <span className="font-mono tabular-nums">
             {dict.filters.showing} {paginatedProducts.length} {dict.filters.of} {products.length}{" "}
             {dict.filters.items}
           </span>
@@ -498,9 +442,9 @@ export function StorefrontCatalog({
                 onResetFilters();
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1 text-rose-400 font-bold hover:underline"
+              className="inline-flex items-center gap-1 text-[var(--color-status-red)] font-semibold hover:underline"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{dict.filters.clearAll}</span>
             </button>
           )}
@@ -509,28 +453,39 @@ export function StorefrontCatalog({
 
       {/* Product Grid */}
       {loading ? (
-        <div className="py-24 flex flex-col items-center justify-center gap-3 opacity-70">
-          <Loader2 className="w-8 h-8 animate-spin text-[#0083FE]" />
-          <p className="text-sm font-semibold">{dict.states.loadingCatalog}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5" aria-busy="true">
+          <span className="sr-only">{dict.states.loadingCatalog}</span>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div
+              key={i}
+              className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
+            >
+              <SkeletonBlock className="aspect-square w-full rounded-none" />
+              <div className="p-3.5 space-y-2.5">
+                <SkeletonBlock className="h-2.5 w-16" />
+                <SkeletonBlock className="h-3.5 w-3/4" />
+                <SkeletonBlock className="h-4 w-24" />
+                <SkeletonBlock className="h-9 w-full rounded-[var(--radius-md)]" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : paginatedProducts.length === 0 ? (
-        <div
-          className={`rounded-3xl border py-20 px-6 text-center space-y-3 ${
-            isDark ? "bg-white/[0.02] border-white/[0.08]" : "bg-white border-slate-200"
-          }`}
-        >
-          <Package className="w-10 h-10 mx-auto opacity-40" />
-          <h2 className="text-base font-bold">
+        <div className="rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] py-20 px-6 text-center space-y-3">
+          <span className="w-11 h-11 rounded-[var(--radius-cards)] mx-auto flex items-center justify-center border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]">
+            <Package className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <h2 className="font-heading text-base font-semibold text-[var(--color-text-primary)]">
             {store.products.length === 0 ? dict.states.noProductsTitle : dict.states.noMatchesTitle}
           </h2>
-          <p className={`text-xs max-w-md mx-auto ${isDark ? "text-white/50" : "text-slate-500"}`}>
+          <p className="text-xs max-w-md mx-auto text-[var(--color-text-muted)]">
             {store.products.length === 0 ? dict.states.noProductsDesc : dict.states.noMatchesDesc}
           </p>
           {store.products.length > 0 && (
             <button
               type="button"
               onClick={onResetFilters}
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0083FE] text-white text-xs font-bold hover:brightness-110"
+              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-buttons)] bg-[var(--store-accent,var(--color-primary))] text-white text-xs font-semibold hover:brightness-110 transition-[filter]"
             >
               {dict.filters.clearAll}
             </button>
@@ -548,20 +503,16 @@ export function StorefrontCatalog({
               return (
                 <article
                   key={prod.id}
-                  className={`group rounded-2xl border overflow-hidden flex flex-col transition-all duration-200 ${
-                    isDark
-                      ? "bg-[#0a0c12] border-white/[0.08] hover:border-[#0083FE]/45"
-                      : "bg-white border-slate-200 hover:border-[#0083FE]/50 shadow-sm hover:shadow-md"
-                  }`}
+                  className="group rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden flex flex-col transition-[border-color,box-shadow] duration-200 hover:border-[var(--color-border-hover)] hover:shadow-[var(--shadow-card-hover)]"
                 >
                   {/* Image */}
-                  <div className="relative aspect-square overflow-hidden bg-slate-900/30">
+                  <div className="relative aspect-square overflow-hidden bg-[var(--color-surface-elevated)] border-b border-[var(--color-border-subtle)]">
                     <Link href={pdpHref} className="block w-full h-full">
                       <img
                         src={prod.image}
                         alt={displayTitle}
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     </Link>
 
@@ -569,17 +520,17 @@ export function StorefrontCatalog({
                     <div className="absolute top-2.5 inset-x-2.5 flex items-start justify-between gap-2 pointer-events-none">
                       <div className="flex flex-col gap-1">
                         {prod.discountPercent && prod.discountPercent > 0 && (
-                          <span className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shadow-sm">
+                          <span className="px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--color-status-red-solid)] text-white text-[10px] font-mono font-semibold shadow-sm">
                             -{prod.discountPercent}%
                           </span>
                         )}
                         {isOutOfStock && (
-                          <span className="px-2 py-0.5 rounded-md bg-black/80 text-white text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--color-void-black)]/85 text-white text-[10px] font-semibold">
                             {dict.product.outOfStock}
                           </span>
                         )}
                         {!isOutOfStock && prod.freeDelivery && (
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-600/90 text-white text-[9px] font-bold">
+                          <span className="px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--color-status-green-solid)] text-white text-[9.5px] font-semibold">
                             {dict.product.freeDelivery}
                           </span>
                         )}
@@ -590,9 +541,9 @@ export function StorefrontCatalog({
                           type="button"
                           onClick={() => onToggleFavorite(prod.id)}
                           aria-label={dict.header.favorites}
-                          className="pointer-events-auto w-8 h-8 rounded-full bg-black/55 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/80 transition-transform active:scale-90"
+                          className={`pointer-events-auto w-8 h-8 rounded-full bg-[var(--color-void-black)]/55 backdrop-blur-md text-white flex items-center justify-center hover:bg-[var(--color-void-black)]/80 transition-transform active:scale-90 ${focusRing}`}
                         >
-                          <Heart className={`w-4 h-4 ${isFav ? "fill-rose-500 text-rose-500" : ""}`} />
+                          <Heart className={`w-4 h-4 ${isFav ? "fill-[var(--color-status-red)] text-[var(--color-status-red)]" : ""}`} />
                         </button>
                       )}
                     </div>
@@ -601,9 +552,9 @@ export function StorefrontCatalog({
                     <button
                       type="button"
                       onClick={() => onOpenProduct(prod)}
-                      className="absolute bottom-2.5 end-2.5 px-2.5 py-1.5 rounded-lg bg-black/75 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                      className={`absolute bottom-2.5 end-2.5 px-2.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--color-void-black)]/75 backdrop-blur-md text-white text-[10px] font-semibold flex items-center gap-1 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity ${focusRing}`}
                     >
-                      <Eye className="w-3.5 h-3.5" />
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{dict.product.quickView}</span>
                     </button>
                   </div>
@@ -612,26 +563,24 @@ export function StorefrontCatalog({
                   <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex items-center justify-between gap-2 text-[10px]">
-                        <span className={isDark ? "text-white/45" : "text-slate-500"}>
-                          {prod.category}
-                        </span>
+                        <span className="text-[var(--color-text-muted)] truncate">{prod.category}</span>
                         {prod.brand && (
-                          <span className="font-semibold text-[#0083FE] truncate max-w-[90px]">
+                          <span className="font-semibold text-[var(--store-accent,var(--color-primary-light))] truncate max-w-[90px]">
                             {prod.brand}
                           </span>
                         )}
                       </div>
                       <Link
                         href={pdpHref}
-                        className="block text-xs sm:text-sm font-bold line-clamp-2 hover:text-[#0083FE] transition-colors"
+                        className="block text-xs sm:text-sm font-semibold text-[var(--color-text-primary)] line-clamp-2 hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors"
                       >
                         {displayTitle}
                       </Link>
                       {prod.ratingAverage && prod.reviewCount && (
-                        <div className="flex items-center gap-1 text-[11px]">
-                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                          <span className="font-bold">{prod.ratingAverage}</span>
-                          <span className="opacity-50">({prod.reviewCount})</span>
+                        <div className="flex items-center gap-1 text-[11px] text-[var(--color-text-secondary)]">
+                          <Star className="w-3 h-3 fill-[var(--color-status-amber)] text-[var(--color-status-amber)]" aria-hidden="true" />
+                          <span className="font-mono font-semibold tabular-nums">{prod.ratingAverage}</span>
+                          <span className="text-[var(--color-text-muted)] font-mono tabular-nums">({prod.reviewCount})</span>
                         </div>
                       )}
                     </div>
@@ -639,23 +588,23 @@ export function StorefrontCatalog({
                     <div className="space-y-2.5">
                       <div className="flex items-baseline justify-between gap-2">
                         {prod.hidePrice || prod.askForPrice ? (
-                          <span className="text-xs font-bold text-[#0083FE]">
+                          <span className="text-xs font-semibold text-[var(--store-accent,var(--color-primary-light))]">
                             {dict.product.askForPrice}
                           </span>
                         ) : (
                           <div className="flex items-baseline gap-1.5 flex-wrap">
-                            <span className="text-sm sm:text-base font-black tabular-nums">
+                            <span className="numeric text-sm sm:text-base font-semibold text-[var(--color-text-primary)]">
                               {formatStorefrontPrice(prod.price, prod.currency, locale)}
                             </span>
                             {prod.originalPrice && prod.originalPrice > prod.price && (
-                              <span className="text-[11px] line-through opacity-45 tabular-nums">
+                              <span className="text-[11px] line-through text-[var(--color-text-muted)] font-mono tabular-nums">
                                 {formatStorefrontPrice(prod.originalPrice, prod.currency, locale)}
                               </span>
                             )}
                           </div>
                         )}
                         {!isOutOfStock && prod.stock <= 5 && (
-                          <span className="text-[10px] font-bold text-amber-400">
+                          <span className="text-[10px] font-semibold text-[var(--color-status-amber)]">
                             {dict.product.lowStock.replace("{count}", String(prod.stock))}
                           </span>
                         )}
@@ -675,15 +624,13 @@ export function StorefrontCatalog({
                               ? { backgroundColor: accent }
                               : undefined
                           }
-                          className={`w-full h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                          className={`w-full h-9 rounded-[var(--radius-buttons)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-[filter,transform] ${focusRing} ${
                             isOutOfStock || prod.hidePrice || prod.askForPrice
-                              ? isDark
-                                ? "bg-white/[0.05] text-white/30 cursor-not-allowed"
-                                : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                              ? "bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)] cursor-not-allowed"
                               : "hover:brightness-110 text-white active:scale-[0.98]"
                           }`}
                         >
-                          <ShoppingBag className="w-3.5 h-3.5" />
+                          <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>
                             {isOutOfStock ? dict.product.soldOut : dict.product.addToCart}
                           </span>
@@ -703,22 +650,18 @@ export function StorefrontCatalog({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className={`h-9 px-3.5 rounded-xl border text-xs font-bold disabled:opacity-40 ${
-                  isDark ? "border-white/10 hover:bg-white/5" : "border-slate-200 hover:bg-slate-100"
-                }`}
+                className={`h-9 px-3.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] disabled:opacity-40 transition-colors ${focusRing}`}
               >
                 {dict.filters.prevPage}
               </button>
-              <span className="text-xs font-bold px-2 tabular-nums">
+              <span className="font-mono text-xs font-semibold px-2 tabular-nums text-[var(--color-text-secondary)]">
                 {safePage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className={`h-9 px-3.5 rounded-xl border text-xs font-bold disabled:opacity-40 ${
-                  isDark ? "border-white/10 hover:bg-white/5" : "border-slate-200 hover:bg-slate-100"
-                }`}
+                className={`h-9 px-3.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] disabled:opacity-40 transition-colors ${focusRing}`}
               >
                 {dict.filters.nextPage}
               </button>
@@ -727,32 +670,30 @@ export function StorefrontCatalog({
         </>
       )}
 
-      {/* Recently Viewed Strip (only when customer has viewed products) */}
+      {/* Recently Viewed Strip */}
       {recentlyViewed.length > 0 && (
-        <section className="space-y-3 pt-4 border-t border-white/10">
-          <h2 className="text-base font-black">{dict.sections.recentlyViewed}</h2>
+        <section className="space-y-3 pt-5 border-t border-[var(--color-border)]">
+          <h2 className="font-heading text-base font-semibold text-[var(--color-text-primary)]">
+            {dict.sections.recentlyViewed}
+          </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {recentlyViewed.slice(0, 4).map((prod) => (
               <Link
                 key={`recent_${prod.id}`}
                 href={`/store/${encodeURIComponent(storeSlug)}/products/${encodeURIComponent(prod.slug || prod.id)}`}
-                className={`rounded-2xl border p-2.5 flex items-center gap-3 transition-colors ${
-                  isDark
-                    ? "bg-white/[0.02] border-white/[0.08] hover:border-[#0083FE]/40"
-                    : "bg-white border-slate-200 hover:border-[#0083FE]"
-                }`}
+                className={`rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5 flex items-center gap-3 transition-colors hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-elevated)] ${focusRing}`}
               >
                 <img
                   src={prod.image}
                   alt={prod.title}
                   loading="lazy"
-                  className="w-12 h-12 rounded-xl object-cover shrink-0 bg-slate-800"
+                  className="w-12 h-12 rounded-[var(--radius-md)] object-cover shrink-0 bg-[var(--color-surface-elevated)]"
                 />
                 <div className="min-w-0">
-                  <p className="text-xs font-bold truncate">
+                  <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
                     {isAr && prod.nameAr ? prod.nameAr : prod.title}
                   </p>
-                  <p className="text-[11px] font-black text-[#0083FE]">
+                  <p className="numeric text-[11px] font-semibold text-[var(--store-accent,var(--color-primary-light))]">
                     {formatStorefrontPrice(prod.price, prod.currency, locale)}
                   </p>
                 </div>

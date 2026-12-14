@@ -86,7 +86,7 @@ export const MultiDeviceExperience: React.FC<MultiDeviceExperienceProps> = () =>
             <div className="w-[130px] h-[255px] rounded-[24px] p-2 bg-[var(--device-bezel)] border border-[var(--device-border)] shadow-xl relative overflow-hidden flex flex-col shrink-0">
               {/* Dynamic Island Pill */}
               <div className="absolute top-2 inset-x-0 mx-auto w-9 h-2.5 rounded-full bg-[var(--device-bezel)] z-20 flex items-center justify-center">
-                <span className="w-1 h-1 rounded-full bg-emerald-500/80 animate-pulse ms-auto me-1" />
+                <span className="w-1 h-1 rounded-full bg-[var(--color-status-green-solid)] animate-pulse ms-auto me-1" />
               </div>
 
               {/* Empty Inner Screen (Placeholder ready for future image) */}
@@ -195,7 +195,7 @@ export const MultiDeviceExperience: React.FC<MultiDeviceExperienceProps> = () =>
                 aria-hidden="true"
               >
                 <span className="w-0.5 h-10 bg-[var(--color-border)] rounded-full" />
-                <span className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-1 h-1 rounded-full bg-[var(--color-status-green-solid)] animate-pulse" />
               </div>
 
               {/* Empty Inner Screen */}

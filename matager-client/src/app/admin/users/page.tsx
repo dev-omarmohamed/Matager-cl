@@ -156,7 +156,7 @@ export default function AdminUsersAndRolesPage() {
             <button
               type="button"
               onClick={() => setAdminModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary)] text-white px-3.5 py-2 text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
               {tr("Add Administrator", "إضافة مدير")}
@@ -167,7 +167,7 @@ export default function AdminUsersAndRolesPage() {
                 setTab("roles");
                 setRoleModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12] px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold"
             >
               <Shield className="w-3.5 h-3.5" />
               {tr("New Custom Role", "دور مخصص جديد")}
@@ -177,7 +177,7 @@ export default function AdminUsersAndRolesPage() {
       />
 
       {notice ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="mb-4 rounded-xl border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-4 py-3 text-xs font-semibold text-[var(--color-status-green)]">
           {notice}
         </div>
       ) : null}
@@ -196,8 +196,8 @@ export default function AdminUsersAndRolesPage() {
               onClick={() => setTab(t.id as typeof tab)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
                 tab === t.id
-                  ? "bg-blue-600 text-white"
-                  : "bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "bg-white dark:bg-[var(--color-surface)] border border-[var(--color-border)] dark:border-white/10 text-[var(--color-text-secondary)]"
               }`}
             >
               {tr(t.en, t.ar)}
@@ -207,12 +207,12 @@ export default function AdminUsersAndRolesPage() {
 
         {tab !== "roles" ? (
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute start-3 top-2.5" />
+            <Search className="w-4 h-4 text-[var(--color-text-muted)] absolute start-3 top-2.5" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tr("Search name, email, phone...", "بحث بالاسم، البريد، الهاتف...")}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12] ps-9 pe-3 py-2 text-xs"
+              className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)] ps-9 pe-3 py-2 text-xs"
             />
           </div>
         ) : null}
@@ -225,15 +225,15 @@ export default function AdminUsersAndRolesPage() {
           <AdminCard title={tr("Built-in Platform Roles", "الأدوار الأساسية للمنصة")}>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {builtInRoles.map((r) => (
-                <div key={r.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
+                <div key={r.id} className="rounded-xl border border-[var(--color-border)] dark:border-white/10 p-4">
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-bold text-sm">{tr(r.nameEn, r.nameAr)}</span>
                     <StatusBadge status={r.role} />
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                  <p className="text-xs text-[var(--color-text-muted)] dark:text-[var(--color-text-secondary)] mb-3">
                     {tr(r.descriptionEn || "", r.descriptionAr || "")}
                   </p>
-                  <div className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                  <div className="text-[11px] font-semibold text-[var(--color-primary-light)] dark:text-[var(--color-primary-light)]">
                     {r.permissions.length} {tr("permissions granted", "صلاحية مفعلة")}
                   </div>
                 </div>
@@ -247,18 +247,18 @@ export default function AdminUsersAndRolesPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {customRoles.map((r) => (
-                  <div key={r.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-4 flex items-start justify-between gap-3">
+                  <div key={r.id} className="rounded-xl border border-[var(--color-border)] dark:border-white/10 p-4 flex items-start justify-between gap-3">
                     <div>
                       <div className="font-bold text-sm">{tr(r.nameEn, r.nameAr)}</div>
-                      <p className="text-xs text-slate-500 mt-0.5">{r.descriptionEn}</p>
+                      <p className="text-xs text-[var(--color-text-muted)] mt-0.5">{r.descriptionEn}</p>
                       <div className="flex flex-wrap gap-1 mt-2">
                         {r.permissions.slice(0, 8).map((p) => (
-                          <span key={p} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-[10px] font-mono">
+                          <span key={p} className="px-1.5 py-0.5 rounded bg-[var(--color-surface-hover)] dark:bg-white/10 text-[10px] font-mono">
                             {p}
                           </span>
                         ))}
                         {r.permissions.length > 8 ? (
-                          <span className="text-[10px] text-slate-400">+{r.permissions.length - 8}</span>
+                          <span className="text-[10px] text-[var(--color-text-muted)]">+{r.permissions.length - 8}</span>
                         ) : null}
                       </div>
                     </div>
@@ -268,7 +268,7 @@ export default function AdminUsersAndRolesPage() {
                         await adminApi.deleteRole(r.id);
                         await load();
                       }}
-                      className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                      className="p-1.5 rounded-lg text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -286,7 +286,7 @@ export default function AdminUsersAndRolesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-start">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500">
+                  <tr className="border-b border-[var(--color-border)] dark:border-white/10 text-[var(--color-text-muted)]">
                     <th className="py-3 pe-3 text-start">{tr("User", "المستخدم")}</th>
                     <th className="py-3 px-3 text-start">{tr("Role", "الدور")}</th>
                     <th className="py-3 px-3 text-start">{tr("Status", "الحالة")}</th>
@@ -295,12 +295,12 @@ export default function AdminUsersAndRolesPage() {
                     <th className="py-3 ps-3 text-end">{tr("Actions", "الإجراءات")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody className="divide-y divide-[var(--color-border-subtle)] dark:divide-white/5">
                   {users.map((u) => (
                     <tr key={u.id}>
                       <td className="py-3 pe-3">
                         <div className="font-bold">{u.name}</div>
-                        <div className="text-[11px] text-slate-500">{u.email}</div>
+                        <div className="text-[11px] text-[var(--color-text-muted)]">{u.email}</div>
                       </td>
                       <td className="py-3 px-3">
                         <StatusBadge status={u.role} />
@@ -308,18 +308,18 @@ export default function AdminUsersAndRolesPage() {
                       <td className="py-3 px-3">
                         <StatusBadge status={u.status} />
                       </td>
-                      <td className="py-3 px-3 text-slate-500">
+                      <td className="py-3 px-3 text-[var(--color-text-muted)]">
                         {u.effectivePermissions.length > 0
                           ? `${u.effectivePermissions.length} ${tr("admin perms", "صلاحية إدارية")}`
                           : "—"}
                       </td>
-                      <td className="py-3 px-3 text-slate-500">{fmtDate(u.createdAt)}</td>
+                      <td className="py-3 px-3 text-[var(--color-text-muted)]">{fmtDate(u.createdAt)}</td>
                       <td className="py-3 ps-3 text-end">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => void handleToggleUserStatus(u)}
-                            className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-500/10"
+                            className="p-1.5 rounded-lg text-[var(--color-status-amber)] hover:bg-[var(--color-status-amber-bg)]"
                             title={u.status === "ACTIVE" ? tr("Suspend", "إيقاف") : tr("Activate", "تفعيل")}
                           >
                             {u.status === "ACTIVE" ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
@@ -327,7 +327,7 @@ export default function AdminUsersAndRolesPage() {
                           <button
                             type="button"
                             onClick={() => void handleRevokeSessions(u)}
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                            className="p-1.5 rounded-lg text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)]"
                             title={tr("Revoke all sessions", "إنهاء جميع الجلسات")}
                           >
                             <KeyRound className="w-4 h-4" />
@@ -348,15 +348,15 @@ export default function AdminUsersAndRolesPage() {
         <form onSubmit={handleCreateAdmin} className="space-y-3 text-xs">
           <div>
             <label className="block font-semibold mb-1">{tr("Full Name", "الاسم الكامل")} *</label>
-            <input required value={adminForm.name} onChange={(e) => setAdminForm({ ...adminForm, name: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <input required value={adminForm.name} onChange={(e) => setAdminForm({ ...adminForm, name: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
           <div>
             <label className="block font-semibold mb-1">{tr("Email", "البريد الإلكتروني")} *</label>
-            <input required type="email" value={adminForm.email} onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <input required type="email" value={adminForm.email} onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
           <div>
             <label className="block font-semibold mb-1">{tr("Administrative Role", "الدور الإداري")}</label>
-            <select value={adminForm.role} onChange={(e) => setAdminForm({ ...adminForm, role: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2">
+            <select value={adminForm.role} onChange={(e) => setAdminForm({ ...adminForm, role: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2">
               <option value="PLATFORM_OPS">Platform Operations Manager</option>
               <option value="FINANCE">Finance Administrator</option>
               <option value="SUPPORT">Support Administrator</option>
@@ -366,8 +366,8 @@ export default function AdminUsersAndRolesPage() {
             </select>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setAdminModalOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500">{tr("Create Administrator", "إنشاء المدير")}</button>
+            <button type="button" onClick={() => setAdminModalOpen(false)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]">{tr("Create Administrator", "إنشاء المدير")}</button>
           </div>
         </form>
       </AdminModal>
@@ -378,16 +378,16 @@ export default function AdminUsersAndRolesPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold mb-1">{tr("Role Name (EN)", "اسم الدور (إنجليزي)")} *</label>
-              <input required value={roleForm.nameEn} onChange={(e) => setRoleForm({ ...roleForm, nameEn: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input required value={roleForm.nameEn} onChange={(e) => setRoleForm({ ...roleForm, nameEn: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
             <div>
               <label className="block font-semibold mb-1">{tr("Role Name (AR)", "اسم الدور (عربي)")} *</label>
-              <input required value={roleForm.nameAr} onChange={(e) => setRoleForm({ ...roleForm, nameAr: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input required value={roleForm.nameAr} onChange={(e) => setRoleForm({ ...roleForm, nameAr: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
           </div>
           <div>
             <label className="block font-semibold mb-1.5">{tr(`Select Granular Permissions (${roleForm.permissions.length})`, `اختر الصلاحيات (${roleForm.permissions.length})`)}</label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-60 overflow-y-auto p-2 rounded-xl border border-slate-200 dark:border-white/10">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-60 overflow-y-auto p-2 rounded-xl border border-[var(--color-border)] dark:border-white/10">
               {allPermissions.map((perm) => (
                 <label key={perm} className="flex items-center gap-1.5 text-[11px] cursor-pointer">
                   <input
@@ -401,8 +401,8 @@ export default function AdminUsersAndRolesPage() {
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setRoleModalOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500">{tr("Save Custom Role", "حفظ الدور")}</button>
+            <button type="button" onClick={() => setRoleModalOpen(false)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]">{tr("Save Custom Role", "حفظ الدور")}</button>
           </div>
         </form>
       </AdminModal>

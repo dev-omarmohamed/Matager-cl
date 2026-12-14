@@ -5,7 +5,7 @@ export const TONES = {
   slate: {
     box: "bg-[var(--color-surface-elevated)] border-[var(--color-border-subtle)] hover:border-[var(--color-border)]",
     text: "text-[var(--color-primary-light)]",
-    badge: "bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] border-[var(--color-primary-light)]/20",
+    badge: "bg-[var(--color-status-blue-bg)] text-[var(--color-primary-light)] border-[var(--color-status-blue-border)]",
     bg: "bg-[var(--color-primary-light)]",
   },
   neutral: {

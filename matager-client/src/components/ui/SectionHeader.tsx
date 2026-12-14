@@ -16,11 +16,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   className = "",
 }) => {
   return (
-    <div className={`flex flex-wrap justify-between items-center gap-3 mb-4 ${className}`}>
-      <div className="flex items-center gap-2.5">
+    <div className={`flex flex-wrap justify-between items-end gap-3 mb-4 ${className}`}>
+      <div className="flex items-start gap-2.5 min-w-0">
         {badge}
-        <div>
-          <h3 className="text-sm sm:text-base font-bold font-heading text-[var(--color-text-primary)] tracking-tight">
+        <div className="min-w-0">
+          <h3 className="text-[14px] font-semibold font-heading text-[var(--color-text-primary)] tracking-[-0.015em]">
             {title}
           </h3>
           {subtitle && (
@@ -30,7 +30,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           )}
         </div>
       </div>
-      {action && <div className="flex items-center gap-2">{action}</div>}
+      {action && <div className="flex items-center gap-2 shrink-0">{action}</div>}
     </div>
   );
 };

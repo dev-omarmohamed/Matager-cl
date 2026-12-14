@@ -451,7 +451,7 @@ export const TeamRbacTab: React.FC = () => {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-9 h-9 rounded-xl bg-[var(--color-primary-light)]/15 text-[var(--color-primary-light)] border border-[var(--color-primary-light)]/25 shrink-0 flex items-center justify-center text-xs font-bold">
+                        <span className="w-9 h-9 rounded-xl bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)] border border-[color-mix(in_srgb,var(--color-primary-light)_25%,transparent)] shrink-0 flex items-center justify-center text-xs font-bold">
                           {m.initials}
                         </span>
                         <div className="min-w-0">

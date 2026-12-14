@@ -169,7 +169,7 @@ export default function AdminMerchantsPage() {
             <button
               type="button"
               onClick={() => void adminApi.downloadCsv("/admin/reports/export/merchants", "matager-merchants.csv")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12] px-3.5 py-2 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--color-canvas)] dark:hover:bg-white/5"
             >
               <Download className="w-3.5 h-3.5" />
               {tr("Export CSV", "تصدير CSV")}
@@ -177,7 +177,7 @@ export default function AdminMerchantsPage() {
             <button
               type="button"
               onClick={() => setProvisionOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary)] text-white px-3.5 py-2 text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
               {tr("Provision Store", "إنشاء متجر جديد")}
@@ -187,7 +187,7 @@ export default function AdminMerchantsPage() {
       />
 
       {notice ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="mb-4 rounded-xl border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-4 py-3 text-xs font-semibold text-[var(--color-status-green)]">
           {notice}
         </div>
       ) : null}
@@ -196,7 +196,7 @@ export default function AdminMerchantsPage() {
       <AdminCard className="mb-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="relative lg:col-span-2">
-            <Search className="w-4 h-4 text-slate-400 absolute start-3 top-2.5" />
+            <Search className="w-4 h-4 text-[var(--color-text-muted)] absolute start-3 top-2.5" />
             <input
               type="text"
               value={search}
@@ -205,7 +205,7 @@ export default function AdminMerchantsPage() {
                 setSearch(e.target.value);
               }}
               placeholder={tr("Search name, domain, email, store ID...", "ابحث بالاسم، النطاق، البريد، المعرف...")}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 ps-9 pe-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/30 ps-9 pe-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-light)]"
             />
           </div>
           <select
@@ -214,7 +214,7 @@ export default function AdminMerchantsPage() {
               setPage(1);
               setStatus(e.target.value);
             }}
-            className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 px-3 py-2 text-xs font-medium"
+            className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/30 px-3 py-2 text-xs font-medium"
           >
             <option value="all">{tr("All Statuses", "كل الحالات")}</option>
             <option value="ACTIVE">{tr("Active", "نشط")}</option>
@@ -229,7 +229,7 @@ export default function AdminMerchantsPage() {
               setPage(1);
               setCountry(e.target.value);
             }}
-            className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 px-3 py-2 text-xs font-medium"
+            className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/30 px-3 py-2 text-xs font-medium"
           >
             <option value="all">{tr("All Countries", "كل الدول")}</option>
             <option value="Egypt">{tr("Egypt", "مصر")}</option>
@@ -239,7 +239,7 @@ export default function AdminMerchantsPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 px-3 py-2 text-xs font-medium"
+            className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/30 px-3 py-2 text-xs font-medium"
           >
             <option value="newest">{tr("Newest First", "الأحدث أولاً")}</option>
             <option value="gmv_desc">{tr("Highest 30d GMV", "الأعلى مبيعاً")}</option>
@@ -261,7 +261,7 @@ export default function AdminMerchantsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-start">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
+                  <tr className="border-b border-[var(--color-border)] dark:border-white/10 text-[var(--color-text-muted)] dark:text-[var(--color-text-secondary)]">
                     <th className="py-3 pe-4 font-semibold text-start">{tr("Merchant / Store", "التاجر / المتجر")}</th>
                     <th className="py-3 px-3 font-semibold text-start">{tr("Domain", "النطاق")}</th>
                     <th className="py-3 px-3 font-semibold text-start">{tr("Plan", "الباقة")}</th>
@@ -271,34 +271,34 @@ export default function AdminMerchantsPage() {
                     <th className="py-3 ps-3 font-semibold text-end">{tr("Actions", "الإجراءات")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody className="divide-y divide-[var(--color-border-subtle)] dark:divide-white/5">
                   {stores.map((store) => (
-                    <tr key={store.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                    <tr key={store.id} className="hover:bg-[var(--color-canvas)] dark:hover:bg-white/[0.02]">
                       <td className="py-3 pe-4">
                         <Link
                           href={`/admin/merchants/${store.id}`}
-                          className="font-bold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400"
+                          className="font-bold text-[var(--color-text-primary)] hover:text-[var(--color-primary-light)] dark:hover:text-[var(--color-primary-light)]"
                         >
                           {store.name}
                         </Link>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="text-[11px] text-[var(--color-text-muted)] dark:text-[var(--color-text-secondary)]">
                           {store.email || "—"} · {store.city || store.country || "Egypt"}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-[var(--color-text-muted)]">
                           {fmtDate(store.createdAt)}
                         </div>
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                        <div className="font-mono text-[11px] text-[var(--color-text-secondary)]">
                           {store.customDomain || store.subdomain || "—"}
                         </div>
                         {store.customDomainConflict ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-rose-600 dark:text-rose-400 font-semibold">
+                          <span className="inline-flex items-center gap-1 text-[10px] text-[var(--color-status-red)] font-semibold">
                             <AlertTriangle className="w-3 h-3" /> {tr("Domain Conflict", "تعارض نطاق")}
                           </span>
                         ) : null}
                       </td>
-                      <td className="py-3 px-3 font-semibold uppercase text-slate-600 dark:text-slate-300">
+                      <td className="py-3 px-3 font-semibold uppercase text-[var(--color-text-secondary)]">
                         {store.planCode || "tier_1"}
                       </td>
                       <td className="py-3 px-3">
@@ -306,7 +306,7 @@ export default function AdminMerchantsPage() {
                       </td>
                       <td className="py-3 px-3 text-end font-semibold tabular-nums">
                         {fmtMoney(store.gmv30d, store.currency || "EGP")}
-                        <div className="text-[10px] text-slate-400 font-normal">
+                        <div className="text-[10px] text-[var(--color-text-muted)] font-normal">
                           {fmtNum(store.orders30d)} {tr("orders", "طلب")}
                         </div>
                       </td>
@@ -317,7 +317,7 @@ export default function AdminMerchantsPage() {
                         <div className="inline-flex items-center gap-1.5">
                           <Link
                             href={`/admin/merchants/${store.id}`}
-                            className="px-2.5 py-1 rounded-lg bg-blue-600/10 text-blue-600 dark:text-blue-400 hover:bg-blue-600/20 font-semibold"
+                            className="px-2.5 py-1 rounded-lg bg-[var(--color-primary)] text-[var(--color-primary-light)] dark:text-[var(--color-primary-light)] hover:bg-[var(--color-primary)] font-semibold"
                           >
                             {tr("360° Profile", "الملف الكامل")}
                           </Link>
@@ -333,7 +333,7 @@ export default function AdminMerchantsPage() {
                                 notifyMerchant: true,
                               });
                             }}
-                            className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-500/10"
+                            className="p-1.5 rounded-lg text-[var(--color-status-amber)] hover:bg-[var(--color-status-amber-bg)]"
                             title={tr("Change status / suspend", "تغيير الحالة / إيقاف")}
                           >
                             <ShieldAlert className="w-3.5 h-3.5" />
@@ -341,7 +341,7 @@ export default function AdminMerchantsPage() {
                           <Link
                             href={`/storefront?storeId=${encodeURIComponent(store.id)}`}
                             target="_blank"
-                            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"
+                            className="p-1.5 rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] dark:hover:bg-white/10"
                             title={tr("Open storefront", "فتح المتجر")}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -349,7 +349,7 @@ export default function AdminMerchantsPage() {
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(store)}
-                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                            className="p-1.5 rounded-lg text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)]"
                             title={tr("Soft delete", "حذف ناعم")}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -362,7 +362,7 @@ export default function AdminMerchantsPage() {
               </table>
             </div>
 
-            <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-4 flex items-center justify-between text-xs text-[var(--color-text-muted)]">
               <span>
                 {tr(`Page ${page} of ${totalPages} (${total} stores)`, `صفحة ${page} من ${totalPages} (${total} متجر)`)}
               </span>
@@ -371,7 +371,7 @@ export default function AdminMerchantsPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3 py-1 rounded-lg border border-slate-200 dark:border-white/10 disabled:opacity-40"
+                  className="px-3 py-1 rounded-lg border border-[var(--color-border)] dark:border-white/10 disabled:opacity-40"
                 >
                   {tr("Previous", "السابق")}
                 </button>
@@ -379,7 +379,7 @@ export default function AdminMerchantsPage() {
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3 py-1 rounded-lg border border-slate-200 dark:border-white/10 disabled:opacity-40"
+                  className="px-3 py-1 rounded-lg border border-[var(--color-border)] dark:border-white/10 disabled:opacity-40"
                 >
                   {tr("Next", "التالي")}
                 </button>
@@ -403,7 +403,7 @@ export default function AdminMerchantsPage() {
                 required
                 value={provisionForm.storeName}
                 onChange={(e) => setProvisionForm({ ...provisionForm, storeName: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               />
             </div>
             <div>
@@ -412,7 +412,7 @@ export default function AdminMerchantsPage() {
                 value={provisionForm.subdomain}
                 onChange={(e) => setProvisionForm({ ...provisionForm, subdomain: e.target.value })}
                 placeholder="cairo-fashion"
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               />
             </div>
             <div>
@@ -421,7 +421,7 @@ export default function AdminMerchantsPage() {
                 required
                 value={provisionForm.ownerName}
                 onChange={(e) => setProvisionForm({ ...provisionForm, ownerName: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               />
             </div>
             <div>
@@ -431,7 +431,7 @@ export default function AdminMerchantsPage() {
                 type="email"
                 value={provisionForm.ownerEmail}
                 onChange={(e) => setProvisionForm({ ...provisionForm, ownerEmail: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               />
             </div>
             <div>
@@ -440,7 +440,7 @@ export default function AdminMerchantsPage() {
                 value={provisionForm.ownerPhone}
                 onChange={(e) => setProvisionForm({ ...provisionForm, ownerPhone: e.target.value })}
                 placeholder="+20 10..."
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               />
             </div>
             <div>
@@ -448,7 +448,7 @@ export default function AdminMerchantsPage() {
               <input
                 value={provisionForm.city}
                 onChange={(e) => setProvisionForm({ ...provisionForm, city: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               />
             </div>
             <div>
@@ -456,7 +456,7 @@ export default function AdminMerchantsPage() {
               <select
                 value={provisionForm.plan}
                 onChange={(e) => setProvisionForm({ ...provisionForm, plan: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               >
                 <option value="tier_1">Starter Micro (tier_1)</option>
                 <option value="tier_2">Starter Plus (tier_2)</option>
@@ -473,7 +473,7 @@ export default function AdminMerchantsPage() {
                 max={20}
                 value={provisionForm.posNodesCount}
                 onChange={(e) => setProvisionForm({ ...provisionForm, posNodesCount: Number(e.target.value) })}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               />
             </div>
           </div>
@@ -481,14 +481,14 @@ export default function AdminMerchantsPage() {
             <button
               type="button"
               onClick={() => setProvisionOpen(false)}
-              className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold"
+              className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold"
             >
               {tr("Cancel", "إلغاء")}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500 disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)] disabled:opacity-50"
             >
               {submitting ? tr("Provisioning...", "جاري الإنشاء...") : tr("Create Store", "إنشاء المتجر")}
             </button>
@@ -508,7 +508,7 @@ export default function AdminMerchantsPage() {
             <select
               value={statusForm.status}
               onChange={(e) => setStatusForm({ ...statusForm, status: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+              className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
             >
               <option value="ACTIVE">ACTIVE</option>
               <option value="TRIAL">TRIAL</option>
@@ -523,7 +523,7 @@ export default function AdminMerchantsPage() {
               <select
                 value={statusForm.suspensionScope}
                 onChange={(e) => setStatusForm({ ...statusForm, suspensionScope: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
               >
                 <option value="FULL">{tr("Full Account Suspension (preserves data)", "إيقاف كامل للحساب (مع حفظ البيانات)")}</option>
                 <option value="STOREFRONT_ONLY">{tr("Storefront Only", "المتجر الإلكتروني فقط")}</option>
@@ -542,7 +542,7 @@ export default function AdminMerchantsPage() {
               value={statusForm.reason}
               onChange={(e) => setStatusForm({ ...statusForm, reason: e.target.value })}
               placeholder={tr("Document the reason for this administrative action...", "وثّق سبب هذا الإجراء الإداري...")}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+              className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
             />
           </div>
           <div>
@@ -550,7 +550,7 @@ export default function AdminMerchantsPage() {
             <input
               value={statusForm.internalNote}
               onChange={(e) => setStatusForm({ ...statusForm, internalNote: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+              className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
             />
           </div>
           <label className="flex items-center gap-2">
@@ -565,14 +565,14 @@ export default function AdminMerchantsPage() {
             <button
               type="button"
               onClick={() => setStatusTarget(null)}
-              className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold"
+              className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold"
             >
               {tr("Cancel", "إلغاء")}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 rounded-xl bg-amber-600 text-white font-semibold hover:bg-amber-500 disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-[var(--color-status-amber-solid)] text-white font-semibold hover:bg-[var(--color-status-amber-solid)] disabled:opacity-50"
             >
               {tr("Confirm Status Update", "تأكيد تحديث الحالة")}
             </button>
@@ -586,7 +586,7 @@ export default function AdminMerchantsPage() {
         onClose={() => setDeleteTarget(null)}
         title={tr("Confirm Soft Delete", "تأكيد الحذف الناعم")}
       >
-        <p className="text-xs text-slate-600 dark:text-slate-300 mb-4">
+        <p className="text-xs text-[var(--color-text-secondary)] mb-4">
           {tr(
             `Soft-deleting "${deleteTarget?.name}" will suspend its storefront and hide it from active listings while preserving all historical orders, payments, and inventory records.`,
             `الحذف الناعم لمتجر "${deleteTarget?.name}" سيوقفه ويخفيه من القوائم النشطة مع الحفاظ الكامل على الطلبات والمدفوعات والمخزون التاريخي.`,
@@ -596,7 +596,7 @@ export default function AdminMerchantsPage() {
           <button
             type="button"
             onClick={() => setDeleteTarget(null)}
-            className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold"
+            className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 text-xs font-semibold"
           >
             {tr("Cancel", "إلغاء")}
           </button>
@@ -604,7 +604,7 @@ export default function AdminMerchantsPage() {
             type="button"
             disabled={submitting}
             onClick={() => void handleDelete()}
-            className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-500 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-[var(--color-status-red-solid)] text-white text-xs font-semibold hover:bg-[var(--color-status-red-solid)] disabled:opacity-50"
           >
             {tr("Soft Delete Store", "تأكيد الحذف")}
           </button>

@@ -392,7 +392,7 @@ export const AdTrackingModal: React.FC<AdTrackingModalProps> = ({
                                     type="button"
                                     onClick={() => toggleList(events, setEvents, ev.id)}
                                     className={`px-2.5 py-1.5 rounded-[8px] border text-[11px] font-bold transition-all cursor-pointer ${active
-                                            ? "bg-[var(--color-primary-light)]/12 border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
+                                            ? "bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
                                             : "bg-[var(--color-surface)] border-[var(--color-border-subtle)] text-[var(--color-text-muted)]"
                                         }`}
                                 >
@@ -415,7 +415,7 @@ export const AdTrackingModal: React.FC<AdTrackingModalProps> = ({
                                 <label
                                     key={param.id}
                                     className={`flex items-center justify-between gap-2 p-2 rounded-[8px] border cursor-pointer transition-colors ${active
-                                            ? "bg-[var(--color-surface)] border-[var(--color-primary-light)]/45"
+                                            ? "bg-[var(--color-surface)] border-[color-mix(in_srgb,var(--color-primary-light)_45%,transparent)]"
                                             : "bg-[var(--color-surface)] border-[var(--color-border-subtle)] opacity-70"
                                         }`}
                                 >

@@ -47,10 +47,10 @@ export const PosReportsModal: React.FC<PosReportsModalProps> = ({ storeId, curre
 
   return (
     <div dir={dir} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-[var(--shadow-pop)]">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-canvas)]">
           <div className="flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-blue-500" />
+            <BarChart3 className="w-5 h-5 text-[var(--color-primary-light)]" />
             <h2 className="text-base font-bold text-[var(--color-text-primary)]">{pt.reports}</h2>
           </div>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-[var(--color-text-muted)]">
@@ -65,7 +65,7 @@ export const PosReportsModal: React.FC<PosReportsModalProps> = ({ storeId, curre
             </div>
           )}
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-xs">
               {error}
             </div>
           )}
@@ -76,7 +76,7 @@ export const PosReportsModal: React.FC<PosReportsModalProps> = ({ storeId, curre
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3.5 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-border)]">
                   <div className="text-[11px] text-[var(--color-text-muted)]">{isAr ? "صافي المبيعات" : "Net Sales"}</div>
-                  <div className="text-base font-bold text-emerald-500 mt-1">{fmt(report.kpis.netSales)}</div>
+                  <div className="text-base font-bold text-[var(--color-status-green)] mt-1">{fmt(report.kpis.netSales)}</div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-border)]">
                   <div className="text-[11px] text-[var(--color-text-muted)]">{isAr ? "عدد العمليات" : "Transactions"}</div>
@@ -84,11 +84,11 @@ export const PosReportsModal: React.FC<PosReportsModalProps> = ({ storeId, curre
                 </div>
                 <div className="p-3.5 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-border)]">
                   <div className="text-[11px] text-[var(--color-text-muted)]">{pt.vat}</div>
-                  <div className="text-base font-bold text-blue-500 mt-1">{fmt(report.kpis.totalTax)}</div>
+                  <div className="text-base font-bold text-[var(--color-primary-light)] mt-1">{fmt(report.kpis.totalTax)}</div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[var(--color-canvas)] border border-[var(--color-border)]">
                   <div className="text-[11px] text-[var(--color-text-muted)]">{isAr ? "المرتجعات" : "Refunds"}</div>
-                  <div className="text-base font-bold text-amber-500 mt-1">{fmt(report.kpis.totalRefunds)}</div>
+                  <div className="text-base font-bold text-[var(--color-status-amber)] mt-1">{fmt(report.kpis.totalRefunds)}</div>
                 </div>
               </div>
 
@@ -96,7 +96,7 @@ export const PosReportsModal: React.FC<PosReportsModalProps> = ({ storeId, curre
               {report.insights.length > 0 && (
                 <div className="space-y-2">
                   <div className="text-xs font-bold text-[var(--color-text-secondary)] flex items-center gap-1.5">
-                    <TrendingUp className="w-4 h-4 text-blue-500" />
+                    <TrendingUp className="w-4 h-4 text-[var(--color-primary-light)]" />
                     {isAr ? "رؤى وتنبيهات تشغيلية" : "Operational Insights"}
                   </div>
                   {report.insights.map((ins, i) => (
@@ -104,8 +104,8 @@ export const PosReportsModal: React.FC<PosReportsModalProps> = ({ storeId, curre
                       key={i}
                       className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
                         ins.severity === "warning"
-                          ? "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-300"
-                          : "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-300"
+                          ? "bg-[var(--color-status-amber-bg)] border-[var(--color-status-amber-border)] text-[var(--color-status-amber)]"
+                          : "bg-[var(--color-primary)] border-[var(--color-primary)] text-white"
                       }`}
                     >
                       <AlertTriangle className="w-4 h-4 shrink-0" />

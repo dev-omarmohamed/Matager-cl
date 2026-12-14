@@ -39,7 +39,7 @@ export const StickyNav: React.FC<StickyNavProps> = ({ isVisible, onOpenAuth }) =
         <div
           className={`max-w-5xl mx-auto flex items-center justify-between px-4 sm:px-5 py-2.5 rounded-pill pointer-events-auto transition-all duration-300 ${
             scrolled
-              ? "bg-[var(--color-surface)]/80 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/60"
+              ? "bg-[color-mix(in_srgb,var(--color-surface)_80%,transparent)] backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/60"
               : "bg-white/[0.03] backdrop-blur-md border border-white/5"
           }`}
         >
@@ -53,7 +53,7 @@ export const StickyNav: React.FC<StickyNavProps> = ({ isVisible, onOpenAuth }) =
           </a>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
+          <div className="hidden md:flex items-center gap-6 text-xs font-medium text-[var(--color-text-dim)]">
             {SITE_CONFIG.navLinks.map((link) => (
               <a
                 key={link.label}
@@ -70,14 +70,14 @@ export const StickyNav: React.FC<StickyNavProps> = ({ isVisible, onOpenAuth }) =
             <button
               type="button"
               onClick={() => onOpenAuth("signin", "owner")}
-              className="text-xs font-medium text-slate-300 hover:text-white px-3 py-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="text-xs font-medium text-[var(--color-text-dim)] hover:text-white px-3 py-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth("signup", "owner")}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-black bg-white hover:bg-slate-200 px-3.5 py-1.5 rounded-full transition-all duration-200 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue active:scale-95"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-black bg-white hover:bg-[var(--color-surface-active)] px-3.5 py-1.5 rounded-full transition-all duration-200 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue active:scale-95"
             >
               <span>Get Started</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -87,7 +87,7 @@ export const StickyNav: React.FC<StickyNavProps> = ({ isVisible, onOpenAuth }) =
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="md:hidden p-1.5 rounded-full text-[var(--color-text-dim)] hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -104,7 +104,7 @@ export const StickyNav: React.FC<StickyNavProps> = ({ isVisible, onOpenAuth }) =
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-4 top-20 z-40 bg-[var(--color-surface)]/95 border border-white/10 backdrop-blur-2xl rounded-2xl p-5 md:hidden shadow-2xl"
+            className="fixed inset-x-4 top-20 z-40 bg-[color-mix(in_srgb,var(--color-surface)_95%,transparent)] border border-white/10 backdrop-blur-2xl rounded-2xl p-5 md:hidden shadow-2xl"
           >
             <div className="flex flex-col gap-3">
               {SITE_CONFIG.navLinks.map((link) => (
@@ -112,7 +112,7 @@ export const StickyNav: React.FC<StickyNavProps> = ({ isVisible, onOpenAuth }) =
                   key={link.label}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-sm font-medium text-slate-200 hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors"
+                  className="text-sm font-medium text-[var(--color-text-dim)] hover:text-white p-2 rounded-lg hover:bg-white/5 transition-colors"
                 >
                   {link.label}
                 </a>

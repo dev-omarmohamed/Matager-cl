@@ -237,10 +237,10 @@ function VerifyEmailContent() {
       dir={dir}
       className="min-h-screen w-full bg-[var(--color-canvas)] text-[var(--color-text-primary)] flex items-center justify-center p-4 sm:p-6"
     >
-      <div className="w-full max-w-[480px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[20px] p-6 sm:p-8 shadow-2xl space-y-6">
+      <div className="w-full max-w-[480px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6 sm:p-8 shadow-[var(--shadow-pop)] space-y-6">
         <div className="flex items-center justify-between pb-4 border-b border-[var(--color-border-subtle)]">
           <MatagerLogo size="sm" showWordmark={true} animated={false} />
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-text-muted)]">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--color-text-muted)]">
             <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-primary-light)]" />
             {isAr ? "تأكيد البريد الإلكتروني" : "Email Verification"}
           </span>
@@ -262,7 +262,7 @@ function VerifyEmailContent() {
 
         {(state === "success" || state === "already_verified") && (
           <div className="py-4 text-center space-y-4" data-testid="verify-success">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
+            <div className="w-14 h-14 rounded-full bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] flex items-center justify-center text-[var(--color-status-green)] mx-auto">
               <CheckCircle2 className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
@@ -325,7 +325,7 @@ function VerifyEmailContent() {
             {resendNotice && (
               <div
                 role="status"
-                className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 space-y-2"
+                className="p-3 rounded-xl bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-xs text-[var(--color-status-green)] space-y-2"
               >
                 <p>{resendNotice}</p>
                 {inbox && (
@@ -333,7 +333,7 @@ function VerifyEmailContent() {
                     href={inbox.url}
                     target={inbox.isWebmail ? "_blank" : undefined}
                     rel={inbox.isWebmail ? "noopener noreferrer" : undefined}
-                    className="inline-flex items-center gap-1.5 font-semibold text-white underline underline-offset-2"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-status-green)] underline underline-offset-2"
                   >
                     <Mail className="w-3.5 h-3.5" />
                     <span>

@@ -537,7 +537,7 @@ export const TeamRoster: React.FC<TeamRosterProps> = ({
                 <li
                   key={m.id}
                   className={`rounded-[10px] border p-2.5 bg-[var(--color-surface)] transition-shadow duration-200 ${selected
-                    ? "border-[var(--color-primary-light)] ring-1 ring-[var(--color-primary-light)]/30"
+                    ? "border-[var(--color-primary-light)] ring-1 ring-[color-mix(in_srgb,var(--color-primary-light)_30%,transparent)]"
                     : divider
                     }`}
                 >

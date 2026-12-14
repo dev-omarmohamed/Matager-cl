@@ -76,12 +76,12 @@ export function BarcodeQrPreview({
 
   return (
     <div className={`inline-flex flex-col items-center gap-2 ${className}`}>
-      <div className="rounded-lg bg-white p-2 border border-slate-200 inline-flex items-center justify-center">
+      <div className="rounded-lg bg-white p-2 border border-[var(--color-border)] inline-flex items-center justify-center">
         {format === "QR" ? (
           qrUrl ? (
             <img src={qrUrl} alt="QR Code" style={{ width: qrSize, height: qrSize }} />
           ) : (
-            <div style={{ width: qrSize, height: qrSize }} className="bg-slate-100 animate-pulse rounded" />
+            <div style={{ width: qrSize, height: qrSize }} className="bg-[var(--color-surface-hover)] animate-pulse rounded" />
           )
         ) : (
           <div
@@ -97,7 +97,7 @@ export function BarcodeQrPreview({
             type="button"
             disabled={downloading}
             onClick={() => void handleDownload("png")}
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-slate-200 hover:bg-white/10 disabled:opacity-40 transition"
+            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-[var(--color-text-dim)] hover:bg-white/10 disabled:opacity-40 transition"
           >
             <Download className="h-3 w-3" />
             PNG
@@ -106,7 +106,7 @@ export function BarcodeQrPreview({
             type="button"
             disabled={downloading}
             onClick={() => void handleDownload("svg")}
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-slate-200 hover:bg-white/10 disabled:opacity-40 transition"
+            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-[var(--color-text-dim)] hover:bg-white/10 disabled:opacity-40 transition"
           >
             <Download className="h-3 w-3" />
             SVG

@@ -26,12 +26,12 @@ export function StorefrontAnnouncementBar({
   const text = isAr ? bar.textAr || bar.textEn : bar.textEn || bar.textAr;
   if (!text) return null;
 
-  const accent = store.storefrontConfig?.brandColor || "#0083FE";
+  const accent = store.storefrontConfig?.brandColor || "var(--color-primary)";
 
   return (
     <div
       style={{ backgroundColor: accent }}
-      className="text-white text-[11px] sm:text-xs font-bold py-2 px-4 text-center"
+      className="text-white text-[11px] sm:text-xs font-semibold py-2 px-4 text-center"
     >
       {bar.linkUrl ? (
         <Link href={bar.linkUrl} className="hover:underline inline-flex items-center gap-1.5">
@@ -45,7 +45,7 @@ export function StorefrontAnnouncementBar({
   );
 }
 
-export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontFooterProps) {
+export function StorefrontFooter({ store, storeSlug, isAr }: StorefrontFooterProps) {
   const dict = getStorefrontDict(isAr ? "ar" : "en");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -71,24 +71,20 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
   const whatsappDigits = whatsappRaw.replace(/\D+/g, "");
 
   return (
-    <footer
-      className={`mt-16 border-t transition-colors ${
-        isDark
-          ? "bg-[#06080d] border-white/[0.08] text-white"
-          : "bg-white border-slate-200 text-slate-900"
-      }`}
-    >
+    <footer className="mt-16 border-t border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] transition-colors">
       {/* Newsletter Strip */}
-      <div className={`border-b ${isDark ? "border-white/[0.08]" : "border-slate-200"}`}>
+      <div className="border-b border-[var(--color-border-subtle)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-black">{dict.sections.newsletterTitle}</h2>
-            <p className={`text-xs mt-1 ${isDark ? "text-white/55" : "text-slate-500"}`}>
+            <h2 className="font-heading text-base font-semibold text-[var(--color-text-primary)]">
+              {dict.sections.newsletterTitle}
+            </h2>
+            <p className="text-xs mt-1 text-[var(--color-text-muted)]">
               {dict.sections.newsletterSubtitle}
             </p>
           </div>
           {subscribed ? (
-            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)] text-xs font-semibold">
               <CheckCircle2 className="w-4 h-4" />
               <span>{dict.sections.newsletterSuccess}</span>
             </div>
@@ -101,16 +97,12 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={dict.sections.newsletterPlaceholder}
                 aria-label={dict.sections.newsletterPlaceholder}
-                className={`flex-1 md:w-64 h-10 px-3.5 rounded-xl text-xs border focus:outline-none focus:border-[#0083FE] ${
-                  isDark
-                    ? "bg-white/[0.04] border-white/[0.1] text-white placeholder:text-white/35"
-                    : "bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400"
-                }`}
+                className="flex-1 md:w-64 h-10 px-3.5 rounded-[var(--radius-inputs)] text-xs bg-[var(--color-surface-elevated)] border border-[var(--color-border)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--store-accent,var(--color-primary-light))]"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-10 px-5 rounded-xl bg-[#0083FE] hover:brightness-110 text-white text-xs font-bold shrink-0 disabled:opacity-50"
+                className="h-10 px-5 rounded-[var(--radius-buttons)] bg-[var(--store-accent,var(--color-primary))] hover:brightness-110 text-white text-xs font-semibold shrink-0 disabled:opacity-50 transition-[filter]"
               >
                 {dict.sections.newsletterCta}
               </button>
@@ -124,7 +116,7 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
         {/* Brand Column */}
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0052FF] to-[#0083FE] text-white flex items-center justify-center overflow-hidden shrink-0">
+            <div className="w-9 h-9 rounded-[var(--radius-md)] bg-[var(--color-primary)] text-white flex items-center justify-center overflow-hidden shrink-0">
               {store.logoUrl ? (
                 <img src={store.logoUrl} alt={store.name} className="w-full h-full object-cover" />
               ) : (
@@ -132,16 +124,14 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
               )}
             </div>
             <div>
-              <p className="font-black text-sm">{store.name}</p>
+              <p className="font-heading font-semibold text-sm text-[var(--color-text-primary)]">{store.name}</p>
               {store.category && (
-                <p className={`text-[11px] ${isDark ? "text-white/50" : "text-slate-500"}`}>
-                  {store.category}
-                </p>
+                <p className="text-[11px] text-[var(--color-text-muted)]">{store.category}</p>
               )}
             </div>
           </div>
           {(store.taglineAr || store.tagline) && (
-            <p className={`leading-relaxed ${isDark ? "text-white/60" : "text-slate-600"}`}>
+            <p className="leading-relaxed text-[var(--color-text-secondary)]">
               {isAr ? store.taglineAr || store.tagline : store.tagline}
             </p>
           )}
@@ -149,38 +139,38 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
 
         {/* Customer Service Links */}
         <div className="space-y-2.5">
-          <h3 className="font-bold text-xs uppercase tracking-wider opacity-70">
+          <h3 className="font-semibold text-[11px] ltr:uppercase ltr:tracking-[0.08em] text-[var(--color-text-muted)]">
             {dict.footer.customerService}
           </h3>
-          <ul className="space-y-2">
+          <ul className="space-y-2 text-[var(--color-text-secondary)]">
             <li>
-              <Link href={`${baseStorePath}/track`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/track`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.header.orders}
               </Link>
             </li>
             <li>
-              <Link href={`${baseStorePath}/account`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/account`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.account.title}
               </Link>
             </li>
             <li>
-              <Link href={`${baseStorePath}/pages/about`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/pages/about`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.footer.about}
               </Link>
             </li>
             <li>
-              <Link href={`${baseStorePath}/pages/contact`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/pages/contact`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.footer.contact}
               </Link>
             </li>
             <li>
-              <Link href={`${baseStorePath}/pages/faq`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/pages/faq`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.footer.faq}
               </Link>
             </li>
             {store.branches && store.branches.length > 0 && (
               <li>
-                <Link href={`${baseStorePath}/pages/locations`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+                <Link href={`${baseStorePath}/pages/locations`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                   {dict.footer.storeLocations}
                 </Link>
               </li>
@@ -190,27 +180,27 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
 
         {/* Policies Links */}
         <div className="space-y-2.5">
-          <h3 className="font-bold text-xs uppercase tracking-wider opacity-70">
+          <h3 className="font-semibold text-[11px] ltr:uppercase ltr:tracking-[0.08em] text-[var(--color-text-muted)]">
             {dict.footer.policies}
           </h3>
-          <ul className="space-y-2">
+          <ul className="space-y-2 text-[var(--color-text-secondary)]">
             <li>
-              <Link href={`${baseStorePath}/pages/shipping`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/pages/shipping`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.footer.shippingPolicy}
               </Link>
             </li>
             <li>
-              <Link href={`${baseStorePath}/pages/returns`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/pages/returns`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.footer.returnPolicy}
               </Link>
             </li>
             <li>
-              <Link href={`${baseStorePath}/pages/privacy`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/pages/privacy`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.footer.privacyPolicy}
               </Link>
             </li>
             <li>
-              <Link href={`${baseStorePath}/pages/terms`} className="opacity-75 hover:opacity-100 hover:text-[#0083FE]">
+              <Link href={`${baseStorePath}/pages/terms`} className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                 {dict.footer.terms}
               </Link>
             </li>
@@ -219,35 +209,35 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
 
         {/* Real Merchant Contact Details */}
         <div className="space-y-2.5">
-          <h3 className="font-bold text-xs uppercase tracking-wider opacity-70">
+          <h3 className="font-semibold text-[11px] ltr:uppercase ltr:tracking-[0.08em] text-[var(--color-text-muted)]">
             {dict.footer.contact}
           </h3>
-          <ul className="space-y-2 opacity-80">
+          <ul className="space-y-2 text-[var(--color-text-secondary)]">
             {store.phone && (
               <li className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-[#0083FE] shrink-0" />
-                <a href={`tel:${store.phone}`} dir="ltr" className="hover:text-[#0083FE]">
+                <Phone className="w-3.5 h-3.5 text-[var(--store-accent,var(--color-primary-light))] shrink-0" />
+                <a href={`tel:${store.phone}`} dir="ltr" className="hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors">
                   {store.phone}
                 </a>
               </li>
             )}
             {store.email && (
               <li className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[#0083FE] shrink-0" />
-                <a href={`mailto:${store.email}`} className="hover:text-[#0083FE] truncate">
+                <Mail className="w-3.5 h-3.5 text-[var(--store-accent,var(--color-primary-light))] shrink-0" />
+                <a href={`mailto:${store.email}`} className="hover:text-[var(--store-accent,var(--color-primary-light))] truncate transition-colors">
                   {store.email}
                 </a>
               </li>
             )}
             {(store.address || store.city) && (
               <li className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#0083FE] shrink-0 mt-0.5" />
+                <MapPin className="w-3.5 h-3.5 text-[var(--store-accent,var(--color-primary-light))] shrink-0 mt-0.5" />
                 <span>{[store.address, store.city].filter(Boolean).join(", ")}</span>
               </li>
             )}
             {(store.storefrontConfig?.workingHours || store.storefrontConfig?.workingHoursAr) && (
               <li className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-[#0083FE] shrink-0" />
+                <Clock className="w-3.5 h-3.5 text-[var(--store-accent,var(--color-primary-light))] shrink-0" />
                 <span>
                   {isAr
                     ? store.storefrontConfig.workingHoursAr || store.storefrontConfig.workingHours
@@ -261,7 +251,7 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
                   href={`https://wa.me/${whatsappDigits}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366]/15 border border-[#25D366]/35 text-[#25D366] font-bold hover:bg-[#25D366]/25"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-md)] bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)] font-semibold hover:brightness-110 transition-[filter]"
                 >
                   <span>WhatsApp</span>
                 </a>
@@ -272,12 +262,12 @@ export function StorefrontFooter({ store, storeSlug, isDark, isAr }: StorefrontF
       </div>
 
       {/* Bottom Copyright */}
-      <div className={`border-t ${isDark ? "border-white/[0.06]" : "border-slate-200"}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] opacity-60">
-          <p>
+      <div className="border-t border-[var(--color-border-subtle)] bg-[var(--color-canvas)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[var(--color-text-muted)]">
+          <p className="font-mono">
             © {new Date().getFullYear()} {store.name}
           </p>
-          <Link href="/" className="hover:text-[#0083FE] font-semibold">
+          <Link href="/" className="hover:text-[var(--store-accent,var(--color-primary-light))] font-semibold transition-colors">
             {dict.footer.poweredBy}
           </Link>
         </div>

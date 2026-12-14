@@ -128,13 +128,13 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
 
   return (
     <div dir={dir} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden shadow-[var(--shadow-pop)]">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-canvas)]">
           <div>
             <h2 className="text-base font-bold text-[var(--color-text-primary)]">{pt.checkout}</h2>
             <p className="text-xs text-[var(--color-text-muted)]">
-              {pt.totalPayable}: <span className="font-bold text-blue-500">{fmt(totalAmount)}</span>
+              {pt.totalPayable}: <span className="font-bold text-[var(--color-primary-light)]">{fmt(totalAmount)}</span>
             </p>
           </div>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]">
@@ -144,7 +144,7 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {!isOnline && (
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs">
+            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)] text-xs">
               <WifiOff className="w-4 h-4 shrink-0" />
               <span>{pt.offlineQueuedNotice}</span>
             </div>
@@ -166,7 +166,7 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
                         onClick={() => updateLine(idx, { method: m })}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
                           line.method === m
-                            ? "bg-blue-600 text-white border-blue-600"
+                            ? "bg-[var(--color-primary)] text-white border-[var(--color-primary-light)]"
                             : "border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]"
                         }`}
                       >
@@ -184,7 +184,7 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
                     <button
                       type="button"
                       onClick={() => removeLine(idx)}
-                      className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10"
+                      className="p-1.5 rounded-lg text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)]"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -225,7 +225,7 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
                         min={line.amount}
                         value={line.amountTendered ?? line.amount}
                         onChange={(e) => updateLine(idx, { amountTendered: Number(e.target.value || 0) })}
-                        className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold text-emerald-500"
+                        className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold text-[var(--color-status-green)]"
                       />
                     </div>
                   ) : (
@@ -250,7 +250,7 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
                     <button
                       type="button"
                       onClick={() => updateLine(idx, { amountTendered: line.amount })}
-                      className="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25"
+                      className="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] hover:bg-[var(--color-status-green-bg)]"
                     >
                       {isAr ? "المبلغ بالضبط" : "Exact"}
                     </button>
@@ -274,7 +274,7 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
             <button
               type="button"
               onClick={addSplitLine}
-              className="w-full py-2.5 rounded-xl border border-dashed border-[var(--color-border)] text-xs font-semibold text-blue-500 hover:bg-blue-500/5 inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 rounded-xl border border-dashed border-[var(--color-border)] text-xs font-semibold text-[var(--color-primary-light)] hover:border-[var(--color-primary-light)] inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               {pt.addPaymentLine}
@@ -283,8 +283,8 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
 
           {/* Manager PIN Approval Box */}
           {needsPin && (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2.5">
-              <div className="flex items-center gap-2 text-amber-500 text-xs font-semibold">
+            <div className="p-4 rounded-xl bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] space-y-2.5">
+              <div className="flex items-center gap-2 text-[var(--color-status-amber)] text-xs font-semibold">
                 <ShieldCheck className="w-4 h-4" />
                 <span>
                   {pt.managerPinRequired} ({approvalReasons.join(", ") || "OVERRIDE"})
@@ -298,14 +298,14 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
                   value={managerPin}
                   onChange={(e) => setManagerPin(e.target.value)}
                   placeholder={pt.managerPinPlaceholder}
-                  className="px-3 py-2 rounded-lg border border-amber-500/40 bg-[var(--color-surface)] text-sm"
+                  className="px-3 py-2 rounded-lg border border-[var(--color-status-amber-border)] bg-[var(--color-surface)] text-sm"
                 />
                 <input
                   type="text"
                   value={discountReason}
                   onChange={(e) => setDiscountReason(e.target.value)}
                   placeholder={isAr ? "سبب الخصم / التعديل" : "Reason (optional)"}
-                  className="px-3 py-2 rounded-lg border border-amber-500/40 bg-[var(--color-surface)] text-sm"
+                  className="px-3 py-2 rounded-lg border border-[var(--color-status-amber-border)] bg-[var(--color-surface)] text-sm"
                 />
               </div>
             </div>
@@ -319,18 +319,18 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
             </div>
             <div>
               <div className="text-[11px] text-[var(--color-text-muted)]">{pt.remainingBalance}</div>
-              <div className={`text-sm font-bold ${Math.abs(remaining) > 0.01 ? "text-red-500" : "text-emerald-500"}`}>
+              <div className={`text-sm font-bold ${Math.abs(remaining) > 0.01 ? "text-[var(--color-status-red)]" : "text-[var(--color-status-green)]"}`}>
                 {fmt(remaining)}
               </div>
             </div>
             <div>
               <div className="text-[11px] text-[var(--color-text-muted)]">{pt.changeDue}</div>
-              <div className="text-sm font-bold text-blue-500">{fmt(changeDue)}</div>
+              <div className="text-sm font-bold text-[var(--color-primary-light)]">{fmt(changeDue)}</div>
             </div>
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-medium">
+            <div className="p-3 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-xs font-medium">
               {error}
             </div>
           )}
@@ -355,7 +355,7 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
                 discountReason: discountReason.trim() || undefined,
               })
             }
-            className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-bold shadow-sm"
+            className="px-6 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] disabled:opacity-40 text-white text-xs font-bold shadow-sm"
           >
             {submitting ? (isAr ? "جاري التأكيد..." : "Processing...") : pt.payNow}
           </button>

@@ -495,16 +495,16 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={title || tr("Edit Image", "تعديل الصورة")}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-overlay-wash)] backdrop-blur-sm p-3 sm:p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget && !applying) onClose();
       }}
     >
-      <div className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-pop)] overflow-hidden">
         {/* Header */}
         <div className={`flex items-center justify-between gap-3 px-4 py-3 border-b ${divider}`}>
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-light)]/15 text-[var(--color-primary-light)] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)] flex items-center justify-center shrink-0">
               <i className="bi bi-sliders2 text-sm" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -533,7 +533,7 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
         {/* Body */}
         <div className="flex-1 min-h-0 grid lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
           {/* Preview Pane */}
-          <div className="lg:col-span-7 flex flex-col bg-[var(--color-surface-elevated)]/60 border-b lg:border-b-0 lg:border-e border-[var(--color-border-subtle)] p-4 gap-3">
+          <div className="lg:col-span-7 flex flex-col bg-[color-mix(in_srgb,var(--color-surface-elevated)_60%,transparent)] border-b lg:border-b-0 lg:border-e border-[var(--color-border-subtle)] p-4 gap-3">
             {/* Preview Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--color-text-muted)]">
@@ -643,7 +643,7 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                     onClick={() => setActiveTab(t.id)}
                     className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold border-b-2 transition-colors ${
                       active
-                        ? "border-[var(--color-primary-light)] text-[var(--color-primary-light)] bg-[var(--color-primary-light)]/5"
+                        ? "border-[var(--color-primary-light)] text-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_5%,transparent)]"
                         : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
                     }`}
                   >
@@ -781,7 +781,7 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                         <button
                           type="button"
                           onClick={handleRecommendedPreset}
-                          className={`${btnGhost} !border-[var(--color-primary-light)]/50 !text-[var(--color-primary-light)]`}
+                          className={`${btnGhost} !border-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] !text-[var(--color-primary-light)]`}
                         >
                           <i className="bi bi-magic" aria-hidden="true" />
                           <span>
@@ -816,7 +816,7 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                           onClick={() => setFitMode(m.id)}
                           className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
                             fitMode === m.id
-                              ? "border-[var(--color-primary-light)] bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)]"
+                              ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)]"
                               : "border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]"
                           }`}
                         >
@@ -886,7 +886,7 @@ export const ImageEditorModal: React.FC<ImageEditorModalProps> = ({
                           onClick={() => setFormat(f.id)}
                           className={`p-2.5 rounded-xl border text-center transition-colors ${
                             format === f.id
-                              ? "border-[var(--color-primary-light)] bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)]"
+                              ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)]"
                               : "border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]"
                           }`}
                         >

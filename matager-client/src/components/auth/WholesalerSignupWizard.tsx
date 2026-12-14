@@ -348,7 +348,7 @@ export const WholesalerSignupWizard: React.FC<WholesalerSignupWizardProps> = ({
                   onClick={() => toggleCategory(cat)}
                   className={`p-3 rounded-xl border cursor-pointer select-none transition-all flex items-center justify-between ${
                     isSelected
-                      ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 shadow-sm"
+                      ? "border-[var(--color-primary)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] shadow-sm"
                       : "border-[var(--color-border-subtle)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)]"
                   }`}
                 >
@@ -452,7 +452,7 @@ export const WholesalerSignupWizard: React.FC<WholesalerSignupWizardProps> = ({
                 type="button"
                 onClick={handleLocateOnMap}
                 disabled={isLocating}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] text-[11px] font-medium bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] hover:bg-[var(--color-primary-light)]/20 border border-[var(--color-primary-light)]/30 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] text-[11px] font-medium bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)] border border-[color-mix(in_srgb,var(--color-primary-light)_30%,transparent)] transition-colors disabled:opacity-50"
                 title={isAr ? "تحديد الموقع عبر خرائط جوجل" : "Locate using Google Maps"}
               >
                 {isLocating ? (
@@ -482,7 +482,7 @@ export const WholesalerSignupWizard: React.FC<WholesalerSignupWizardProps> = ({
             {(locationUrl || locationStatus) && (
               <div className="mt-2 p-2.5 rounded-[8px] bg-[var(--color-surface-elevated)] border border-[var(--color-border)] text-[11px] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 overflow-hidden text-ellipsis whitespace-nowrap">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-[var(--color-status-green)] shrink-0" />
                   <span className="text-[var(--color-text-secondary)] truncate">
                     {locationStatus || (isAr ? "تم إرفاق إحداثيات خرائط جوجل" : "Google Maps attached")}
                   </span>
@@ -666,7 +666,7 @@ export const WholesalerSignupWizard: React.FC<WholesalerSignupWizardProps> = ({
                   onClick={() => setSelectedPlan(p.id)}
                   className={`p-4 rounded-xl border cursor-pointer select-none transition-all ${
                     isSelected
-                      ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 shadow-sm"
+                      ? "border-[var(--color-primary)] bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] shadow-sm"
                       : "border-[var(--color-border-subtle)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)]"
                   }`}
                 >

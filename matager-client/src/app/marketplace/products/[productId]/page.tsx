@@ -25,6 +25,12 @@ import {
   WholesaleOfferDto,
 } from "@/lib/marketplace-api";
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-canvas)]";
+
+const monoLabel =
+  "font-mono text-[9.5px] font-medium uppercase tracking-[0.08em] text-[var(--color-text-muted)]";
+
 export default function MarketplaceProductDetailPage() {
   const params = useParams<{ productId: string }>();
   const router = useRouter();
@@ -139,10 +145,13 @@ export default function MarketplaceProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-[var(--color-canvas)]">
         <MarketplaceHeader />
-        <div className="mx-auto max-w-7xl p-6">
-          <div className="h-96 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
+        <div className="mx-auto max-w-[1280px] p-6">
+          <div
+            aria-busy="true"
+            className="h-96 animate-pulse rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-active)]"
+          />
         </div>
       </div>
     );
@@ -150,11 +159,16 @@ export default function MarketplaceProductDetailPage() {
 
   if (!product || !supplier) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-[var(--color-canvas)]">
         <MarketplaceHeader />
         <div className="mx-auto max-w-3xl p-12 text-center">
-          <h1 className="text-lg font-bold">{tr("Product not found", "المنتج غير موجود")}</h1>
-          <Link href="/marketplace/products" className="mt-4 inline-block text-sm text-blue-600 hover:underline">
+          <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]">
+            <Package className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h1 className="font-heading text-lg font-semibold tracking-[-0.01em]">
+            {tr("Product not found", "المنتج غير موجود")}
+          </h1>
+          <Link href="/marketplace/products" className={`btn btn-secondary mt-4 inline-flex ${focusRing}`}>
             {tr("Back to Wholesale Catalog", "العودة لكتالوج الجملة")}
           </Link>
         </div>
@@ -163,117 +177,174 @@ export default function MarketplaceProductDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
+    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
       <MarketplaceHeader />
 
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-        <div className="grid gap-8 lg:grid-cols-12">
+      <main className="mx-auto max-w-[1280px] space-y-6 px-4 pb-16 pt-8 sm:px-6">
+        <nav className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--color-text-muted)]">
+          <Link href="/marketplace/products" className={`transition-colors hover:text-[var(--color-primary-light)] ${focusRing}`}>
+            {tr("Wholesale Catalog", "كتالوج الجملة")}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link
+            href={`/marketplace/suppliers/${supplier.id}`}
+            className={`transition-colors hover:text-[var(--color-primary-light)] ${focusRing}`}
+          >
+            {isAr ? supplier.nameAr : supplier.name}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="truncate text-[var(--color-text-secondary)]">
+            {isAr ? product.nameAr || product.name : product.name}
+          </span>
+        </nav>
+
+        <div className="grid gap-6 lg:grid-cols-12">
           {/* Image & Details */}
           <div className="space-y-6 lg:col-span-7">
-            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-              <div className="aspect-[16/10] bg-slate-100 dark:bg-slate-800">
+            <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
+              <div className="aspect-[16/10] overflow-hidden border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]">
                 {product.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover" />
+                  <img
+                    src={product.imageUrl}
+                    alt={isAr ? product.nameAr || product.name : product.name}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-slate-400">
-                    <Package className="h-16 w-16" />
+                  <div className="flex h-full w-full items-center justify-center text-[var(--color-text-muted)]">
+                    <Package className="h-14 w-14" aria-hidden="true" />
                   </div>
                 )}
               </div>
-              <div className="space-y-4 p-6">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono dark:bg-slate-800">
-                    SKU: {activeVariant?.sku || product.sku}
+              <div className="space-y-4 p-5 sm:p-6">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
+                  <span className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-2 py-0.5 font-mono text-[10px] tracking-[0.04em]">
+                    SKU {activeVariant?.sku || product.sku}
                   </span>
-                  {product.brand && <span>• {product.brand}</span>}
-                  {product.originCountry && <span>• {tr("Origin:", "بلد المنشأ:")} {product.originCountry}</span>}
+                  {product.brand && <span>{product.brand}</span>}
+                  {product.originCountry && (
+                    <span>
+                      {tr("Origin:", "بلد المنشأ:")} {product.originCountry}
+                    </span>
+                  )}
                 </div>
-                <h1 className="text-2xl font-extrabold">{isAr ? product.nameAr || product.name : product.name}</h1>
-                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {isAr ? product.descriptionAr || product.description || product.shortDescriptionAr : product.description || product.shortDescription}
+                <h1 className="font-heading text-[24px] font-bold leading-[1.15] tracking-[-0.03em] sm:text-[30px]">
+                  {isAr ? product.nameAr || product.name : product.name}
+                </h1>
+                <p className="text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {isAr
+                    ? product.descriptionAr || product.description || product.shortDescriptionAr
+                    : product.description || product.shortDescription}
                 </p>
 
                 {product.specifications && Object.keys(product.specifications).length > 0 && (
-                  <div className="border-t border-slate-100 pt-4 dark:border-slate-800">
-                    <h2 className="mb-2 text-sm font-bold">{tr("Product Specifications", "مواصفات المنتج")}</h2>
-                    <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="border-t border-[var(--color-border-subtle)] pt-4">
+                    <h2 className="mb-2.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+                      {tr("Product Specifications", "مواصفات المنتج")}
+                    </h2>
+                    <dl className="grid gap-2 sm:grid-cols-2">
                       {Object.entries(product.specifications).map(([k, v]) => (
-                        <div key={k} className="flex justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/60">
-                          <span className="font-semibold text-slate-500">{k}</span>
-                          <span className="font-medium">{v}</span>
+                        <div
+                          key={k}
+                          className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-3 py-2 text-xs"
+                        >
+                          <dt className="text-[var(--color-text-muted)]">{k}</dt>
+                          <dd className="font-medium text-[var(--color-text-primary)]">{v}</dd>
                         </div>
                       ))}
-                    </div>
+                    </dl>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Verified Reviews */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <h2 className="mb-4 text-base font-bold">{tr("Verified Buyer Reviews", "تقييمات المشترين الموثقين")}</h2>
+            <section className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
+              <div className="mb-4 flex items-baseline justify-between border-b border-[var(--color-border-subtle)] pb-3">
+                <h2 className="font-heading text-base font-semibold tracking-[-0.01em]">
+                  {tr("Verified Buyer Reviews", "تقييمات المشترين الموثقين")}
+                </h2>
+                <span className="numeric text-xs text-[var(--color-text-muted)]">{reviews.length}</span>
+              </div>
               {reviews.length === 0 ? (
-                <p className="text-xs text-slate-500">{tr("No verified reviews yet for this product.", "لا توجد تقييمات موثقة بعد لهذا المنتج.")}</p>
+                <p className="text-xs text-[var(--color-text-muted)]">
+                  {tr("No verified reviews yet for this product.", "لا توجد تقييمات موثقة بعد لهذا المنتج.")}
+                </p>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {reviews.map((r) => (
-                    <div key={r.id} className="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold">{r.buyerStoreName}</span>
-                        <span className="inline-flex items-center gap-1 font-bold text-amber-500">
-                          <Star className="h-3.5 w-3.5 fill-amber-500" /> {r.overallRating}/5
+                    <div
+                      key={r.id}
+                      className="rounded-[var(--radius-md)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] p-3.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[var(--color-text-primary)]">{r.buyerStoreName}</span>
+                        <span className="inline-flex items-center gap-1 numeric font-semibold text-[var(--color-status-amber)]">
+                          <Star className="h-3.5 w-3.5 fill-[var(--color-status-amber)]" aria-hidden="true" />
+                          {r.overallRating}/5
                         </span>
                       </div>
-                      <p className="mt-1 text-slate-600 dark:text-slate-300">{r.comment}</p>
+                      <p className="mt-1.5 leading-relaxed text-[var(--color-text-secondary)]">{r.comment}</p>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
+            </section>
           </div>
 
           {/* Commercial Purchase Box & Supplier Card */}
           <div className="space-y-5 lg:col-span-5">
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex items-baseline justify-between">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-xs font-semibold text-slate-500">{tr("Applied Wholesale Price", "سعر الجملة المطبق")}</div>
-                  <div className="mt-1 text-3xl font-extrabold text-blue-600 dark:text-blue-400">
-                    {formatEgp(computedUnitPrice, locale)}
-                    <span className="ms-1 text-xs font-normal text-slate-500">/ {product.unit}</span>
+                  <div className={monoLabel}>{tr("Applied Wholesale Price", "سعر الجملة المطبق")}</div>
+                  <div className="mt-1.5 flex items-baseline gap-1.5">
+                    <span className="numeric text-[30px] font-semibold leading-none text-[var(--color-primary-light)]">
+                      {formatEgp(computedUnitPrice, locale)}
+                    </span>
+                    <span className="text-xs text-[var(--color-text-muted)]">/ {product.unit}</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleToggleFavorite}
-                  className={`rounded-xl border p-2.5 ${saved ? "border-red-300 bg-red-50 text-red-600" : "border-slate-200 text-slate-500 dark:border-slate-700"}`}
+                  aria-pressed={saved}
+                  aria-label={tr("Save product", "حفظ المنتج")}
+                  className={`rounded-[var(--radius-sm)] border p-2.5 transition-colors duration-150 ${
+                    saved
+                      ? "border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
+                      : "border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]"
+                  } ${focusRing}`}
                 >
-                  <Heart className={`h-4 w-4 ${saved ? "fill-red-600" : ""}`} />
+                  <Heart className={`h-4 w-4 ${saved ? "fill-[var(--color-status-red)]" : ""}`} aria-hidden="true" />
                 </button>
               </div>
 
               {/* Packaging & MOQ */}
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-                <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800">
-                  <div className="text-[11px] text-slate-500">{tr("MOQ", "الحد الأدنى")}</div>
-                  <div className="font-bold">{effectiveMoq} {product.unit}</div>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800">
-                  <div className="text-[11px] text-slate-500">{tr("Packaging", "التعبئة")}</div>
-                  <div className="font-bold">{product.unitsPerPack || 1} {tr("pcs", "قطعة")}</div>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800">
-                  <div className="text-[11px] text-slate-500">{tr("Stock", "المتوفر")}</div>
-                  <div className="font-bold text-emerald-600">{effectiveStock}</div>
-                </div>
-              </div>
+              <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-border)] text-center">
+                {[
+                  { label: tr("MOQ", "الحد الأدنى"), value: `${effectiveMoq} ${product.unit}`, tone: "" },
+                  { label: tr("Packaging", "التعبئة"), value: `${product.unitsPerPack || 1} ${tr("pcs", "قطعة")}`, tone: "" },
+                  {
+                    label: tr("Stock", "المتوفر"),
+                    value: String(effectiveStock),
+                    tone: effectiveStock > 0 ? "text-[var(--color-status-green)]" : "text-[var(--color-status-red)]",
+                  },
+                ].map((m) => (
+                  <div key={m.label} className="bg-[var(--color-surface)] px-2 py-2.5">
+                    <dt className="text-[10px] text-[var(--color-text-muted)]">{m.label}</dt>
+                    <dd className={`numeric mt-0.5 text-xs font-semibold text-[var(--color-text-primary)] ${m.tone}`}>
+                      {m.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
 
               {/* Volume Pricing Ladder */}
               {effectiveTiers.length > 0 && (
                 <div className="mt-5">
-                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold">
-                    <Layers className="h-4 w-4 text-blue-600" />
+                  <div className={`mb-2 flex items-center gap-1.5 ${monoLabel}`}>
+                    <Layers className="h-3.5 w-3.5 text-[var(--color-primary-light)]" aria-hidden="true" />
                     {tr("Quantity-Based Wholesale Tiers", "شرائح أسعار الجملة حسب الكمية")}
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -282,14 +353,17 @@ export default function MarketplaceProductDetailPage() {
                         key={idx}
                         type="button"
                         onClick={() => setQty(Math.max(effectiveMoq, tier.minQty))}
-                        className={`rounded-xl border p-2.5 text-start text-xs transition ${
+                        aria-pressed={qty >= tier.minQty}
+                        className={`rounded-[var(--radius-sm)] border p-2.5 text-start text-xs transition-[border-color,background-color] duration-150 ${
                           qty >= tier.minQty
-                            ? "border-blue-500 bg-blue-50 dark:bg-blue-950/40"
-                            : "border-slate-200 hover:border-blue-300 dark:border-slate-700"
-                        }`}
+                            ? "border-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] bg-[var(--color-status-blue-bg)]"
+                            : "border-[var(--color-border)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)]"
+                        } ${focusRing}`}
                       >
-                        <div className="text-[11px] text-slate-500">≥ {tier.minQty} {product.unit}</div>
-                        <div className="font-extrabold text-blue-700 dark:text-blue-400">
+                        <div className="numeric text-[10.5px] text-[var(--color-text-muted)]">
+                          ≥ {tier.minQty} {product.unit}
+                        </div>
+                        <div className="numeric mt-0.5 font-semibold text-[var(--color-primary-light)]">
                           {formatEgp(tier.price, locale)}
                         </div>
                       </button>
@@ -301,7 +375,7 @@ export default function MarketplaceProductDetailPage() {
               {/* Variants */}
               {product.variants && product.variants.length > 0 && (
                 <div className="mt-5">
-                  <label className="mb-2 block text-xs font-bold">{tr("Select Variant", "اختر المتغير")}</label>
+                  <div className={`mb-2 ${monoLabel}`}>{tr("Select Variant", "اختر المتغير")}</div>
                   <div className="flex flex-wrap gap-2">
                     {product.variants.map((v) => (
                       <button
@@ -311,11 +385,12 @@ export default function MarketplaceProductDetailPage() {
                           setSelectedVariantId(v.id);
                           setQty(Math.max(1, v.moq));
                         }}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                        aria-pressed={selectedVariantId === v.id}
+                        className={`rounded-[var(--radius-sm)] border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
                           selectedVariantId === v.id
-                            ? "border-blue-600 bg-blue-600 text-white"
-                            : "border-slate-200 dark:border-slate-700"
-                        }`}
+                            ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                            : "border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)]"
+                        } ${focusRing}`}
                       >
                         {isAr ? v.nameAr || v.name : v.name}
                       </button>
@@ -325,37 +400,41 @@ export default function MarketplaceProductDetailPage() {
               )}
 
               {/* Quantity Input & Line Total */}
-              <div className="mt-5 space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="mt-5 space-y-3 border-t border-[var(--color-border-subtle)] pt-4">
                 <div className="flex items-center justify-between gap-3">
-                  <label className="text-xs font-bold">
+                  <label htmlFor="mp-qty" className="text-xs font-semibold text-[var(--color-text-secondary)]">
                     {tr(`Order Quantity (${product.unit})`, `الكمية المطلوبة (${product.unit})`)}
                   </label>
                   <input
+                    id="mp-qty"
                     type="number"
                     min={effectiveMoq}
                     step={product.stepMultiple || 1}
                     max={effectiveStock}
                     value={qty}
                     onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
-                    className="w-28 rounded-xl border border-slate-200 px-3 py-2 text-center text-sm font-bold dark:border-slate-700 dark:bg-slate-950"
+                    className="field numeric !w-28 text-center text-sm font-semibold"
                   />
                 </div>
-                <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm dark:bg-slate-800">
-                  <span className="font-semibold">{tr("Estimated Line Subtotal", "الإجمالي الفرعي المتوقع")}</span>
-                  <span className="text-lg font-extrabold text-blue-700 dark:text-blue-400">
+                <div className="flex items-center justify-between rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-4 py-3">
+                  <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
+                    {tr("Estimated Line Subtotal", "الإجمالي الفرعي المتوقع")}
+                  </span>
+                  <span className="numeric text-lg font-semibold text-[var(--color-primary-light)]">
                     {formatEgp(computedUnitPrice * qty, locale)}
                   </span>
                 </div>
 
                 {feedback && (
                   <div
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
+                    role="status"
+                    className={`flex items-center gap-2 rounded-[var(--radius-sm)] border px-3 py-2 text-xs font-medium ${
                       feedback.type === "ok"
-                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                        : "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
+                        ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                        : "border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
                     }`}
                   >
-                    {feedback.type === "ok" && <CheckCircle2 className="h-4 w-4" />}
+                    {feedback.type === "ok" && <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />}
                     <span>{feedback.text}</span>
                   </div>
                 )}
@@ -365,9 +444,9 @@ export default function MarketplaceProductDetailPage() {
                     type="button"
                     disabled={adding || effectiveStock <= 0}
                     onClick={handleAddToCart}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white shadow hover:bg-blue-700 disabled:opacity-50"
+                    className={`btn btn-primary justify-center text-xs disabled:pointer-events-none disabled:opacity-50 ${focusRing}`}
                   >
-                    <ShoppingCart className="h-4 w-4" />
+                    <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                     {adding ? tr("Adding...", "جاري الإضافة...") : tr("Add to Wholesale Cart", "أضف لسلة الجملة")}
                   </button>
                   <button
@@ -377,9 +456,9 @@ export default function MarketplaceProductDetailPage() {
                         `/marketplace/rfq?productName=${encodeURIComponent(product.name)}&supplierId=${encodeURIComponent(supplier.id)}&category=${encodeURIComponent(product.category)}`,
                       )
                     }
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-xs font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                    className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius-buttons)] border border-[var(--color-border)] px-4 py-2.5 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] ${focusRing}`}
                   >
-                    <ClipboardList className="h-4 w-4" />
+                    <ClipboardList className="h-4 w-4" aria-hidden="true" />
                     {tr("Request Custom Quote", "اطلب عرض سعر خاص")}
                   </button>
                 </div>
@@ -389,42 +468,53 @@ export default function MarketplaceProductDetailPage() {
             {/* Supplier Trust Card */}
             <Link
               href={`/marketplace/suppliers/${supplier.id}`}
-              className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900"
+              className={`group block rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-[border-color,box-shadow] duration-200 hover:border-[var(--color-border-hover)] hover:shadow-[var(--shadow-xs)] ${focusRing}`}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-                    <Building2 className="h-5 w-5" />
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-primary-light)_30%,transparent)] bg-[var(--color-status-blue-bg)] text-[var(--color-primary-light)]">
+                    <Building2 className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 text-sm font-bold">
-                      <span>{isAr ? supplier.nameAr : supplier.name}</span>
-                      {supplier.verified && <BadgeCheck className="h-4 w-4 text-emerald-500" />}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-sm font-semibold">
+                      <span className="truncate">{isAr ? supplier.nameAr : supplier.name}</span>
+                      {supplier.verified && (
+                        <BadgeCheck
+                          className="h-4 w-4 shrink-0 text-[var(--color-status-green)]"
+                          aria-label={tr("Verified supplier", "مورد موثّق")}
+                        />
+                      )}
                     </div>
-                    <div className="text-xs text-slate-500">{supplier.city || supplier.governorate}</div>
+                    <div className="truncate text-[11px] text-[var(--color-text-muted)]">
+                      {supplier.city || supplier.governorate}
+                    </div>
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-blue-600">{tr("View Profile", "ملف المورد")}</span>
+                <span className="shrink-0 text-[11px] font-semibold text-[var(--color-primary-light)] transition-colors group-hover:text-[var(--color-primary)]">
+                  {tr("View Profile", "ملف المورد")}
+                </span>
               </div>
               {supplier.trustMetrics && (
-                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center text-[11px] dark:border-slate-800">
-                  <div>
-                    <div className="font-bold">{supplier.trustMetrics.completedOrders}</div>
-                    <div className="text-slate-500">{tr("Completed", "طلب مكتمل")}</div>
+                <dl className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] bg-[var(--color-border-subtle)] text-center text-[11px]">
+                  <div className="bg-[var(--color-surface)] py-2.5">
+                    <dd className="numeric font-semibold text-[var(--color-text-primary)]">
+                      {supplier.trustMetrics.completedOrders}
+                    </dd>
+                    <dt className="mt-0.5 text-[10px] text-[var(--color-text-muted)]">{tr("Completed", "طلب مكتمل")}</dt>
                   </div>
-                  <div>
-                    <div className="font-bold">
+                  <div className="bg-[var(--color-surface)] py-2.5">
+                    <dd className="numeric font-semibold text-[var(--color-text-primary)]">
                       {supplier.trustMetrics.fulfillmentRate !== null ? `${supplier.trustMetrics.fulfillmentRate}%` : "—"}
-                    </div>
-                    <div className="text-slate-500">{tr("Fulfillment", "الالتزام")}</div>
+                    </dd>
+                    <dt className="mt-0.5 text-[10px] text-[var(--color-text-muted)]">{tr("Fulfillment", "الالتزام")}</dt>
                   </div>
-                  <div>
-                    <div className="font-bold">
+                  <div className="bg-[var(--color-surface)] py-2.5">
+                    <dd className="numeric font-semibold text-[var(--color-text-primary)]">
                       {supplier.trustMetrics.ratingAverage !== null ? `${supplier.trustMetrics.ratingAverage}/5` : "—"}
-                    </div>
-                    <div className="text-slate-500">{tr("Rating", "التقييم")}</div>
+                    </dd>
+                    <dt className="mt-0.5 text-[10px] text-[var(--color-text-muted)]">{tr("Rating", "التقييم")}</dt>
                   </div>
-                </div>
+                </dl>
               )}
             </Link>
           </div>

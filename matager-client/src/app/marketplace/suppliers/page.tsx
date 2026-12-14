@@ -12,6 +12,12 @@ import {
   SupplierSummary,
 } from "@/lib/marketplace-api";
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-canvas)]";
+
+const selectCls =
+  "rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3 py-2 text-xs font-medium text-[var(--color-text-primary)] transition-[border-color,box-shadow] hover:border-[var(--color-border-hover)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_25%,transparent)]";
+
 export default function MarketplaceSuppliersPage() {
   const { locale } = useLanguage();
   const isAr = locale === "ar";
@@ -54,43 +60,67 @@ export default function MarketplaceSuppliersPage() {
   }, [q, businessType, governorate, verifiedOnly]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
+    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
       <MarketplaceHeader />
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <div>
-          <h1 className="text-2xl font-extrabold">{tr("Verified Wholesalers, Distributors & Factories", "دليل تجار الجملة والموزعين والمصانع")}</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {tr("Discover reliable Egyptian B2B supply partners and compare commercial terms.", "اكتشف شركاء التوريد الموثوقين في مصر وقارن الشروط التجارية وأقل حد للطلب.")}
-          </p>
-        </div>
+      <main className="mx-auto max-w-[1280px] px-4 pb-16 pt-8 sm:px-6">
+        <header className="mb-7 border-b border-[var(--color-border)] pb-6">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span className="h-px w-7 bg-[var(--color-primary-light)]" aria-hidden="true" />
+            <span className="eyebrow !text-[var(--color-text-muted)]">
+              {tr("Wholesale / Suppliers", "الجملة / الموردون")}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="font-heading text-[24px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[32px]">
+                {tr("Verified Wholesalers & Factories", "تجار الجملة والمصانع المعتمدون")}
+              </h1>
+              <p className="mt-2 max-w-[66ch] text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+                {tr(
+                  "Discover reliable Egyptian B2B supply partners and compare commercial terms.",
+                  "اكتشف شركاء التوريد الموثوقين في مصر وقارن الشروط التجارية وأقل حد للطلب.",
+                )}
+              </p>
+            </div>
+            <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+              <span className="numeric text-[var(--color-text-primary)]">{suppliers.length}</span>{" "}
+              {tr("suppliers", "مورد")}
+            </span>
+          </div>
+        </header>
 
-        <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-6 grid gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]"
+              aria-hidden="true"
+            />
+            <label className="sr-only" htmlFor="sup-q">
+              {tr("Search suppliers", "ابحث عن مورد")}
+            </label>
             <input
+              id="sup-q"
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={tr("Search suppliers...", "ابحث عن مورد...")}
-              className="w-full rounded-xl border border-slate-200 py-2 ps-9 pe-3 text-xs dark:border-slate-700 dark:bg-slate-950"
+              className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] py-2 ps-9 pe-3 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] transition-[border-color,box-shadow] hover:border-[var(--color-border-hover)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_25%,transparent)]"
             />
           </div>
-          <select
-            value={businessType}
-            onChange={(e) => setBusinessType(e.target.value)}
-            className="rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-          >
+          <label className="sr-only" htmlFor="sup-type">
+            {tr("Business type", "نوع النشاط")}
+          </label>
+          <select id="sup-type" value={businessType} onChange={(e) => setBusinessType(e.target.value)} className={selectCls}>
             <option value="">{tr("All Business Types", "كل أنواع النشاط")}</option>
             <option value="WHOLESALER">{tr("Wholesaler", "تاجر جملة")}</option>
             <option value="DISTRIBUTOR">{tr("Distributor", "موزع")}</option>
             <option value="MANUFACTURER">{tr("Manufacturer", "مصنع / شركة مصنعة")}</option>
             <option value="IMPORTER">{tr("Importer", "مستورد")}</option>
           </select>
-          <select
-            value={governorate}
-            onChange={(e) => setGovernorate(e.target.value)}
-            className="rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
-          >
+          <label className="sr-only" htmlFor="sup-gov">
+            {tr("Governorate", "المحافظة")}
+          </label>
+          <select id="sup-gov" value={governorate} onChange={(e) => setGovernorate(e.target.value)} className={selectCls}>
             <option value="">{tr("All Governorates", "كل المحافظات")}</option>
             {governorates.map((g) => (
               <option key={g.id} value={g.name}>
@@ -98,26 +128,39 @@ export default function MarketplaceSuppliersPage() {
               </option>
             ))}
           </select>
-          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold dark:border-slate-700">
+          <label
+            className={`flex cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-xs font-medium text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-border-hover)] ${
+              verifiedOnly ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]" : ""
+            }`}
+          >
             <input
               type="checkbox"
               checked={verifiedOnly}
               onChange={(e) => setVerifiedOnly(e.target.checked)}
-              className="rounded border-slate-300 text-blue-600"
+              className="h-3.5 w-3.5 rounded-[3px] border-[var(--color-border)] accent-[var(--color-primary)]"
             />
             {tr("Verified suppliers only", "الموردين الموثقين فقط")}
           </label>
         </div>
 
         {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-44 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+              <div
+                key={i}
+                className="h-44 animate-pulse rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-active)]"
+              />
             ))}
           </div>
         ) : suppliers.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-            {tr("No suppliers matched your criteria.", "لم يتم العثور على موردين مطابقين للبحث.")}
+          <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-10 text-center">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]">
+              <Building2 className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="text-sm font-semibold">{tr("No suppliers matched your criteria", "لم يتم العثور على موردين مطابقين للبحث")}</p>
+            <p className="mx-auto mt-1 max-w-[46ch] text-xs text-[var(--color-text-secondary)]">
+              {tr("Try a broader search or clear the filters.", "جرّب بحثاً أوسع أو امسح عوامل التصفية.")}
+            </p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -125,36 +168,47 @@ export default function MarketplaceSuppliersPage() {
               <Link
                 key={sup.id}
                 href={`/marketplace/suppliers/${sup.id}`}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-400 dark:border-slate-800 dark:bg-slate-900"
+                className={`group flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-[border-color,box-shadow] duration-200 hover:border-[var(--color-border-hover)] hover:shadow-[var(--shadow-xs)] ${focusRing}`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-                        <Building2 className="h-5 w-5" />
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-primary-light)]">
+                        <Building2 className="h-5 w-5" aria-hidden="true" />
                       </div>
-                      <div>
-                        <h3 className="text-sm font-bold">{isAr ? sup.nameAr : sup.name}</h3>
-                        <span className="text-[11px] font-medium text-slate-500">{sup.businessType || "WHOLESALER"}</span>
+                      <div className="min-w-0">
+                        <h3 className="truncate font-heading text-sm font-semibold tracking-[-0.01em] transition-colors group-hover:text-[var(--color-primary-light)]">
+                          {isAr ? sup.nameAr : sup.name}
+                        </h3>
+                        <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">
+                          {sup.businessType || "WHOLESALER"}
+                        </span>
                       </div>
                     </div>
                     {sup.verified && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                        <BadgeCheck className="h-3 w-3" /> {tr("Verified", "موثق")}
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[var(--color-status-green)]">
+                        <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                        {tr("Verified", "موثق")}
                       </span>
                     )}
                   </div>
-                  <p className="mt-3 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
+                  <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">
                     {isAr ? sup.descriptionAr || sup.description : sup.description}
                   </p>
                 </div>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500 dark:border-slate-800">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border-subtle)] pt-3 text-[11px] text-[var(--color-text-muted)]">
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5" />
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                     {sup.city || sup.governorate || tr("Egypt", "مصر")}
                   </span>
-                  <span>{sup.productCount ?? 0} {tr("Products", "منتج")}</span>
-                  <span>{tr("MOV:", "أقل طلب:")} {formatEgp(sup.minOrderValue || 0, locale)}</span>
+                  <span>
+                    <span className="numeric text-[var(--color-text-secondary)]">{sup.productCount ?? 0}</span>{" "}
+                    {tr("Products", "منتج")}
+                  </span>
+                  <span>
+                    {tr("MOV", "أقل طلب")}{" "}
+                    <span className="numeric text-[var(--color-text-secondary)]">{formatEgp(sup.minOrderValue || 0, locale)}</span>
+                  </span>
                 </div>
               </Link>
             ))}

@@ -121,7 +121,7 @@ export const OverviewInsightsGrid: React.FC<OverviewInsightsGridProps> = ({
             </div>
 
             {topProducts.length === 0 ? (
-              <div className="py-8 text-center rounded-xl bg-[var(--color-surface-elevated)]/60 border border-dashed border-[var(--color-border)]">
+              <div className="py-8 text-center rounded-xl bg-[color-mix(in_srgb,var(--color-surface-elevated)_60%,transparent)] border border-dashed border-[var(--color-border)]">
                 <i className="bi bi-trophy text-xl text-[var(--color-text-muted)]" aria-hidden="true" />
                 <p className="text-xs font-semibold text-[var(--color-text-secondary)] mt-2">
                   {tr("No product sales recorded in this period", "لا توجد مبيعات منتجات في هذه الفترة")}
@@ -138,7 +138,7 @@ export const OverviewInsightsGrid: React.FC<OverviewInsightsGridProps> = ({
                 {topProducts.map((item, index) => (
                   <div
                     key={item.id}
-                    className="p-2.5 rounded-xl bg-[var(--color-surface-elevated)]/70 border border-[var(--color-border-subtle)] flex items-center gap-3"
+                    className="p-2.5 rounded-xl bg-[color-mix(in_srgb,var(--color-surface-elevated)_70%,transparent)] border border-[var(--color-border-subtle)] flex items-center gap-3"
                   >
                     <span className="w-6 h-6 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border-subtle)] text-[11px] font-bold text-[var(--color-text-muted)] flex items-center justify-center shrink-0">
                       {index + 1}
@@ -259,7 +259,7 @@ export const OverviewInsightsGrid: React.FC<OverviewInsightsGridProps> = ({
               </p>
 
               {inventory.restockAlerts.length === 0 ? (
-                <div className="py-6 text-center rounded-xl bg-[var(--color-surface-elevated)]/60 border border-[var(--color-border-subtle)]">
+                <div className="py-6 text-center rounded-xl bg-[color-mix(in_srgb,var(--color-surface-elevated)_60%,transparent)] border border-[var(--color-border-subtle)]">
                   <i
                     className="bi bi-check-circle text-lg text-[var(--color-status-green)]"
                     aria-hidden="true"
@@ -277,7 +277,7 @@ export const OverviewInsightsGrid: React.FC<OverviewInsightsGridProps> = ({
                     return (
                       <li
                         key={prod.id}
-                        className="px-3 py-2.5 bg-[var(--color-surface-elevated)]/40 flex items-center justify-between gap-2"
+                        className="px-3 py-2.5 bg-[color-mix(in_srgb,var(--color-surface-elevated)_40%,transparent)] flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
@@ -332,7 +332,7 @@ export const OverviewInsightsGrid: React.FC<OverviewInsightsGridProps> = ({
             </div>
 
             {recentFive.length === 0 ? (
-              <div className="py-8 text-center rounded-xl bg-[var(--color-surface-elevated)]/60 border border-dashed border-[var(--color-border)]">
+              <div className="py-8 text-center rounded-xl bg-[color-mix(in_srgb,var(--color-surface-elevated)_60%,transparent)] border border-dashed border-[var(--color-border)]">
                 <i className="bi bi-bag text-xl text-[var(--color-text-muted)]" aria-hidden="true" />
                 <p className="text-xs font-semibold text-[var(--color-text-secondary)] mt-2">
                   {tr("No orders yet", "لا توجد طلبات حتى الآن")}
@@ -355,7 +355,7 @@ export const OverviewInsightsGrid: React.FC<OverviewInsightsGridProps> = ({
                       key={order.id}
                       type="button"
                       onClick={() => openOrderPreview(order)}
-                      className={`w-full px-3.5 py-2.5 bg-[var(--color-surface-elevated)]/30 hover:bg-[var(--color-surface-elevated)] transition-colors flex items-center justify-between gap-3 text-start ${focusRing}`}
+                      className={`w-full px-3.5 py-2.5 bg-[color-mix(in_srgb,var(--color-surface-elevated)_30%,transparent)] hover:bg-[var(--color-surface-elevated)] transition-colors flex items-center justify-between gap-3 text-start ${focusRing}`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">

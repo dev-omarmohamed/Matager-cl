@@ -249,7 +249,7 @@ export const SecurityDevicesTab: React.FC = () => {
 
       {/* Summary KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <div className="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
             <span>{tr("Active Devices", "الأجهزة النشطة")}</span>
             <i className="bi bi-shield-check text-[var(--color-primary-light)]" aria-hidden="true" />
@@ -260,7 +260,7 @@ export const SecurityDevicesTab: React.FC = () => {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <div className="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
             <span>{tr("Remembered (30 Days)", "الأجهزة الموثوقة (30 يوماً)")}</span>
             <i className="bi bi-patch-check text-[var(--color-status-green)]" aria-hidden="true" />
@@ -271,7 +271,7 @@ export const SecurityDevicesTab: React.FC = () => {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <div className="flex items-center justify-between text-xs text-[var(--color-text-muted)]">
             <span>{tr("Temporary Sessions (12h)", "الجلسات المؤقتة (12 ساعة)")}</span>
             <i className="bi bi-clock-history text-[var(--color-status-amber)]" aria-hidden="true" />
@@ -284,7 +284,7 @@ export const SecurityDevicesTab: React.FC = () => {
       </div>
 
       {/* Main Devices Panel */}
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5 space-y-4">
+      <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm sm:text-base font-bold text-[var(--color-text-primary)]">
@@ -377,8 +377,8 @@ export const SecurityDevicesTab: React.FC = () => {
                   key={s.familyId}
                   className={`rounded-xl border p-3.5 sm:p-4 transition-colors ${
                     s.isCurrent
-                      ? "border-[var(--color-primary-light)]/50 bg-[var(--color-status-blue-bg)]/35"
-                      : "border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/50"
+                      ? "border-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] bg-[color-mix(in_srgb,var(--color-status-blue-bg)_35%,transparent)]"
+                      : "border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_50%,transparent)]"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -386,7 +386,7 @@ export const SecurityDevicesTab: React.FC = () => {
                       <span
                         className={`w-10 h-10 rounded-xl shrink-0 flex items-center justify-center border ${
                           s.isCurrent
-                            ? "bg-[var(--color-primary-light)]/15 border-[var(--color-primary-light)]/40 text-[var(--color-primary-light)]"
+                            ? "bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] border-[color-mix(in_srgb,var(--color-primary-light)_40%,transparent)] text-[var(--color-primary-light)]"
                             : "bg-[var(--color-surface)] border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]"
                         }`}
                       >

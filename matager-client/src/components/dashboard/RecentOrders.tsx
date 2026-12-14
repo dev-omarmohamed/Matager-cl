@@ -367,18 +367,18 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
       </div>
 
       {/* ── Executive KPI Strip ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
-        <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-border)] shadow-[var(--shadow-glass-card)]">
+        <div className="bg-[var(--color-surface)] p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Total Orders", "إجمالي الطلبات")}
             </span>
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-primary-light)]">
-              <i className="bi bi-bag-check text-sm" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-primary-light)]">
+              <i className="bi bi-bag-check text-xs" aria-hidden="true" />
             </span>
           </div>
           <div className="mt-3.5 flex items-baseline justify-between gap-2">
-            <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+            <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
               {metrics.total.toLocaleString()}
             </span>
             <span className="text-[11px] font-medium text-[var(--color-text-muted)] tabular-nums">
@@ -389,17 +389,17 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+        <div className="bg-[var(--color-surface)] p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Order Volume", "حجم المبيعات")}
             </span>
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-status-green)]">
-              <i className="bi bi-cash-stack text-sm" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-status-green)]">
+              <i className="bi bi-cash-stack text-xs" aria-hidden="true" />
             </span>
           </div>
           <div className="mt-3.5 flex items-baseline justify-between gap-2">
-            <span dir="ltr" className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)] truncate">
+            <span dir="ltr" className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)] truncate">
               {currency} {metrics.revenue.toLocaleString()}
             </span>
             <span className="text-[11px] font-medium text-[var(--color-text-muted)] tabular-nums shrink-0">
@@ -414,22 +414,22 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
             setStage((cur) => (cur === "Pending" ? null : "Pending"));
             setPage(1);
           }}
-          className={`rounded-2xl bg-[var(--color-surface)] border shadow-sm p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
+          className={`p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
             stage === "Pending"
-              ? "border-[var(--color-status-amber)] ring-1 ring-[var(--color-status-amber)]/30"
-              : "border-[var(--color-border)] hover:border-[var(--color-border-hover)]"
+              ? "bg-[var(--color-surface-elevated)] shadow-[inset_0_2px_0_var(--color-status-amber)]"
+              : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
           }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Needs Attention", "بانتظار التنفيذ")}
             </span>
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)]">
-              <i className="bi bi-clock-history text-sm" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)]">
+              <i className="bi bi-clock-history text-xs" aria-hidden="true" />
             </span>
           </div>
           <div className="mt-3.5 flex items-baseline justify-between gap-2 w-full">
-            <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+            <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
               {metrics.awaiting}
             </span>
             <span
@@ -450,22 +450,22 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
             setStage((cur) => (cur === "Delivered" ? null : "Delivered"));
             setPage(1);
           }}
-          className={`rounded-2xl bg-[var(--color-surface)] border shadow-sm p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
+          className={`p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
             stage === "Delivered"
-              ? "border-[var(--color-status-green)] ring-1 ring-[var(--color-status-green)]/30"
-              : "border-[var(--color-border)] hover:border-[var(--color-border-hover)]"
+              ? "bg-[var(--color-surface-elevated)] shadow-[inset_0_2px_0_var(--color-status-green)]"
+              : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
           }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Fulfillment Rate", "نسبة الإتمام")}
             </span>
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)]">
-              <i className="bi bi-check2-circle text-sm" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)]">
+              <i className="bi bi-check2-circle text-xs" aria-hidden="true" />
             </span>
           </div>
           <div className="mt-3.5 flex items-baseline justify-between gap-2 w-full">
-            <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+            <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
               {metrics.fulfillmentPct}%
             </span>
             <span className="text-[11px] font-medium text-[var(--color-text-muted)] tabular-nums">
@@ -476,7 +476,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
       </div>
 
       {/* ── Main Orders Data Table Container ── */}
-      <section className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm overflow-hidden">
+      <section className="rounded-[var(--radius-cards)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-glass-card)] overflow-hidden">
         {/* Stage Filter Tabs */}
         <div
           role="tablist"
@@ -501,7 +501,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
             <span
               className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
                 stage === null
-                  ? "bg-[var(--color-primary-light)]/15 text-[var(--color-primary-light)]"
+                  ? "bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)]"
                   : "bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
               }`}
             >
@@ -550,7 +550,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
         </div>
 
         {/* Search & Filters Toolbar */}
-        <div className="p-3 sm:p-4 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3 sm:p-4 border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_30%,transparent)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <i
               className="bi bi-search absolute start-3 top-1/2 -translate-y-1/2 text-xs text-[var(--color-text-muted)] pointer-events-none"
@@ -572,7 +572,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
                 "Search order ID, customer, phone, or email",
                 "ابحث برقم الطلب أو العميل أو الهاتف"
               )}
-              className="w-full rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] py-2 ps-9 pe-8 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] font-ui transition-all focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[var(--color-primary-light)]/20"
+              className="w-full rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] py-2 ps-9 pe-8 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] font-ui transition-all focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)]"
             />
             {query && (
               <button
@@ -649,7 +649,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
         {/* Table Content */}
         {shown.length === 0 ? (
           <div className="px-6 py-14 flex flex-col items-center justify-center text-center gap-2.5">
-            <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
+            <span className="w-11 h-11 rounded-[var(--radius-cards)] flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
               <i className="bi bi-bag text-xl" aria-hidden="true" />
             </span>
             <p className="text-sm font-bold text-[var(--color-text-primary)]">
@@ -688,7 +688,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/50 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_50%,transparent)] text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
                     <th className="py-3 px-4 text-start font-semibold">
                       {t.recentOrders.originalTable.thOrderId}
                     </th>
@@ -727,7 +727,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
                       <tr
                         key={ord.id}
                         onClick={() => openDetails(ord)}
-                        className="group transition-colors duration-150 hover:bg-[var(--color-surface-elevated)]/45 cursor-pointer"
+                        className="group transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_45%,transparent)] cursor-pointer"
                       >
                         {/* Order ID & Channel */}
                         <td className="py-3.5 px-4 align-middle whitespace-nowrap">
@@ -751,7 +751,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
                         {/* Customer */}
                         <td className="py-3.5 px-4 align-middle max-w-[220px]">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[var(--color-primary-light)]/12 text-[var(--color-primary-light)] border border-[var(--color-primary-light)]/20">
+                            <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] text-[var(--color-primary-light)] border border-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)]">
                               {getInitials(ord.customer)}
                             </span>
                             <div className="min-w-0">
@@ -857,7 +857,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
                     <button
                       type="button"
                       onClick={() => openDetails(ord)}
-                      className={`w-full p-3.5 text-start hover:bg-[var(--color-surface-elevated)]/40 transition-colors space-y-2.5 ${focusRing}`}
+                      className={`w-full p-3.5 text-start hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_40%,transparent)] transition-colors space-y-2.5 ${focusRing}`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
@@ -879,7 +879,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
 
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[var(--color-primary-light)]/12 text-[var(--color-primary-light)]">
+                          <span className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] text-[var(--color-primary-light)]">
                             {getInitials(ord.customer)}
                           </span>
                           <div className="min-w-0">
@@ -907,7 +907,7 @@ export const RecentOrders: React.FC<RecentOrdersProps> = ({
             </ul>
 
             {/* Pagination Footer */}
-            <div className="px-4 py-3 border-t border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/25 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="px-4 py-3 border-t border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_25%,transparent)] flex flex-wrap items-center justify-between gap-3 text-xs">
               <span className="text-[var(--color-text-muted)] tabular-nums">
                 {tr(
                   `Showing ${startIndex + 1}–${Math.min(startIndex + PAGE_SIZE, filtered.length)} of ${filtered.length} orders`,

@@ -157,29 +157,21 @@ export function StorefrontOrdersModal({
       aria-label={dict.orders.title}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
-      <div onClick={onClose} className="fixed inset-0 bg-black/70 backdrop-blur-sm" />
+      <div onClick={onClose} className="fixed inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm" />
       <div
         dir={isAr ? "rtl" : "ltr"}
-        className={`relative z-10 w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden ${
-          isDark
-            ? "bg-[#090b10] border-white/[0.1] text-white"
-            : "bg-white border-slate-200 text-slate-900"
-        }`}
+        className="relative z-10 w-full max-w-2xl max-h-[88vh] flex flex-col rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-pop)] overflow-hidden"
       >
-        <div
-          className={`px-6 py-4 border-b flex items-center justify-between ${
-            isDark ? "border-white/[0.08]" : "border-slate-200"
-          }`}
-        >
+        <div className="px-6 py-4 border-b border-[var(--color-border)] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Package className="w-5 h-5 text-[#0083FE]" />
-            <h2 className="text-sm font-black">{dict.orders.title}</h2>
+            <Package className="w-5 h-5 text-[var(--store-accent,var(--color-primary-light))]" />
+            <h2 className="font-heading text-sm font-semibold">{dict.orders.title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close orders"
-            className="p-2 rounded-xl hover:bg-white/[0.08]"
+            className="p-2 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -188,32 +180,26 @@ export function StorefrontOrdersModal({
         {/* Live Order Lookup Bar */}
         <form
           onSubmit={handleTrackLookup}
-          className={`px-6 py-3 border-b flex flex-wrap gap-2 ${
-            isDark ? "bg-white/[0.02] border-white/[0.08]" : "bg-slate-50 border-slate-200"
-          }`}
+          className="px-6 py-3 border-b border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex flex-wrap gap-2"
         >
           <input
             type="text"
             value={lookupNumber}
             onChange={(e) => setLookupNumber(e.target.value)}
             placeholder={dict.orders.lookupPlaceholder}
-            className={`flex-1 min-w-[160px] h-9 px-3 rounded-xl text-xs border ${
-              isDark ? "bg-white/[0.04] border-white/10 text-white" : "bg-white border-slate-300"
-            }`}
+            className="flex-1 min-w-[160px] h-9 px-3 rounded-[var(--radius-inputs)] text-xs bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
           />
           <input
             type="tel"
             value={lookupPhone}
             onChange={(e) => setLookupPhone(e.target.value)}
             placeholder={dict.orders.phonePlaceholder}
-            className={`w-40 h-9 px-3 rounded-xl text-xs border ${
-              isDark ? "bg-white/[0.04] border-white/10 text-white" : "bg-white border-slate-300"
-            }`}
+            className="w-40 h-9 px-3 rounded-[var(--radius-inputs)] text-xs bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
           />
           <button
             type="submit"
             disabled={loadingLookup}
-            className="h-9 px-4 rounded-xl bg-[#0083FE] text-white text-xs font-bold inline-flex items-center gap-1.5"
+            className="h-9 px-4 rounded-[var(--radius-buttons)] bg-[var(--store-accent,var(--color-primary))] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:brightness-110 transition-[filter]"
           >
             <Search className="w-3.5 h-3.5" />
             <span>{dict.orders.lookupCta}</span>
@@ -222,12 +208,12 @@ export function StorefrontOrdersModal({
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {lookupError && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">
+            <div className="p-3 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-xs font-semibold">
               {lookupError}
             </div>
           )}
           {actionMsg && (
-            <div className="p-3 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-semibold">
+            <div className="p-3 rounded-[var(--radius-md)] bg-[var(--color-badge-bg)] border border-[var(--color-badge-border)] text-[var(--color-badge-text)] text-xs font-semibold">
               {actionMsg}
             </div>
           )}
@@ -236,12 +222,12 @@ export function StorefrontOrdersModal({
           {trackedLive && (
             <div
               className={`rounded-2xl border p-4 space-y-3 ${
-                isDark ? "bg-[#0083FE]/10 border-[#0083FE]/30" : "bg-blue-50 border-blue-200"
+                isDark ? "bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_10%,transparent)] border-[color-mix(in_srgb,var(--store-accent,#2f5bff)_30%,transparent)]" : "bg-[var(--color-status-blue-bg)] border-[var(--color-primary-light)]"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-black text-[#0083FE]">{trackedLive.orderNumber}</p>
+                  <p className="text-xs font-black text-[var(--store-accent,#2f5bff)]">{trackedLive.orderNumber}</p>
                   <p className="text-[11px] opacity-70">
                     {trackedLive.paymentMethod} · {trackedLive.paymentStatus}
                     {trackedLive.estimatedDelivery ? ` · ${trackedLive.estimatedDelivery}` : ""}
@@ -251,7 +237,7 @@ export function StorefrontOrdersModal({
                   <p className="text-sm font-black">
                     {formatStorefrontPrice(trackedLive.totalAmount, trackedLive.currency, locale)}
                   </p>
-                  <span className="px-2 py-0.5 rounded-md bg-blue-500/20 text-[#0083FE] text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--color-badge-bg)] border border-[var(--color-badge-border)] text-[var(--color-badge-text)] text-[10px] font-semibold">
                     {trackedLive.status}
                   </span>
                 </div>
@@ -261,7 +247,7 @@ export function StorefrontOrdersModal({
                   href={trackedLive.trackingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-[#0083FE] underline"
+                  className="text-xs font-bold text-[var(--store-accent,#2f5bff)] underline"
                 >
                   {isAr ? "تتبع الشحنة عبر شركة الشحن" : "Open Courier Tracking"}
                 </a>
@@ -286,12 +272,12 @@ export function StorefrontOrdersModal({
                 <div
                   key={ord.id}
                   className={`rounded-2xl border p-4 space-y-4 ${
-                    isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-slate-50 border-slate-200"
+                    isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="text-xs font-black text-[#0083FE]">{ord.orderNumber}</p>
+                      <p className="text-xs font-black text-[var(--store-accent,#2f5bff)]">{ord.orderNumber}</p>
                       <p className="text-[11px] opacity-60">
                         {ord.storeName} · {new Date(ord.date).toLocaleDateString()}
                       </p>
@@ -320,10 +306,10 @@ export function StorefrontOrdersModal({
                         <span
                           className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${
                             isCancelled
-                              ? "bg-rose-500/15 text-rose-400"
+                              ? "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
                               : stepIdx === 3
-                                ? "bg-emerald-500/15 text-emerald-400"
-                                : "bg-blue-500/15 text-blue-400"
+                                ? "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                                : "bg-[var(--color-primary)] text-[var(--color-primary-light)]"
                           }`}
                         >
                           {ord.status}
@@ -342,10 +328,10 @@ export function StorefrontOrdersModal({
                             <div
                               className={`w-7 h-7 rounded-full flex items-center justify-center border ${
                                 reached
-                                  ? "bg-[#0083FE] border-[#0083FE] text-white"
+                                  ? "bg-[var(--store-accent,#2f5bff)] border-[var(--store-accent,#2f5bff)] text-white"
                                   : isDark
                                     ? "bg-white/[0.04] border-white/10 text-white/35"
-                                    : "bg-white border-slate-200 text-slate-400"
+                                    : "bg-white border-[var(--color-border)] text-[var(--color-text-muted)]"
                               }`}
                             >
                               {reached && idx < stepIdx ? (
@@ -381,7 +367,7 @@ export function StorefrontOrdersModal({
                       <button
                         type="button"
                         onClick={() => handleServerCancel(ord)}
-                        className="px-3 py-1.5 rounded-lg border border-rose-500/30 text-rose-400 text-[11px] font-bold hover:bg-rose-500/10"
+                        className="px-3 py-1.5 rounded-lg border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-[11px] font-bold hover:bg-[var(--color-status-red-bg)]"
                       >
                         {dict.orders.cancelOrder}
                       </button>
@@ -390,7 +376,7 @@ export function StorefrontOrdersModal({
                       <button
                         type="button"
                         onClick={() => setReturnOrderNumber(ord.orderNumber)}
-                        className="px-3 py-1.5 rounded-lg border border-amber-500/30 text-amber-400 text-[11px] font-bold hover:bg-amber-500/10 inline-flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-lg border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)] text-[11px] font-bold hover:bg-[var(--color-status-amber-bg)] inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" />
                         <span>{dict.orders.requestReturn}</span>
@@ -406,13 +392,13 @@ export function StorefrontOrdersModal({
                         onChange={(e) => setReturnReason(e.target.value)}
                         placeholder={dict.orders.returnReason}
                         className={`flex-1 h-9 px-3 rounded-xl text-xs border ${
-                          isDark ? "bg-white/[0.04] border-white/10 text-white" : "bg-white border-slate-300"
+                          isDark ? "bg-white/[0.04] border-white/10 text-white" : "bg-white border-[var(--color-border)]"
                         }`}
                       />
                       <button
                         type="button"
                         onClick={() => handleReturnSubmit(ord)}
-                        className="h-9 px-4 rounded-xl bg-amber-500 text-black text-xs font-black"
+                        className="h-9 px-4 rounded-xl bg-[var(--color-status-amber-solid)] text-black text-xs font-black"
                       >
                         {dict.orders.requestReturn}
                       </button>

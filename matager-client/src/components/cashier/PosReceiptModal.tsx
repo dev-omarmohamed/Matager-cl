@@ -63,16 +63,16 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
       dir={dir}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
     >
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-[var(--shadow-pop)]">
         {/* Top Action Bar (hidden during print) */}
         <div className="pos-no-print flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-[var(--color-border)] bg-[var(--color-canvas)]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+            <CheckCircle2 className="w-5 h-5 text-[var(--color-status-green)]" />
             <span className="font-semibold text-sm text-[var(--color-text-primary)]">
               {pt.receiptTitle} · {tx.receiptNumber || tx.orderNumber}
             </span>
             {reprintCount > 0 && (
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-medium">
+              <span className="text-[11px] px-2 py-0.5 rounded-full bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)] font-medium">
                 {pt.reprintReceipt} #{reprintCount}
               </span>
             )}
@@ -86,7 +86,7 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
                 onClick={() => setPaperWidth(w)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
                   paperWidth === w
-                    ? "bg-blue-600 text-white border-blue-600"
+                    ? "bg-[var(--color-primary)] text-white border-[var(--color-primary-light)]"
                     : "border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)]"
                 }`}
               >
@@ -105,7 +105,7 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
         </div>
 
         {/* Printable Receipt Area */}
-        <div className="flex-1 overflow-y-auto p-6 flex justify-center bg-slate-200/60 dark:bg-slate-950/70">
+        <div className="flex-1 overflow-y-auto p-6 flex justify-center bg-[var(--color-surface-active)] dark:bg-[color-mix(in_srgb,var(--color-canvas)_70%,transparent)]">
           <div
             id="pos-receipt-print-area"
             data-paper-width={paperWidth}
@@ -119,7 +119,7 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
             }`}
           >
             {/* Header */}
-            <div className="text-center border-b border-dashed border-slate-400 pb-3 mb-3">
+            <div className="text-center border-b border-dashed border-[var(--color-border-hover)] pb-3 mb-3">
               {store.logoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -132,44 +132,44 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
                 {isAr ? store.nameAr || store.name : store.name}
               </div>
               {store.nameAr && store.name && store.nameAr !== store.name && (
-                <div className="text-[11px] text-slate-600">
+                <div className="text-[11px] text-[var(--color-text-secondary)]">
                   {isAr ? store.name : store.nameAr}
                 </div>
               )}
-              {store.address && <div className="text-[11px] text-slate-600 mt-0.5">{store.address}</div>}
-              {store.phone && <div className="text-[11px] text-slate-600">{store.phone}</div>}
+              {store.address && <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">{store.address}</div>}
+              {store.phone && <div className="text-[11px] text-[var(--color-text-secondary)]">{store.phone}</div>}
               {store.taxRegistrationNumber && (
                 <div className="text-[11px] font-medium mt-0.5">
                   {isAr ? "الرقم الضريبي:" : "Tax Reg #:"} {store.taxRegistrationNumber}
                 </div>
               )}
               {(isAr ? cfg.headerAr || cfg.header : cfg.header || cfg.headerAr) && (
-                <div className="text-[11px] text-slate-700 mt-1">
+                <div className="text-[11px] text-[var(--color-text-secondary)] mt-1">
                   {isAr ? cfg.headerAr || cfg.header : cfg.header || cfg.headerAr}
                 </div>
               )}
             </div>
 
             {/* Metadata */}
-            <div className="grid grid-cols-2 gap-y-1 text-[11px] border-b border-dashed border-slate-400 pb-2.5 mb-2.5">
+            <div className="grid grid-cols-2 gap-y-1 text-[11px] border-b border-dashed border-[var(--color-border-hover)] pb-2.5 mb-2.5">
               <div>
-                <span className="text-slate-500">{pt.receiptNumber}: </span>
+                <span className="text-[var(--color-text-muted)]">{pt.receiptNumber}: </span>
                 <span className="font-semibold">{tx.receiptNumber || tx.orderNumber}</span>
               </div>
               <div className="text-end">
                 {new Date(tx.createdAt || Date.now()).toLocaleString(isAr ? "ar-EG" : "en-US")}
               </div>
               <div>
-                <span className="text-slate-500">{pt.cashier}: </span>
+                <span className="text-[var(--color-text-muted)]">{pt.cashier}: </span>
                 <span>{tx.cashierName || "—"}</span>
               </div>
               <div className="text-end">
-                <span className="text-slate-500">{pt.terminal}: </span>
+                <span className="text-[var(--color-text-muted)]">{pt.terminal}: </span>
                 <span>{tx.terminalName || tx.terminalId || "—"}</span>
               </div>
               {tx.customerName && (
                 <div className="col-span-2">
-                  <span className="text-slate-500">{pt.customers}: </span>
+                  <span className="text-[var(--color-text-muted)]">{pt.customers}: </span>
                   <span className="font-medium">{tx.customerName}</span>
                   {tx.customerPhone ? ` (${tx.customerPhone})` : ""}
                 </div>
@@ -177,9 +177,9 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
             </div>
 
             {/* Line Items */}
-            <table className="w-full text-[11px] border-b border-dashed border-slate-400 pb-2 mb-2.5">
+            <table className="w-full text-[11px] border-b border-dashed border-[var(--color-border-hover)] pb-2 mb-2.5">
               <thead>
-                <tr className="border-b border-slate-300 text-slate-600">
+                <tr className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]">
                   <th className="py-1 text-start font-semibold">{isAr ? "الصنف" : "Item"}</th>
                   <th className="py-1 text-center font-semibold">{isAr ? "الكمية" : "Qty"}</th>
                   <th className="py-1 text-end font-semibold">{isAr ? "الإجمالي" : "Total"}</th>
@@ -187,12 +187,12 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
               </thead>
               <tbody>
                 {(tx.items || []).map((item: any, idx: number) => (
-                  <tr key={idx} className="border-b border-slate-100">
+                  <tr key={idx} className="border-b border-[var(--color-border-subtle)]">
                     <td className="py-1.5 pe-1">
                       <div className="font-medium leading-tight">
                         {isAr ? item.nameArSnapshot || item.nameSnapshot : item.nameSnapshot}
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-[var(--color-text-muted)]">
                         {fmt(item.unitPrice)}
                         {item.unitOfMeasure && item.unitOfMeasure !== "piece"
                           ? ` / ${item.unitOfMeasure}`
@@ -208,13 +208,13 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
             </table>
 
             {/* Financial Summary */}
-            <div className="space-y-1 text-[11px] border-b border-dashed border-slate-400 pb-2.5 mb-2.5">
+            <div className="space-y-1 text-[11px] border-b border-dashed border-[var(--color-border-hover)] pb-2.5 mb-2.5">
               <div className="flex justify-between">
                 <span>{pt.subtotal}</span>
                 <span>{fmt(tx.subtotal)}</span>
               </div>
               {Number(tx.discountAmount || 0) > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-[var(--color-status-green)]">
                   <span>{pt.cartDiscount}</span>
                   <span>-{fmt(tx.discountAmount)}</span>
                 </div>
@@ -234,14 +234,14 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
                   <span>{fmt(tx.roundingAdjustment)}</span>
                 </div>
               )}
-              <div className="flex justify-between font-bold text-sm pt-1 border-t border-slate-300">
+              <div className="flex justify-between font-bold text-sm pt-1 border-t border-[var(--color-border)]">
                 <span>{pt.totalPayable}</span>
                 <span>{fmt(tx.totalAmount)}</span>
               </div>
             </div>
 
             {/* Payments */}
-            <div className="space-y-1 text-[11px] border-b border-dashed border-slate-400 pb-2.5 mb-2.5">
+            <div className="space-y-1 text-[11px] border-b border-dashed border-[var(--color-border-hover)] pb-2.5 mb-2.5">
               {(tx.paymentAllocations || [{ method: tx.paymentMethod, amount: tx.totalAmount }]).map(
                 (p: any, i: number) => (
                   <div key={i} className="flex justify-between">
@@ -254,7 +254,7 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
                 ),
               )}
               {Number(tx.amountTendered || 0) > 0 && (
-                <div className="flex justify-between text-slate-600">
+                <div className="flex justify-between text-[var(--color-text-secondary)]">
                   <span>{pt.amountReceived}</span>
                   <span>{fmt(tx.amountTendered)}</span>
                 </div>
@@ -268,13 +268,13 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
             </div>
 
             {/* Footer & Return Policy */}
-            <div className="text-center space-y-1.5 text-[10px] text-slate-600">
+            <div className="text-center space-y-1.5 text-[10px] text-[var(--color-text-secondary)]">
               {(isAr ? cfg.returnPolicyAr || cfg.returnPolicy : cfg.returnPolicy || cfg.returnPolicyAr) && (
                 <p className="leading-snug">
                   {isAr ? cfg.returnPolicyAr || cfg.returnPolicy : cfg.returnPolicy || cfg.returnPolicyAr}
                 </p>
               )}
-              <p className="font-semibold text-slate-800">
+              <p className="font-semibold text-[var(--color-text-primary)]">
                 {isAr ? cfg.footerAr || cfg.footer : cfg.footer || cfg.footerAr}
               </p>
               {cfg.showQrOnReceipt && (
@@ -284,7 +284,7 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
                     format="QR"
                     qrSize={92}
                   />
-                  <div className="font-mono text-[9px] text-slate-500">
+                  <div className="font-mono text-[9px] text-[var(--color-text-muted)]">
                     REF: {tx.orderNumber || tx.id} · MATAGER POS
                   </div>
                 </div>
@@ -309,7 +309,7 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
             <button
               type="button"
               onClick={() => handlePrint(false)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white text-xs font-semibold shadow-sm"
             >
               <Printer className="w-4 h-4" />
               {pt.printReceipt}
@@ -318,7 +318,7 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
               <button
                 type="button"
                 onClick={onNewSale}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-[var(--color-status-green-solid)] hover:brightness-110 text-white text-xs font-semibold"
               >
                 {pt.newSale}
               </button>

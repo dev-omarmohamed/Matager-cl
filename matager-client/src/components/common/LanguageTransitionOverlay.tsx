@@ -23,7 +23,7 @@ export const LanguageTransitionOverlay: React.FC = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22, ease: "easeInOut" }}
-          className="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center bg-[var(--color-canvas)]/40 backdrop-blur-[6px]"
+          className="fixed inset-0 z-[100] pointer-events-none flex items-center justify-center bg-[color-mix(in_srgb,var(--color-canvas)_40%,transparent)] backdrop-blur-[6px]"
           aria-hidden="true"
         >
           {/* Subtle Ambient Radial Pulse */}
@@ -47,7 +47,7 @@ export const LanguageTransitionOverlay: React.FC = () => {
                 "0 20px 45px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--color-border-subtle)",
             }}
           >
-            <div className="w-7 h-7 rounded-full bg-[var(--color-accent-violet)]/15 border border-[var(--color-accent-violet)]/30 flex items-center justify-center text-[var(--color-accent-violet)] animate-spin" style={{ animationDuration: "1.8s" }}>
+            <div className="w-7 h-7 rounded-full bg-[color-mix(in_srgb,var(--color-accent-violet)_15%,transparent)] border border-[color-mix(in_srgb,var(--color-accent-violet)_30%,transparent)] flex items-center justify-center text-[var(--color-accent-violet)] animate-spin" style={{ animationDuration: "1.8s" }}>
               <Globe className="w-4 h-4" />
             </div>
 

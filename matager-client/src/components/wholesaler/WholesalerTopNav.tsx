@@ -14,6 +14,11 @@ interface WholesalerTopNavProps {
   status?: "active" | "pending" | "suspended";
 }
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--color-primary-light)_55%,transparent)]";
+
+const iconBtn = `w-8 h-8 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] transition-[background-color,border-color,color] duration-150 flex items-center justify-center text-xs ${focusRing}`;
+
 export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({
   wholesaler,
   wholesalerName,
@@ -35,33 +40,33 @@ export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({
   const status = statusProp || wholesaler?.profile.status || "active";
 
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-xl bg-[var(--color-canvas)]/85 border-b border-[var(--color-border-subtle)] transition-colors duration-200">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 backdrop-blur-xl bg-[color-mix(in_srgb,var(--color-canvas)_88%,transparent)] border-b border-[var(--color-border)]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Left: Breadcrumbs */}
         <div className="flex items-center gap-3 shrink-0">
           <a
             href="/"
-            className="flex items-center gap-2 hover:opacity-90 transition-opacity"
+            className={`flex items-center gap-2 hover:opacity-90 transition-opacity rounded-md ${focusRing}`}
             aria-label="Matager Home"
           >
             <MatagerLogo size="md" showWordmark={true} />
           </a>
 
           <span
-            className="h-4 w-px bg-[var(--color-border-subtle)] hidden sm:inline-block"
+            className="h-4 w-px bg-[var(--color-border)] hidden sm:inline-block"
             aria-hidden="true"
           />
 
-          <div className="flex items-center gap-2 text-xs font-heading">
+          <div className="flex items-center gap-2 text-xs font-ui">
             <span className="text-[var(--color-text-muted)] hidden sm:inline">
               Matager
             </span>
-            <i className="bi bi-chevron-right text-[10px] text-[var(--color-text-muted)] rtl:rotate-180 hidden sm:inline" />
-            <span className="text-[var(--color-text-secondary)] font-semibold hidden md:inline">
+            <i className="bi bi-chevron-right text-[10px] text-[var(--color-text-dim)] rtl:rotate-180 hidden sm:inline" />
+            <span className="text-[var(--color-text-secondary)] font-medium hidden md:inline">
               {t.wholesaler.consoleTitle}
             </span>
-            <i className="bi bi-chevron-right text-[10px] text-[var(--color-text-muted)] rtl:rotate-180 hidden md:inline" />
-            <span className="text-[var(--color-text-primary)] font-bold max-w-[180px] sm:max-w-[260px] truncate">
+            <i className="bi bi-chevron-right text-[10px] text-[var(--color-text-dim)] rtl:rotate-180 hidden md:inline" />
+            <span className="text-[var(--color-text-primary)] font-semibold max-w-[180px] sm:max-w-[260px] truncate">
               {name}
             </span>
           </div>
@@ -77,7 +82,7 @@ export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({
           <button
             type="button"
             onClick={toggleLocale}
-            className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-all flex items-center gap-1.5 font-ui"
+            className={`px-2.5 py-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] transition-[background-color,border-color,color] duration-150 flex items-center gap-1.5 font-ui ${focusRing}`}
             aria-label={t.nav.switchLang}
           >
             <i className="bi bi-translate text-xs text-[var(--color-primary-light)]" />
@@ -88,7 +93,7 @@ export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({
           <button
             type="button"
             onClick={toggleTheme}
-            className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-all flex items-center justify-center text-xs"
+            className={iconBtn}
             aria-label={t.nav.switchTheme}
           >
             {theme === "dark" ? (
@@ -99,15 +104,15 @@ export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({
           </button>
 
           {/* Avatar Chip */}
-          <div className="flex items-center gap-2 pl-1 rtl:pl-0 rtl:pr-1">
+          <div className="flex items-center gap-2 ps-1">
             <div className="relative">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[var(--color-primary-dark)] to-[var(--color-primary-light)] flex items-center justify-center text-[11px] font-bold text-white shadow-sm font-ui">
+              <div className="w-8 h-8 rounded-md bg-[var(--color-surface-elevated)] border border-[var(--color-border)] flex items-center justify-center text-[11px] font-mono font-semibold text-[var(--color-text-primary)]">
                 {name.slice(0, 2).toUpperCase()}
               </div>
-              <span className="absolute -bottom-0.5 -right-0.5 rtl:-right-auto rtl:-left-0.5 w-2.5 h-2.5 rounded-full bg-[var(--color-status-green)] border-2 border-[var(--color-canvas)]" />
+              <span className="absolute -bottom-0.5 -end-0.5 w-2 h-2 rounded-full bg-[var(--color-status-green)] border-2 border-[var(--color-canvas)]" />
             </div>
             <div className="hidden xl:flex flex-col leading-none">
-              <span className="text-xs font-bold font-ui text-[var(--color-text-primary)]">
+              <span className="text-xs font-semibold font-ui text-[var(--color-text-primary)]">
                 {name}
               </span>
               <span className="text-[10px] font-subtitle text-[var(--color-text-muted)] mt-0.5">
@@ -122,7 +127,7 @@ export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({
               await logout();
               window.location.href = "/landing";
             }}
-            className="px-2.5 py-1.5 rounded-lg bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] hover:opacity-90 transition-opacity flex items-center gap-1.5 text-[11px] font-bold"
+            className={`px-2.5 py-1.5 rounded-md bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] hover:brightness-110 transition-[filter] flex items-center gap-1.5 text-[11px] font-semibold ${focusRing}`}
             aria-label={isAr ? "تسجيل الخروج" : "Sign Out"}
           >
             <i className="bi bi-box-arrow-right text-xs" />
@@ -133,4 +138,3 @@ export const WholesalerTopNav: React.FC<WholesalerTopNavProps> = ({
     </header>
   );
 };
-

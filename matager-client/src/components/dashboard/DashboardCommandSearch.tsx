@@ -53,10 +53,10 @@ const ICON_TONES: Record<SearchResultItem["kind"], string> = {
   product: "text-[var(--color-status-purple)] bg-[var(--color-status-purple-bg)]",
   customer: "text-[var(--color-status-green)] bg-[var(--color-status-green-bg)]",
   discount: "text-[var(--color-status-amber)] bg-[var(--color-status-amber-bg)]",
-  pos: "text-[var(--color-primary-light)] bg-[var(--color-primary-light)]/10",
+  pos: "text-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)]",
   team: "text-[var(--color-status-blue)] bg-[var(--color-status-blue-bg)]",
   section: "text-[var(--color-text-secondary)] bg-[var(--color-surface-elevated)]",
-  action: "text-[var(--color-primary-light)] bg-[var(--color-primary-light)]/10",
+  action: "text-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)]",
 };
 
 const HighlightText: React.FC<{ text: string; query: string }> = ({ text, query }) => {
@@ -68,7 +68,7 @@ const HighlightText: React.FC<{ text: string; query: string }> = ({ text, query 
         seg.match ? (
           <mark
             key={i}
-            className="bg-[var(--color-primary-light)]/20 text-[var(--color-primary-light)] font-bold rounded-[3px] px-0.5"
+            className="bg-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)] text-[var(--color-primary-light)] font-bold rounded-[3px] px-0.5"
           >
             {seg.text}
           </mark>
@@ -630,7 +630,7 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-150"
+        className="fixed inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm transition-opacity duration-150"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -638,11 +638,11 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
       {/* Palette Surface */}
       <div
         onKeyDown={handleKeyDown}
-        className="relative z-10 w-full max-w-2xl rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-2xl overflow-hidden flex flex-col max-h-[82vh] animate-in fade-in zoom-in-95 duration-150"
+        className="relative z-10 w-full max-w-2xl rounded-[var(--radius-panel)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-pop)] overflow-hidden flex flex-col max-h-[82vh] animate-in fade-in zoom-in-95 duration-150"
       >
         {/* Search Input Header */}
-        <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-[var(--color-border-subtle)] bg-[var(--color-canvas)]/60">
-          <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)]">
+        <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-canvas)_60%,transparent)]">
+          <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)]">
             <i
               className={`bi ${loading ? "bi-arrow-repeat animate-spin" : "bi-search"} text-sm`}
               aria-hidden="true"
@@ -712,7 +712,7 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
                   active
                     ? "bg-[var(--color-primary-light)] text-white shadow-sm"
                     : dimmed
-                      ? "text-[var(--color-text-muted)]/50 hover:text-[var(--color-text-muted)]"
+                      ? "text-[color-mix(in_srgb,var(--color-text-muted)_50%,transparent)] hover:text-[var(--color-text-muted)]"
                       : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)]"
                 }`}
               >
@@ -765,7 +765,7 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-primary-light)]/50 transition-colors ${focusRing}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] transition-colors ${focusRing}`}
                   >
                     <i className="bi bi-clock-history text-[10px] text-[var(--color-text-muted)]" aria-hidden="true" />
                     <span className="max-w-[180px] truncate">{term}</span>
@@ -810,8 +810,8 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
                           onClick={() => handleSelect(item, false)}
                           className={`group w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl cursor-pointer transition-colors ${
                             isActive
-                              ? "bg-[var(--color-primary-light)]/12 ring-1 ring-[var(--color-primary-light)]/35"
-                              : "hover:bg-[var(--color-surface-elevated)]/70"
+                              ? "bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--color-primary-light)_35%,transparent)]"
+                              : "hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_70%,transparent)]"
                           }`}
                         >
                           {/* Thumbnail or Icon */}
@@ -876,7 +876,7 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
                               className={`bi ${isRtl ? "bi-arrow-left-short" : "bi-arrow-right-short"} text-base transition-transform ${
                                 isActive
                                   ? "text-[var(--color-primary-light)] translate-x-0"
-                                  : "text-[var(--color-text-muted)]/50"
+                                  : "text-[color-mix(in_srgb,var(--color-text-muted)_50%,transparent)]"
                               }`}
                               aria-hidden="true"
                             />
@@ -890,7 +890,7 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
             ))
           ) : (
             <div className="py-10 px-4 text-center">
-              <span className="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
+              <span className="w-11 h-11 mx-auto mb-3 rounded-[var(--radius-cards)] flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
                 <i className="bi bi-search text-lg" aria-hidden="true" />
               </span>
               <p className="text-sm font-bold text-[var(--color-text-primary)]">
@@ -923,7 +923,7 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
               <button
                 type="button"
                 onClick={applyQueryAsFilter}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-[var(--color-primary-light)] bg-[var(--color-primary-light)]/8 hover:bg-[var(--color-primary-light)]/15 transition-colors ${focusRing}`}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_8%,transparent)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] transition-colors ${focusRing}`}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <i className="bi bi-funnel-fill text-xs shrink-0" aria-hidden="true" />
@@ -943,7 +943,7 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
         </div>
 
         {/* Footer Keyboard Hints */}
-        <div className="px-4 py-2.5 border-t border-[var(--color-border-subtle)] bg-[var(--color-canvas)]/70 flex items-center justify-between gap-3 text-[10px] text-[var(--color-text-muted)]">
+        <div className="px-4 py-2.5 border-t border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-canvas)_70%,transparent)] flex items-center justify-between gap-3 text-[10px] text-[var(--color-text-muted)]">
           <div className="hidden sm:flex items-center gap-3.5">
             <span className="inline-flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 rounded bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] font-mono">

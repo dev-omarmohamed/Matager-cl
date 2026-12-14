@@ -130,7 +130,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
       {/* Header bar that serves as toggle */}
       <div className="p-4 sm:p-5 flex items-center justify-between gap-4 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface)]">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center font-bold text-sm">
+          <div className="w-8 h-8 rounded-lg bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-primary)] flex items-center justify-center font-bold text-sm">
             <i className="bi bi-plus-circle" />
           </div>
           <div>
@@ -154,7 +154,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
 
       {/* Collapsible Drawer Content */}
       <div className="max-h-0 peer-checked/drawer:max-h-[2000px] transition-all duration-500 ease-in-out overflow-hidden">
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 bg-[var(--color-surface)]/60">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 bg-[color-mix(in_srgb,var(--color-surface)_60%,transparent)]">
           {error && (
             <div className="p-3 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-xs text-[var(--color-status-red)] flex items-center gap-2">
               <i className="bi bi-exclamation-triangle" />

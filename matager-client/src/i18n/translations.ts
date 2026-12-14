@@ -1,7 +1,56 @@
-export type Locale = "en" | "ar";
+﻿export type Locale = "en" | "ar";
 export type Direction = "ltr" | "rtl";
 
 export interface TranslationDictionary {
+  designSystem: {
+    title: string;
+    subtitle: string;
+    colorTokens: string;
+    typography: string;
+    controls: string;
+    fields: string;
+    patterns: string;
+    surfaces: string;
+    primaryAction: string;
+    secondaryAction: string;
+    destructiveAction: string;
+    disabledAction: string;
+    searchPlaceholder: string;
+    success: string;
+    attention: string;
+    issue: string;
+    emptyState: string;
+    emptyStateBody: string;
+    retry: string;
+    english: string;
+    arabic: string;
+    sampleNavigation: string;
+    sampleNavigationBody: string;
+    themeInstruction: string;
+    copied: string;
+    previewAction: string;
+    product: string;
+    order: string;
+    sku: string;
+    stock: string;
+    status: string;
+    productsTab: string;
+    ordersTab: string;
+    customers: string;
+    connected: string;
+    foundationVersion: string;
+    inStock: string;
+    lowStock: string;
+    outOfStock: string;
+    noMatches: string;
+    sampleMode: string;
+  };
+  platform: {
+    heading: string;
+    description: string;
+    demoNotice: string;
+    modules: Array<{ title: string; description: string; action: string }>;
+  };
   meta: {
     title: string;
     description: string;
@@ -342,8 +391,62 @@ export interface TranslationDictionary {
 
 export const translations: Record<Locale, TranslationDictionary> = {
   en: {
+    designSystem: {
+      title: "Matager design system",
+      subtitle: "A shared visual language for commerce operations, customer shopping and platform governance.",
+      colorTokens: "Color tokens",
+      typography: "Type scale",
+      controls: "Actions and states",
+      fields: "Form fields",
+      patterns: "Interface patterns",
+      surfaces: "Surface hierarchy",
+      primaryAction: "Create product",
+      secondaryAction: "View report",
+      destructiveAction: "Archive item",
+      disabledAction: "Unavailable",
+      searchPlaceholder: "Search products, orders, customers…",
+      success: "Payment captured",
+      attention: "Stock needs review",
+      issue: "Could not load results",
+      emptyState: "No products yet",
+      emptyStateBody: "Add a product to start building your catalog.",
+      retry: "Try again",
+      english: "English · left to right",
+      arabic: "العربية · من اليمين إلى اليسار",
+      sampleNavigation: "Operational navigation",
+      sampleNavigationBody: "Active location, grouped destinations and status cues stay consistent across themes.",
+      themeInstruction: "Use the theme control to review both light and dark surfaces.",
+      copied: "Token name copied",
+      previewAction: "Design preview only · no business data changed",
+      product: "Product",
+      order: "Order",
+      sku: "SKU",
+      stock: "Stock",
+      status: "Status",
+      productsTab: "Products",
+      ordersTab: "Orders",
+      customers: "Customers",
+      connected: "CONNECTED",
+      foundationVersion: "Product foundation · v2",
+      inStock: "In stock",
+      lowStock: "Low stock",
+      outOfStock: "Out of stock",
+      noMatches: "No matching products",
+      sampleMode: "Sample UI data",
+    },
+    platform: {
+      heading: "One commerce workspace, four connected surfaces",
+      description: "Explore the product areas available in Matager. Each surface supports a different part of the commerce workflow.",
+      demoNotice: "Illustrative product preview. The figures shown are sample data and are not live merchant activity.",
+      modules: [
+        { title: "Merchant workspace", description: "Manage products, inventory, orders, customers, finance and reports from your business workspace.", action: "Explore merchant tools" },
+        { title: "Point of sale", description: "Search products, manage a cart, process checkout, and work with shifts and returns.", action: "See POS" },
+        { title: "Customer storefront", description: "Publish a store catalog with product pages, customer accounts and order tracking.", action: "Browse storefront" },
+        { title: "Wholesale marketplace", description: "Browse wholesale products and suppliers, place orders, or send requests for quotation.", action: "Explore wholesale" },
+      ],
+    },
     meta: {
-      title: "Matager — Next Generation of Commerce",
+      title: "Matager — Commerce operations for your business",
       description:
         "The unified ecommerce ecosystem. Multi-vendor marketplaces, instant payments, autonomous logistics, and real-time telemetry — all through one dark-terminal workspace.",
     },
@@ -355,19 +458,18 @@ export const translations: Record<Locale, TranslationDictionary> = {
       metrics: "Telemetry",
       integrations: "Connectors",
       signIn: "Log in",
-      getStarted: "Start free",
+      getStarted: "Create your account",
       customerStore: "Storefront Demo",
       langToggle: "العربية",
     },
     hero: {
-      pillBadge: "New: Matager Engine 2.0 • Real-time Multi-Vendor Core",
+      pillBadge: "Commerce operations, connected",
       brand: "Matager",
-      tagline: "Next Generation of Commerce",
-      supporting:
-        "The dark-terminal command center for modern commerce. Unify multi-vendor storefronts, lightning payments, autonomous logistics, and deep operational telemetry into a single connected platform.",
-      primaryCta: "Start free",
+      tagline: "Run your business with clarity.",
+      supporting: "Manage your catalog, inventory, orders and customers, with dedicated experiences for in-person sales, online shopping and wholesale workflows.",
+      primaryCta: "Create your account",
       secondaryCta: "Download app",
-      trustLine: "Powering 850+ high-velocity enterprise merchants across 24 global markets",
+      trustLine: "Built for the everyday work of commerce businesses.",
       terminalTab1: "Global Telemetry",
       terminalTab2: "Vendor Ledger",
       terminalTab3: "Real-time POS",
@@ -476,18 +578,18 @@ export const translations: Record<Locale, TranslationDictionary> = {
       heading: "Native connectivity to your existing commercial stack.",
       subhead:
         "Seamlessly bridge payment rails, global freight carriers, ERP backbones, and accounting ledgers with zero custom middleware.",
-      ctaButton: "Explore all 750+ integrations",
+      ctaButton: "Explore the platform",
     },
     finalCta: {
-      heading: "Ready to command the next generation of commerce?",
+      heading: "Bring your daily commerce work together.",
       subhead:
-        "Deploy your high-velocity storefront, connect your vendors, and experience the dark observatory terminal designed for serious operators.",
-      primaryButton: "Start free now",
+        "Create an account to explore the merchant workspace, point of sale, storefront and wholesale tools.",
+      primaryButton: "Create your account",
       secondaryButton: "Download app",
-      noCardRequired: "No credit card required • Production sandbox ready in 90 seconds",
+      noCardRequired: "استكشف المنصة وتعرّف على خيارات الاشتراك الحالية.",
     },
     footer: {
-      tagline: "The unified multi-vendor commerce OS & telemetry terminal.",
+      tagline: "Commerce operations, connected.",
       ownerPortal: "Owner Portal",
       staffPortal: "Staff Terminal",
       customerStore: "Customer Storefront",
@@ -703,6 +805,60 @@ export const translations: Record<Locale, TranslationDictionary> = {
     },
   },
   ar: {
+    designSystem: {
+      title: "نظام تصميم متاجر",
+      subtitle: "لغة بصرية موحدة لإدارة التجارة وتجربة التسوق وإدارة المنصة.",
+      colorTokens: "ألوان النظام",
+      typography: "مقياس الخطوط",
+      controls: "الإجراءات والحالات",
+      fields: "حقول النماذج",
+      patterns: "أنماط الواجهة",
+      surfaces: "مستويات الأسطح",
+      primaryAction: "إنشاء منتج",
+      secondaryAction: "عرض التقرير",
+      destructiveAction: "أرشفة العنصر",
+      disabledAction: "غير متاح",
+      searchPlaceholder: "ابحث عن المنتجات والطلبات والعملاء…",
+      success: "تم تحصيل الدفعة",
+      attention: "يحتاج المخزون إلى مراجعة",
+      issue: "تعذر تحميل النتائج",
+      emptyState: "لا توجد منتجات بعد",
+      emptyStateBody: "أضف منتجًا لبدء إنشاء كتالوجك.",
+      retry: "حاول مرة أخرى",
+      english: "English · من اليسار إلى اليمين",
+      arabic: "العربية · من اليمين إلى اليسار",
+      sampleNavigation: "التنقل التشغيلي",
+      sampleNavigationBody: "يحافظ الموقع النشط والأقسام وإشارات الحالة على اتساقها في المظهرين.",
+      themeInstruction: "استخدم زر المظهر لمراجعة الأسطح الفاتحة والداكنة.",
+      copied: "تم نسخ اسم الرمز",
+      previewAction: "معاينة تصميم فقط · لم تتغير بيانات العمل",
+      product: "المنتج",
+      order: "الطلب",
+      sku: "رمز المنتج",
+      stock: "المخزون",
+      status: "الحالة",
+      productsTab: "المنتجات",
+      ordersTab: "الطلبات",
+      customers: "العملاء",
+      connected: "متصل",
+      foundationVersion: "أساس المنتج · الإصدار ٢",
+      inStock: "متوفر",
+      lowStock: "مخزون منخفض",
+      outOfStock: "غير متوفر",
+      noMatches: "لا توجد منتجات مطابقة",
+      sampleMode: "بيانات واجهة تجريبية",
+    },
+    platform: {
+      heading: "مساحة تجارة واحدة بأربع واجهات مترابطة",
+      description: "تعرّف على أقسام متاجر المتاحة، حيث تخدم كل واجهة جانبًا مختلفًا من عمليات التجارة.",
+      demoNotice: "معاينة توضيحية للمنتج. الأرقام المعروضة بيانات تجريبية وليست نشاطًا مباشرًا للتجار.",
+      modules: [
+        { title: "مساحة التاجر", description: "إدارة المنتجات والمخزون والطلبات والعملاء والماليات والتقارير من مساحة عمل واحدة.", action: "استكشف أدوات التاجر" },
+        { title: "نقاط البيع", description: "ابحث عن المنتجات، وأدر سلة البيع، وأكمل الدفع، وتابع الورديات والمرتجعات.", action: "تعرّف على نقاط البيع" },
+        { title: "متجر العملاء", description: "اعرض منتجات متجرك مع صفحات المنتجات وحسابات العملاء وتتبع الطلبات.", action: "تصفح المتجر" },
+        { title: "سوق الجملة", description: "تصفح منتجات وموردي الجملة، وأنشئ الطلبات أو أرسل طلبات عروض الأسعار.", action: "استكشف سوق الجملة" },
+      ],
+    },
     meta: {
       title: "متاجر — الجيل القادم من منصات التجارة الإلكترونية",
       description:
@@ -716,19 +872,18 @@ export const translations: Record<Locale, TranslationDictionary> = {
       metrics: "المؤشرات الحية",
       integrations: "الربط التقني",
       signIn: "تسجيل الدخول",
-      getStarted: "ابدأ مجاناً",
+      getStarted: "إنشاء حساب",
       customerStore: "متجر العملاء",
       langToggle: "English",
     },
     hero: {
-      pillBadge: "جديد: محرك متاجر 2.0 • قلب رقمي فائق السرعة للأسواق المتعددة",
+      pillBadge: "عمليات تجارة مترابطة",
       brand: "متاجر",
-      tagline: "الجيل القادم من التجارة",
-      supporting:
-        "مركز القيادة والتحكم المتقدم للتجارة العصرية. وحّد واجهات المتاجر متعددة البائعين، وبوابات الدفع اللحظية، والخدمات اللوجستية الذكية، والمؤشرات التشغيلية الفورية في منصة متكاملة وواحدة.",
-      primaryCta: "ابدأ مجاناً",
+      tagline: "عمليات تجارة مترابطة.",
+      supporting: "أدر الكتالوج والمخزون والطلبات والعملاء، مع تجارب مخصصة للبيع المباشر والتسوق عبر الإنترنت وعمليات البيع بالجملة.",
+      primaryCta: "إنشاء حساب",
       secondaryCta: "تحميل التطبيق",
-      trustLine: "يدعم أكثر من 850 علامة تجارية رائدة وأسواق كبرى في 24 دولة",
+      trustLine: "مصمم لتلبية احتياجات الأعمال التجارية اليومية.",
       terminalTab1: "المؤشرات العالمية",
       terminalTab2: "دفتر حسابات التجار",
       terminalTab3: "نقاط البيع الفورية",
@@ -837,18 +992,18 @@ export const translations: Record<Locale, TranslationDictionary> = {
       heading: "ربط سلس ومباشر مع منظومتك التجارية الحالية.",
       subhead:
         "وصّل بوابات الدفع، وشركات الشحن العالمية، وأنظمة تخطيط الموارد (ERP)، ودفاتر المحاسبة دون الحاجة لكتابة برمجيات وسيطة معقدة.",
-      ctaButton: "استعرض كافة الروابط التقنية (+750 خدمة)",
+      ctaButton: "استكشف المنصة",
     },
     finalCta: {
-      heading: "هل أنت مستعد لقيادة الجيل القادم من التجارة؟",
+      heading: "اجمع عمليات تجارتك اليومية في مساحة واحدة.",
       subhead:
-        "أطلق متجرك المتقدم، واربط شبكة تجارك، واكتشف منصة المراقبة والتحكم المصممة لقادة التجارة الجادين.",
-      primaryButton: "ابدأ الآن مجاناً",
+        "أنشئ حساباً لاستكشاف مساحة التاجر ونقاط البيع والمتجر الإلكتروني وأدوات البيع بالجملة.",
+      primaryButton: "إنشاء حساب",
       secondaryButton: "تحميل التطبيق",
-      noCardRequired: "لا تتطلب بطاقة ائتمان • بيئة تجريبية كاملة جاهزة خلال 90 ثانية",
+      noCardRequired: "استكشف المنصة وتعرّف على خيارات الاشتراك الحالية.",
     },
     footer: {
-      tagline: "نظام تشغيل التجارة متعددة المتاجر وشاشة المؤشرات التشغيلية الموحدة.",
+      tagline: "عمليات تجارة مترابطة.",
       ownerPortal: "بوابة المالك",
       staffPortal: "بوابة الموظفين",
       customerStore: "متجر العملاء",
@@ -1064,3 +1219,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
     },
   },
 };
+
+
+
+

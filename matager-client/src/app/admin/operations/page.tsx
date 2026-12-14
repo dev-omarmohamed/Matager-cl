@@ -132,14 +132,14 @@ export default function AdminOperationsPage() {
             <button
               type="button"
               onClick={() => setTicketModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary)] text-white px-3.5 py-2 text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5" /> {tr("New Ticket", "تذكرة جديدة")}
             </button>
             <button
               type="button"
               onClick={() => setNotifModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12] px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold"
             >
               <Bell className="w-3.5 h-3.5" /> {tr("Send Broadcast", "إرسال إشعار")}
             </button>
@@ -148,7 +148,7 @@ export default function AdminOperationsPage() {
       />
 
       {notice ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="mb-4 rounded-xl border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-4 py-3 text-xs font-semibold text-[var(--color-status-green)]">
           {notice}
         </div>
       ) : null}
@@ -167,8 +167,8 @@ export default function AdminOperationsPage() {
             onClick={() => setTab(t.id as typeof tab)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
               tab === t.id
-                ? "bg-blue-600 text-white"
-                : "bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10"
+                ? "bg-[var(--color-primary)] text-white"
+                : "bg-white dark:bg-[var(--color-surface)] border border-[var(--color-border)] dark:border-white/10"
             }`}
           >
             {tr(t.en, t.ar)}
@@ -192,8 +192,8 @@ export default function AdminOperationsPage() {
                     onClick={() => setSelectedTicket(t)}
                     className={`w-full text-start p-3 rounded-xl border transition ${
                       selectedTicket?.id === t.id
-                        ? "border-blue-500 bg-blue-50/50 dark:bg-blue-500/10"
-                        : "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"
+                        ? "border-[var(--color-primary-light)] bg-[var(--color-status-blue-bg)] dark:bg-[var(--color-primary)]"
+                        : "border-[var(--color-border)] dark:border-white/10 hover:bg-[var(--color-canvas)] dark:hover:bg-white/5"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -201,7 +201,7 @@ export default function AdminOperationsPage() {
                       <StatusBadge status={t.priority} />
                     </div>
                     <div className="font-semibold truncate">{t.subject}</div>
-                    <div className="flex items-center justify-between mt-1 text-[11px] text-slate-400">
+                    <div className="flex items-center justify-between mt-1 text-[11px] text-[var(--color-text-muted)]">
                       <span>{t.requesterName}</span>
                       <StatusBadge status={t.status} />
                     </div>
@@ -216,10 +216,10 @@ export default function AdminOperationsPage() {
               <AdminEmptyState title={tr("Choose a support ticket to view conversation and reply", "اختر تذكرة لعرض المحادثة والرد")} />
             ) : (
               <div className="space-y-4 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--color-border)] dark:border-white/10">
                   <div>
                     <div className="font-semibold">{selectedTicket.requesterName} ({selectedTicket.requesterEmail})</div>
-                    <div className="text-slate-400">{selectedTicket.category} · {fmtDate(selectedTicket.createdAt, true)}</div>
+                    <div className="text-[var(--color-text-muted)]">{selectedTicket.category} · {fmtDate(selectedTicket.createdAt, true)}</div>
                   </div>
                   <select
                     value={selectedTicket.status}
@@ -228,7 +228,7 @@ export default function AdminOperationsPage() {
                       setSelectedTicket(updated);
                       await load();
                     }}
-                    className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-2.5 py-1.5 font-semibold"
+                    className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-2.5 py-1.5 font-semibold"
                   >
                     {["OPEN", "ASSIGNED", "IN_PROGRESS", "WAITING_MERCHANT", "ESCALATED", "RESOLVED", "CLOSED"].map((st) => (
                       <option key={st} value={st}>{st}</option>
@@ -236,7 +236,7 @@ export default function AdminOperationsPage() {
                   </select>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5">{selectedTicket.description}</div>
+                <div className="p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">{selectedTicket.description}</div>
 
                 <div className="space-y-2 max-h-64 overflow-y-auto">
                   {(selectedTicket.replies || []).map((r) => (
@@ -244,33 +244,33 @@ export default function AdminOperationsPage() {
                       key={r.id}
                       className={`p-3 rounded-xl border ${
                         r.isInternal
-                          ? "border-amber-200 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/10"
-                          : "border-slate-200 dark:border-white/10 bg-white dark:bg-white/5"
+                          ? "border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)]"
+                          : "border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-white/5"
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-bold">{r.authorName} {r.isInternal ? `(${tr("Internal Note", "ملاحظة داخلية")})` : ""}</span>
-                        <span className="text-[10px] text-slate-400">{fmtDate(r.createdAt, true)}</span>
+                        <span className="text-[10px] text-[var(--color-text-muted)]">{fmtDate(r.createdAt, true)}</span>
                       </div>
                       <p>{r.message}</p>
                     </div>
                   ))}
                 </div>
 
-                <form onSubmit={handleReplyTicket} className="space-y-2 pt-2 border-t border-slate-200 dark:border-white/10">
+                <form onSubmit={handleReplyTicket} className="space-y-2 pt-2 border-t border-[var(--color-border)] dark:border-white/10">
                   <textarea
                     rows={2}
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder={tr("Write a reply or private internal note...", "اكتب رداً أو ملاحظة داخلية...")}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                    className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
                   />
                   <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+                    <label className="flex items-center gap-1.5 font-semibold text-[var(--color-status-amber)]">
                       <input type="checkbox" checked={replyInternal} onChange={(e) => setReplyInternal(e.target.checked)} />
                       {tr("Internal Note (hidden from merchant)", "ملاحظة داخلية (مخفية عن التاجر)")}
                     </label>
-                    <button type="submit" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500">
+                    <button type="submit" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]">
                       <Send className="w-3.5 h-3.5" /> {tr("Send", "إرسال")}
                     </button>
                   </div>
@@ -286,10 +286,10 @@ export default function AdminOperationsPage() {
           ) : (
             <div className="space-y-2 text-xs">
               {leads.map((l) => (
-                <div key={String(l.id)} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(l.id)} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{String(l.name || l.businessName || l.companyName || l.id)}</div>
-                    <div className="text-slate-500">{String(l.email || "—")} · {String(l.phone || "—")} · {String(l.type || "LEAD")}</div>
+                    <div className="text-[var(--color-text-muted)]">{String(l.email || "—")} · {String(l.phone || "—")} · {String(l.type || "LEAD")}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={String(l.status || "PENDING")} />
@@ -299,7 +299,7 @@ export default function AdminOperationsPage() {
                         await adminApi.updateLeadRequest(String(l.id), { status: e.target.value });
                         await load();
                       }}
-                      className="rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-black/40 px-2 py-1 font-semibold"
+                      className="rounded-lg border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-black/40 px-2 py-1 font-semibold"
                     >
                       <option value="PENDING">PENDING</option>
                       <option value="CONTACTED">CONTACTED</option>
@@ -319,10 +319,10 @@ export default function AdminOperationsPage() {
           ) : (
             <div className="space-y-2 text-xs">
               {notifications.map((n) => (
-                <div key={String(n.id)} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(n.id)} className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{tr(String(n.titleEn), String(n.titleAr || n.titleEn))}</div>
-                    <div className="text-slate-500">{String(n.category)} · {String(n.deliveredCount ?? 0)}/{String(n.recipientCount ?? 0)} {tr("delivered", "تم التسليم")}</div>
+                    <div className="text-[var(--color-text-muted)]">{String(n.category)} · {String(n.deliveredCount ?? 0)}/{String(n.recipientCount ?? 0)} {tr("delivered", "تم التسليم")}</div>
                   </div>
                   <StatusBadge status={String(n.status || "SENT")} />
                 </div>
@@ -343,12 +343,12 @@ export default function AdminOperationsPage() {
           <AdminCard title={tr("Merchant Health & Onboarding Leaderboard", "متابعة صحة التجار والتفعيل")}>
             <div className="space-y-2 text-xs">
               {successBoard.merchants.map((m) => (
-                <div key={m.storeId} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={m.storeId} className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
-                    <Link href={`/admin/merchants/${m.storeId}`} className="font-bold hover:text-blue-600">
+                    <Link href={`/admin/merchants/${m.storeId}`} className="font-bold hover:text-[var(--color-primary-light)]">
                       {m.storeName}
                     </Link>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[11px] text-[var(--color-text-muted)]">
                       {tr("Onboarding", "التفعيل")}: {m.onboardingPercent}% ({m.onboardingCompleted}/{m.onboardingTotal}) · {m.productsCount} {tr("products", "منتج")} · {m.ordersCount} {tr("orders", "طلب")}
                     </div>
                   </div>
@@ -367,9 +367,9 @@ export default function AdminOperationsPage() {
       <AdminModal open={ticketModalOpen} onClose={() => setTicketModalOpen(false)} title={tr("Create Support Ticket", "إنشاء تذكرة دعم")}>
         <form onSubmit={handleCreateTicket} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">
-            <input required placeholder={tr("Requester Name", "اسم صاحب الطلب")} value={ticketForm.requesterName} onChange={(e) => setTicketForm({ ...ticketForm, requesterName: e.target.value })} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
-            <input required type="email" placeholder={tr("Requester Email", "البريد الإلكتروني")} value={ticketForm.requesterEmail} onChange={(e) => setTicketForm({ ...ticketForm, requesterEmail: e.target.value })} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
-            <select value={ticketForm.category} onChange={(e) => setTicketForm({ ...ticketForm, category: e.target.value })} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2">
+            <input required placeholder={tr("Requester Name", "اسم صاحب الطلب")} value={ticketForm.requesterName} onChange={(e) => setTicketForm({ ...ticketForm, requesterName: e.target.value })} className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
+            <input required type="email" placeholder={tr("Requester Email", "البريد الإلكتروني")} value={ticketForm.requesterEmail} onChange={(e) => setTicketForm({ ...ticketForm, requesterEmail: e.target.value })} className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
+            <select value={ticketForm.category} onChange={(e) => setTicketForm({ ...ticketForm, category: e.target.value })} className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2">
               <option value="PAYMENT">PAYMENT</option>
               <option value="SUBSCRIPTION">SUBSCRIPTION</option>
               <option value="POS">POS</option>
@@ -377,18 +377,18 @@ export default function AdminOperationsPage() {
               <option value="MARKETPLACE">MARKETPLACE</option>
               <option value="TECHNICAL">TECHNICAL</option>
             </select>
-            <select value={ticketForm.priority} onChange={(e) => setTicketForm({ ...ticketForm, priority: e.target.value })} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2">
+            <select value={ticketForm.priority} onChange={(e) => setTicketForm({ ...ticketForm, priority: e.target.value })} className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2">
               <option value="LOW">LOW</option>
               <option value="MEDIUM">MEDIUM</option>
               <option value="HIGH">HIGH</option>
               <option value="CRITICAL">CRITICAL</option>
             </select>
           </div>
-          <input required placeholder={tr("Subject", "الموضوع")} value={ticketForm.subject} onChange={(e) => setTicketForm({ ...ticketForm, subject: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
-          <textarea required rows={3} placeholder={tr("Description", "التفاصيل")} value={ticketForm.description} onChange={(e) => setTicketForm({ ...ticketForm, description: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+          <input required placeholder={tr("Subject", "الموضوع")} value={ticketForm.subject} onChange={(e) => setTicketForm({ ...ticketForm, subject: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
+          <textarea required rows={3} placeholder={tr("Description", "التفاصيل")} value={ticketForm.description} onChange={(e) => setTicketForm({ ...ticketForm, description: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setTicketModalOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">{tr("Create Ticket", "إنشاء التذكرة")}</button>
+            <button type="button" onClick={() => setTicketModalOpen(false)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold">{tr("Create Ticket", "إنشاء التذكرة")}</button>
           </div>
         </form>
       </AdminModal>
@@ -397,14 +397,14 @@ export default function AdminOperationsPage() {
       <AdminModal open={notifModalOpen} onClose={() => setNotifModalOpen(false)} title={tr("Send Bilingual Platform Broadcast", "إرسال إشعار عام ثنائي اللغة")}>
         <form onSubmit={handleSendBroadcast} className="space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3">
-            <input required placeholder={tr("Title (EN)", "العنوان (إنجليزي)")} value={notifForm.titleEn} onChange={(e) => setNotifForm({ ...notifForm, titleEn: e.target.value })} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
-            <input required placeholder={tr("Title (AR)", "العنوان (عربي)")} value={notifForm.titleAr} onChange={(e) => setNotifForm({ ...notifForm, titleAr: e.target.value })} className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <input required placeholder={tr("Title (EN)", "العنوان (إنجليزي)")} value={notifForm.titleEn} onChange={(e) => setNotifForm({ ...notifForm, titleEn: e.target.value })} className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
+            <input required placeholder={tr("Title (AR)", "العنوان (عربي)")} value={notifForm.titleAr} onChange={(e) => setNotifForm({ ...notifForm, titleAr: e.target.value })} className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
-          <textarea required rows={2} placeholder={tr("Message Body (EN)", "النص (إنجليزي)")} value={notifForm.bodyEn} onChange={(e) => setNotifForm({ ...notifForm, bodyEn: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
-          <textarea required rows={2} placeholder={tr("Message Body (AR)", "النص (عربي)")} value={notifForm.bodyAr} onChange={(e) => setNotifForm({ ...notifForm, bodyAr: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+          <textarea required rows={2} placeholder={tr("Message Body (EN)", "النص (إنجليزي)")} value={notifForm.bodyEn} onChange={(e) => setNotifForm({ ...notifForm, bodyEn: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
+          <textarea required rows={2} placeholder={tr("Message Body (AR)", "النص (عربي)")} value={notifForm.bodyAr} onChange={(e) => setNotifForm({ ...notifForm, bodyAr: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setNotifModalOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">{tr("Dispatch Broadcast", "إرسال الإشعار")}</button>
+            <button type="button" onClick={() => setNotifModalOpen(false)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold">{tr("Dispatch Broadcast", "إرسال الإشعار")}</button>
           </div>
         </form>
       </AdminModal>

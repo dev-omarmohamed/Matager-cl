@@ -386,11 +386,11 @@ export function MobilePhoneScannerApp({
 
   return (
     <div
-      className="min-h-screen bg-slate-950 text-white flex flex-col"
+      className="min-h-screen bg-[var(--color-surface-elevated)] text-white flex flex-col"
       dir={isAr ? "rtl" : "ltr"}
     >
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-slate-950/90 backdrop-blur px-4 py-3">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[var(--color-surface-elevated)] backdrop-blur px-4 py-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300">
             <Smartphone className="h-5 w-5" />
@@ -399,7 +399,7 @@ export function MobilePhoneScannerApp({
             <h1 className="text-sm font-bold leading-tight">
               {tr("Matager Wireless Scanner", "ماسح متاجر اللاسلكي")}
             </h1>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[var(--color-text-muted)]">
               {session
                 ? `${session.storeName} · ${session.context}`
                 : tr("Pair your phone with desktop POS", "اربط هاتفك بنقطة البيع على الكمبيوتر")}
@@ -411,8 +411,8 @@ export function MobilePhoneScannerApp({
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium border ${
                 connectionOk
-                  ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
-                  : "border-amber-500/30 bg-amber-500/15 text-amber-300"
+                  ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                  : "border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
               }`}
             >
               {connectionOk ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
@@ -425,8 +425,8 @@ export function MobilePhoneScannerApp({
 
       <main className="flex-1 w-full max-w-md mx-auto p-4 space-y-4">
         {pairingError && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
-            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+          <div className="flex items-start gap-2 rounded-xl border border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] p-3 text-xs text-[var(--color-status-red)]">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[var(--color-status-red)]" />
             <span>{pairingError}</span>
           </div>
         )}
@@ -436,14 +436,14 @@ export function MobilePhoneScannerApp({
           <div className="space-y-4">
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-[var(--color-text-dim)] mb-1">
                   {tr("Device Name", "اسم الجهاز")}
                 </label>
                 <input
                   type="text"
                   value={deviceName}
                   onChange={(e) => setDeviceName(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
                 />
               </div>
 
@@ -468,21 +468,21 @@ export function MobilePhoneScannerApp({
                       <div className="overflow-hidden rounded-xl border border-white/15 bg-black min-h-[220px]">
                         <div id={regionId} className="w-full" />
                       </div>
-                      {cameraError && <p className="text-xs text-amber-300">{cameraError}</p>}
+                      {cameraError && <p className="text-xs text-[var(--color-status-amber)]">{cameraError}</p>}
                       <button
                         type="button"
                         onClick={() => {
                           void stopCamera();
                           setScanMode("IDLE");
                         }}
-                        className="w-full rounded-lg border border-white/15 py-2 text-xs text-slate-300"
+                        className="w-full rounded-lg border border-white/15 py-2 text-xs text-[var(--color-text-dim)]"
                       >
                         {tr("Cancel Camera", "إيقاف الكاميرا")}
                       </button>
                     </div>
                   )}
 
-                  <div className="relative py-1 text-center text-[11px] text-slate-500">
+                  <div className="relative py-1 text-center text-[11px] text-[var(--color-text-muted)]">
                     {tr("OR ENTER 6-CHARACTER CODE", "أو أدخل رمز الاقتران")}
                   </div>
 
@@ -498,12 +498,12 @@ export function MobilePhoneScannerApp({
                       value={pairingCode}
                       onChange={(e) => setPairingCode(e.target.value.toUpperCase())}
                       placeholder="ABC-123"
-                      className="flex-1 rounded-xl border border-white/15 bg-slate-900 px-3 py-2.5 text-center font-mono text-sm tracking-widest uppercase text-white focus:border-indigo-500 focus:outline-none"
+                      className="flex-1 rounded-xl border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2.5 text-center font-mono text-sm tracking-widest uppercase text-white focus:border-indigo-500 focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={!pairingCode.trim()}
-                      className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40 transition"
+                      className="rounded-xl bg-[var(--color-status-green-solid)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-status-green-solid)] disabled:opacity-40 transition"
                     >
                       {tr("Connect", "ربط")}
                     </button>
@@ -512,8 +512,8 @@ export function MobilePhoneScannerApp({
               )}
             </div>
 
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--color-text-muted)]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--color-status-green)]" />
               {tr("Encrypted session-scoped pairing · Works over any network", "اقتران مشفر آمن · يعمل عبر أي شبكة")}
             </div>
           </div>
@@ -524,16 +524,16 @@ export function MobilePhoneScannerApp({
             <div className="rounded-2xl border border-white/15 bg-black overflow-hidden">
               <div id={regionId} className={cameraRunning ? "w-full min-h-[240px]" : "hidden"} />
               {!cameraRunning && (
-                <div className="p-6 text-center space-y-3 bg-slate-900/70">
+                <div className="p-6 text-center space-y-3 bg-[var(--color-surface-elevated)]">
                   {cameraError ? (
                     <>
-                      <CameraOff className="h-9 w-9 text-amber-400 mx-auto" />
-                      <p className="text-xs text-amber-200">{cameraError}</p>
+                      <CameraOff className="h-9 w-9 text-[var(--color-status-amber)] mx-auto" />
+                      <p className="text-xs text-[var(--color-status-amber)]">{cameraError}</p>
                     </>
                   ) : (
                     <>
                       <ScanBarcode className="h-10 w-10 text-indigo-400 mx-auto" />
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs text-[var(--color-text-dim)]">
                         {tr("Tap below to activate your rear camera and start scanning.", "اضغط بالأسفل لتشغيل الكاميرا والبدء بالمسح.")}
                       </p>
                     </>
@@ -557,7 +557,7 @@ export function MobilePhoneScannerApp({
                   <button
                     type="button"
                     onClick={() => void stopCamera()}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-slate-200"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-[var(--color-text-dim)]"
                   >
                     <CameraOff className="h-3.5 w-3.5" />
                     {tr("Pause", "إيقاف مؤقت")}
@@ -567,7 +567,7 @@ export function MobilePhoneScannerApp({
                   <button
                     type="button"
                     onClick={() => void startCamera("PRODUCT_SCAN", (cameraIdx + 1) % cameras.length)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-slate-200"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-[var(--color-text-dim)]"
                   >
                     <SwitchCamera className="h-3.5 w-3.5" />
                     {tr("Flip", "تبديل")}
@@ -579,8 +579,8 @@ export function MobilePhoneScannerApp({
                     onClick={() => void toggleTorch()}
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs ${
                       torchOn
-                        ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
-                        : "border-white/15 bg-white/5 text-slate-200"
+                        ? "border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
+                        : "border-white/15 bg-white/5 text-[var(--color-text-dim)]"
                     }`}
                   >
                     <Flashlight className="h-3.5 w-3.5" />
@@ -596,12 +596,12 @@ export function MobilePhoneScannerApp({
                   className="rounded-lg border border-white/15 bg-white/5 p-2 text-xs"
                   title={tr("Sound", "الصوت")}
                 >
-                  {sound ? <Volume2 className="h-3.5 w-3.5 text-emerald-400" /> : <VolumeX className="h-3.5 w-3.5 text-slate-500" />}
+                  {sound ? <Volume2 className="h-3.5 w-3.5 text-[var(--color-status-green)]" /> : <VolumeX className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />}
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleDisconnect()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-300"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] px-2.5 py-1.5 text-xs text-[var(--color-status-red)]"
                 >
                   <Link2Off className="h-3.5 w-3.5" />
                   {tr("Disconnect", "فصل")}
@@ -614,14 +614,14 @@ export function MobilePhoneScannerApp({
               <div
                 className={`rounded-xl border p-3 flex items-start gap-2.5 ${
                   lastResult.ok
-                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-100"
-                    : "border-amber-500/30 bg-amber-500/10 text-amber-100"
+                    ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                    : "border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
                 }`}
               >
                 {lastResult.ok ? (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-5 w-5 text-[var(--color-status-green)] shrink-0 mt-0.5" />
                 ) : (
-                  <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-5 w-5 text-[var(--color-status-amber)] shrink-0 mt-0.5" />
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold truncate">{lastResult.title}</div>
@@ -643,13 +643,13 @@ export function MobilePhoneScannerApp({
               className="flex gap-2"
             >
               <div className="relative flex-1">
-                <Keyboard className="h-4 w-4 text-slate-500 absolute top-1/2 -translate-y-1/2 start-3" />
+                <Keyboard className="h-4 w-4 text-[var(--color-text-muted)] absolute top-1/2 -translate-y-1/2 start-3" />
                 <input
                   type="text"
                   value={manualInput}
                   onChange={(e) => setManualInput(e.target.value)}
                   placeholder={tr("Type barcode manually...", "أدخل الباركود يدوياً...")}
-                  className="w-full rounded-xl border border-white/15 bg-slate-900 ps-9 pe-3 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-[var(--color-surface-elevated)] ps-9 pe-3 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
                 />
               </div>
               <button
@@ -664,7 +664,7 @@ export function MobilePhoneScannerApp({
             {/* Recent Scans */}
             {recentScans.length > 0 && (
               <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--color-text-muted)]">
                   <span>{tr("Recent Scans Sent to Desktop", "آخر عمليات المسح المرسلة للكمبيوتر")}</span>
                   <span>{recentScans.length}</span>
                 </div>
@@ -673,9 +673,9 @@ export function MobilePhoneScannerApp({
                     <div key={entry.eventId} className="py-1.5 flex items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
                         <div className="font-medium truncate">{entry.label}</div>
-                        <div className="text-[10px] font-mono text-slate-400 truncate">{entry.code}</div>
+                        <div className="text-[10px] font-mono text-[var(--color-text-muted)] truncate">{entry.code}</div>
                       </div>
-                      <span className="text-[10px] text-slate-500 shrink-0">{entry.at}</span>
+                      <span className="text-[10px] text-[var(--color-text-muted)] shrink-0">{entry.at}</span>
                     </div>
                   ))}
                 </div>
@@ -694,7 +694,7 @@ export function MobilePhoneScannerApp({
                       .catch(() => null);
                   }
                 }}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 py-2 text-xs text-amber-200"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] py-2 text-xs text-[var(--color-status-amber)]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 {tr("Tap to Reconnect", "اضغط لإعادة الاتصال")}

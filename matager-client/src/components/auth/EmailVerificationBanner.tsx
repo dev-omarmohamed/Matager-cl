@@ -146,11 +146,11 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
       role="region"
       aria-label={isAr ? "تنبيه تأكيد البريد الإلكتروني" : "Email verification notice"}
       data-testid="email-verification-banner"
-      className={`border-b border-[var(--color-status-amber)]/30 bg-[var(--color-status-amber-bg)]/90 backdrop-blur-sm ${className}`}
+      className={`border-b border-[color-mix(in_srgb,var(--color-status-amber)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-status-amber-bg)_90%,transparent)] backdrop-blur-sm ${className}`}
     >
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-status-amber)]/15 border border-[var(--color-status-amber)]/30 flex items-center justify-center text-[var(--color-status-amber)] shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-[color-mix(in_srgb,var(--color-status-amber)_15%,transparent)] border border-[color-mix(in_srgb,var(--color-status-amber)_30%,transparent)] flex items-center justify-center text-[var(--color-status-amber)] shrink-0">
             <AlertTriangle className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -176,7 +176,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
                 <span
                   className={
                     feedback.tone === "success"
-                      ? "text-emerald-400 font-medium"
+                      ? "text-[var(--color-status-green)] font-medium"
                       : feedback.tone === "error"
                         ? "text-[var(--color-status-red)] font-medium"
                         : "text-[var(--color-text-secondary)]"
@@ -198,7 +198,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
             type="button"
             onClick={handleResend}
             disabled={isResending || cooldown > 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-status-amber)] text-slate-950 hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-status-amber)] text-[var(--color-text-primary)] hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
           >
             <Mail className="w-3.5 h-3.5" />
             <span>
@@ -221,7 +221,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
               href={inbox.url}
               target={inbox.isWebmail ? "_blank" : undefined}
               rel={inbox.isWebmail ? "noopener noreferrer" : undefined}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-primary)] hover:border-[var(--color-primary-light)]/50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-primary)] hover:border-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] transition-colors"
             >
               <span>{openInboxLabel}</span>
               {inbox.isWebmail && <ExternalLink className="w-3 h-3 opacity-80" />}
@@ -237,7 +237,7 @@ export const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = (
             {isChecking ? (
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-status-green)]" />
             )}
             <span>{isAr ? "تحققت، حدّث الحالة" : "I've verified"}</span>
           </button>

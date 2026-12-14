@@ -460,7 +460,7 @@ export const CashierPolicyTab: React.FC = () => {
                   const isOpen = String(sh.status).toUpperCase() === "OPEN";
                   const variance = Number(sh.variance || 0);
                   return (
-                    <tr key={sh.id} className="hover:bg-[var(--color-surface-elevated)]/50">
+                    <tr key={sh.id} className="hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_50%,transparent)]">
                       <td className="px-4 py-2.5">
                         <p className="font-bold text-[var(--color-text-primary)]">
                           {resolveTerminalName(sh.terminalId)}
@@ -532,7 +532,7 @@ export const CashierPolicyTab: React.FC = () => {
 
       {/* ─── Centralized Barcode & Scanner Settings ─── */}
       {scannerCfg && (
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-4">
+        <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className={eyebrow}>

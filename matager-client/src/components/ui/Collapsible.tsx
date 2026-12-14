@@ -29,7 +29,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
 }) => {
   return (
     <div
-      className={`glass-panel rounded-[20px] bg-[var(--color-glass-card-bg)] border border-[var(--color-glass-card-border)] shadow-[var(--shadow-glass-card)] overflow-hidden transition-all duration-200 ${className}`}
+      className={`glass-panel rounded-[10px] bg-[var(--color-glass-card-bg)] border border-[var(--color-glass-card-border)] shadow-[var(--shadow-glass-card)] overflow-hidden transition-all duration-200 ${className}`}
     >
       {/* Pure-CSS Checkbox Tracker */}
       <input
@@ -70,7 +70,7 @@ export const Collapsible: React.FC<CollapsibleProps> = ({
 
       {/* Pure-CSS Animated Drawer */}
       <div
-        className={`max-h-0 overflow-hidden transition-all duration-500 ease-in-out peer-checked/${peerName}:max-h-[1400px] bg-white/[0.01]`}
+        className={`max-h-0 overflow-hidden transition-[max-height] duration-250 ease-out peer-checked/${peerName}:max-h-[1400px] bg-[color-mix(in_srgb,var(--color-surface-elevated)_45%,transparent)]`}
       >
         {children}
       </div>

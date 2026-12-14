@@ -51,7 +51,7 @@ export function ReportCenterProvider({
             if (e.target === e.currentTarget) closeReportCenter();
           }}
         >
-          <div className="w-full max-w-[1220px] max-h-[94vh] overflow-y-auto rounded-2xl bg-[var(--color-canvas)] border border-[var(--color-border)] shadow-2xl p-3 sm:p-5">
+          <div className="w-full max-w-[1220px] max-h-[94vh] overflow-y-auto rounded-2xl bg-[var(--color-canvas)] border border-[var(--color-border)] shadow-[var(--shadow-pop)] p-3 sm:p-5">
             <ReportStudio
               storeId={storeId}
               preset={preset}

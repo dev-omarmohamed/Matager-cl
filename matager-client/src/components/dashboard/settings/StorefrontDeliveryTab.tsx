@@ -44,7 +44,7 @@ export const StorefrontDeliveryTab: React.FC = () => {
   const [universalCart, setUniversalCart] = useState(true);
   const [domain, setDomain] = useState("");
   const [theme, setTheme] = useState("midnight");
-  const [brandColor, setBrandColor] = useState("#0083FE");
+  const [brandColor, setBrandColor] = useState("#0c6158");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [announcementEnabled, setAnnouncementEnabled] = useState(false);
   const [announcementEn, setAnnouncementEn] = useState("");
@@ -222,9 +222,9 @@ export const StorefrontDeliveryTab: React.FC = () => {
   ];
 
   const themes = [
-    { id: "midnight", name: "Midnight Zero-Gravity", desc: tr("Obsidian dark glass with electric blue accents", "زجاج داكن مع لمسات زرقاء"), badge: "Default", bg: "bg-neutral-900" },
-    { id: "crystal", name: "Crystal Light", desc: tr("Clean daylight surface with crisp contrast", "واجهة فاتحة نظيفة بتباين عالٍ"), badge: tr("Free", "مجاني"), bg: "bg-slate-800" },
-    { id: "boutique", name: "Boutique Luxury", desc: tr("Warm editorial serif aesthetic", "تصميم فاخر بلمسات ذهبية"), badge: "Pro", bg: "bg-neutral-950" },
+    { id: "midnight", name: "Midnight Zero-Gravity", desc: tr("Obsidian dark glass with electric blue accents", "زجاج داكن مع لمسات زرقاء"), badge: "Default", bg: "bg-[var(--color-surface-elevated)]" },
+    { id: "crystal", name: "Crystal Light", desc: tr("Clean daylight surface with crisp contrast", "واجهة فاتحة نظيفة بتباين عالٍ"), badge: tr("Free", "مجاني"), bg: "bg-[var(--color-surface-elevated)]" },
+    { id: "boutique", name: "Boutique Luxury", desc: tr("Warm editorial serif aesthetic", "تصميم فاخر بلمسات ذهبية"), badge: "Pro", bg: "bg-[var(--color-surface-elevated)]" },
   ];
 
   return (
@@ -439,9 +439,9 @@ export const StorefrontDeliveryTab: React.FC = () => {
             </p>
             {(
               [
-                ["bosta", "BS", "bg-orange-500/20 text-orange-500", "Bosta", tr("Next-day domestic Egypt courier", "شحن محلي سريع داخل مصر")],
-                ["aramex", "AR", "bg-red-500/20 text-red-500", "Aramex", tr("Domestic & MENA regional express", "شحن محلي وإقليمي للشرق الأوسط")],
-                ["dhl", "DH", "bg-amber-500/20 text-amber-500", "DHL Express", tr("International priority shipping", "شحن دولي سريع")],
+                ["bosta", "BS", "bg-[var(--color-status-orange-bg)] text-[var(--color-status-orange)]", "Bosta", tr("Next-day domestic Egypt courier", "شحن محلي سريع داخل مصر")],
+                ["aramex", "AR", "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]", "Aramex", tr("Domestic & MENA regional express", "شحن محلي وإقليمي للشرق الأوسط")],
+                ["dhl", "DH", "bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]", "DHL Express", tr("International priority shipping", "شحن دولي سريع")],
               ] as const
             ).map(([key, code, tone, title, desc]) => (
               <div

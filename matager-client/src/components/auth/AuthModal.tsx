@@ -944,7 +944,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.22, ease: STEP_EASE }}
         onClick={handleClose}
-        className="fixed inset-0 bg-black/80 backdrop-blur-md"
+        className="fixed inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-md"
       />
 
       <motion.div
@@ -954,13 +954,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 12 }}
         transition={{
-          duration: prefersReducedMotion ? 0 : 0.28,
+          duration: prefersReducedMotion ? 0 : 0.25,
           ease: LUXURY_EASE,
         }}
-        className="relative w-full max-w-[500px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[20px] p-4 sm:p-5 shadow-2xl text-[var(--color-text-primary)] z-10 overflow-hidden my-auto outline-none"
-        style={{
-          boxShadow: "0 30px 70px -15px rgba(0, 0, 0, 0.75), 0 0 0 1px var(--color-border-subtle)",
-        }}
+        className="relative w-full max-w-[500px] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-panel)] p-4 sm:p-5 shadow-[var(--shadow-pop)] text-[var(--color-text-primary)] z-10 overflow-hidden my-auto outline-none"
       >
         <div
           className="absolute -top-24 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-80 h-36 pointer-events-none blur-3xl opacity-50"
@@ -1187,14 +1184,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {isSignupSuccess && signupSuccessData && (
                   <div className="py-2 text-center space-y-4">
                     <div className="relative mx-auto w-16 h-16 flex items-center justify-center">
-                      <div className="absolute inset-0 rounded-full bg-[var(--color-primary-light)]/20 blur-xl animate-pulse" />
-                      <div className="relative w-14 h-14 rounded-full bg-gradient-to-tr from-[var(--color-primary-dark)] to-[var(--color-primary-light)] border border-white/20 flex items-center justify-center text-white shadow-xl shadow-[var(--color-primary-dark)]/30">
+                      <div className="absolute inset-0 rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)] blur-xl animate-pulse" />
+                      <div className="relative w-14 h-14 rounded-full bg-[var(--color-primary)] border border-white/20 flex items-center justify-center text-white shadow-xl shadow-[var(--color-primary-dark)]/30">
                         <CheckCircle2 className="w-7 h-7 stroke-[2.5]" />
                       </div>
                     </div>
 
                     <div>
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-primary-light)]/10 border border-[var(--color-primary-light)]/30 text-[10px] font-semibold text-[var(--color-primary-light)] mb-2">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] border border-[color-mix(in_srgb,var(--color-primary-light)_30%,transparent)] text-[10px] font-semibold text-[var(--color-primary-light)] mb-2">
                         <Sparkles className="w-3 h-3" />
                         <span>{isAr ? "تم إطلاق مساحة العمل بنجاح" : "Workspace Successfully Launched"}</span>
                       </div>
@@ -1223,14 +1220,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       </div>
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-[var(--color-text-secondary)]">{isAr ? "الخطة المختارة:" : "Selected Plan:"}</span>
-                        <span className="font-medium text-[var(--color-text-primary)] uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-[var(--color-primary-dark)]/15 border border-[var(--color-primary-light)]/30">
+                        <span className="font-medium text-[var(--color-text-primary)] uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-[color-mix(in_srgb,var(--color-primary-dark)_15%,transparent)] border border-[color-mix(in_srgb,var(--color-primary-light)_30%,transparent)]">
                           {signupSuccessData.plan}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-[var(--color-text-secondary)]">{isAr ? "حالة المتجر:" : "Store Status:"}</span>
-                        <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                        <span className="inline-flex items-center gap-1.5 text-[var(--color-status-green)] font-medium">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-status-green-solid)] animate-ping" />
                           {isAr ? "مفعل وجاهز" : "Active & Live"}
                         </span>
                       </div>
@@ -1268,7 +1265,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       })()}
                     </div>
 
-                    <div className="p-3 rounded-[12px] bg-gradient-to-r from-[var(--color-primary-dark)]/10 via-[var(--color-primary-light)]/10 to-[var(--color-primary-dark)]/10 border border-[var(--color-primary-light)]/20">
+                    <div className="p-3 rounded-[12px] bg-gradient-to-r from-[color-mix(in_srgb,var(--color-primary-dark)_10%,transparent)] via-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] to-[color-mix(in_srgb,var(--color-primary-dark)_10%,transparent)] border border-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)]">
                       <div className="flex items-center justify-center gap-2 text-[11px] sm:text-xs font-medium text-[var(--color-text-primary)]">
                         <Clock className="w-3.5 h-3.5 text-[var(--color-primary-light)] shrink-0" />
                         <span>
@@ -1283,7 +1280,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       </div>
                       <div className="w-full bg-[var(--color-border-subtle)] h-1.5 rounded-full mt-2 overflow-hidden">
                         <div
-                          className="bg-gradient-to-r from-[var(--color-primary-dark)] to-[var(--color-primary-light)] h-full transition-all duration-1000 ease-linear"
+                          className="bg-[var(--color-primary)] h-full transition-all duration-1000 ease-linear"
                           style={{ width: `${(redirectCountdown / 5) * 100}%` }}
                         />
                       </div>
@@ -1364,7 +1361,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 }`}
                             >
                               <span>{isAr ? "سنوي" : "Yearly"}</span>
-                              <span className="text-[9px] font-bold text-blue-500">-10%</span>
+                              <span className="text-[9px] font-bold text-[var(--color-primary-light)]">-10%</span>
                             </button>
                           </div>
                         </div>
@@ -1457,7 +1454,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                     </span>
                                   </div>
                                   {modalBilling === "yearly" && (
-                                    <span className="text-[9px] text-blue-500 font-semibold block">
+                                    <span className="text-[9px] text-[var(--color-primary-light)] font-semibold block">
                                       {isAr ? "شامل خصم 10% للسنوي" : "Includes 10% yearly discount"}
                                     </span>
                                   )}
@@ -1485,7 +1482,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                     type="button"
                                     onClick={() => handleModalPosCountChange(-1)}
                                     disabled={catalogPosCount <= (currentSelectedPlan.id === "tier_5" ? 2 : 0)}
-                                    className="w-5 h-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-[#0479E8] dark:text-[#0083FE] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                    className="w-5 h-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-[var(--color-primary-light)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                                     aria-label="Decrease POS count"
                                   >
                                     <Minus className="w-3 h-3" />
@@ -1497,7 +1494,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                     type="button"
                                     onClick={() => handleModalPosCountChange(1)}
                                     disabled={catalogPosCount >= 20}
-                                    className="w-5 h-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-[#0479E8] dark:text-[#0083FE] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                    className="w-5 h-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-[var(--color-primary-light)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                                     aria-label="Increase POS count"
                                   >
                                     <Plus className="w-3 h-3" />
@@ -1536,7 +1533,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                   .slice(0, 4)
                                   .map((cap, i) => (
                                     <div key={i} className="flex items-center gap-1.5">
-                                      <Check className="w-3 h-3 text-blue-500 shrink-0" />
+                                      <Check className="w-3 h-3 text-[var(--color-primary-light)] shrink-0" />
                                       <span className="truncate">{cap}</span>
                                     </div>
                                   ))}
@@ -1578,7 +1575,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                   type="button"
                                   onClick={() => handleModalPosCountChange(-1)}
                                   disabled={posOnlyPosCount <= 1}
-                                  className="w-5 h-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-[#0479E8] dark:text-[#0083FE] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                  className="w-5 h-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-[var(--color-primary-light)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                                   aria-label="Decrease POS count"
                                 >
                                   <Minus className="w-3.5 h-3.5" />
@@ -1590,7 +1587,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                   type="button"
                                   onClick={() => handleModalPosCountChange(1)}
                                   disabled={posOnlyPosCount >= 20}
-                                  className="w-5 h-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-[#0479E8] dark:text-[#0083FE] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                  className="w-5 h-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-[var(--color-primary-light)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                                   aria-label="Increase POS count"
                                 >
                                   <Plus className="w-3.5 h-3.5" />
@@ -1625,13 +1622,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                             <div className="space-y-1 text-[10px] text-[var(--color-text-secondary)]">
                               <div className="flex items-center gap-1.5">
-                                <Check className="w-3 h-3 text-blue-500 shrink-0" />
+                                <Check className="w-3 h-3 text-[var(--color-primary-light)] shrink-0" />
                                 <span>
                                   {isAr ? "لوحة تحكم إدارية سحابية كاملة ومجانية" : "Full cloud admin management dashboard included"}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1.5">
-                                <Check className="w-3 h-3 text-blue-500 shrink-0" />
+                                <Check className="w-3 h-3 text-[var(--color-primary-light)] shrink-0" />
                                 <span>
                                   {isAr ? "مزامنة سريعة مع طباعة فواتير حرارية" : "High-speed sync & thermal receipts printing"}
                                 </span>
@@ -1759,7 +1756,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                       disabled={!isEgypt}
                                       className={
                                         !isEgypt
-                                          ? "text-gray-400 bg-[var(--color-surface)]"
+                                          ? "text-[var(--color-text-muted)] bg-[var(--color-surface)]"
                                           : "bg-[var(--color-surface)] text-[var(--color-text-primary)] font-bold"
                                       }
                                     >
@@ -1837,7 +1834,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 type="button"
                                 onClick={handleLocateOnMap}
                                 disabled={isLocating}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-[10px] font-medium bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] hover:bg-[var(--color-primary-light)]/20 border border-[var(--color-primary-light)]/30 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-[10px] font-medium bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)] border border-[color-mix(in_srgb,var(--color-primary-light)_30%,transparent)] transition-colors disabled:opacity-50"
                                 title={isAr ? "تحديد موقعي الجغرافي عبر خرائط جوجل" : "Locate using Google Maps"}
                               >
                                 {isLocating ? (
@@ -1872,7 +1869,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             {(locationUrl || locationStatus) && (
                               <div className="mt-1.5 p-2 rounded-[8px] bg-[var(--color-surface-elevated)] border border-[var(--color-border)] text-[10px] flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5 overflow-hidden text-ellipsis whitespace-nowrap">
-                                  <MapPin className="w-3 h-3 text-emerald-500 shrink-0" />
+                                  <MapPin className="w-3 h-3 text-[var(--color-status-green)] shrink-0" />
                                   <span className="text-[var(--color-text-secondary)] truncate">
                                     {locationStatus || (isAr ? "تم إرفاق إحداثيات خرائط جوجل" : "Google Maps attached")}
                                   </span>
@@ -1943,7 +1940,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                         disabled={!isEgypt}
                                         className={
                                           !isEgypt
-                                            ? "text-gray-400 bg-[var(--color-surface)]"
+                                            ? "text-[var(--color-text-muted)] bg-[var(--color-surface)]"
                                             : "bg-[var(--color-surface)] text-[var(--color-text-primary)] font-bold"
                                         }
                                       >
@@ -2005,7 +2002,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             </div>
 
                             {passwordNotice && (
-                              <div className="mt-1.5 p-2 rounded-[6px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-medium flex items-center gap-1.5">
+                              <div className="mt-1.5 p-2 rounded-[6px] bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)] text-[10px] font-medium flex items-center gap-1.5">
                                 <Check className="w-3.5 h-3.5 shrink-0" />
                                 <span>{passwordNotice}</span>
                               </div>
@@ -2234,7 +2231,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             </div>
                           </form>
                         ) : (
-                          <div className="p-4 rounded-[14px] bg-[var(--color-surface-elevated)] border border-[var(--color-primary-light)]/40 text-center space-y-2">
+                          <div className="p-4 rounded-[14px] bg-[var(--color-surface-elevated)] border border-[color-mix(in_srgb,var(--color-primary-light)_40%,transparent)] text-center space-y-2">
                             <CheckCircle2 className="w-6 h-6 text-[var(--color-primary-light)] mx-auto" />
                             <div className="text-[11px] text-[var(--color-text-secondary)] leading-relaxed">
                               {isAr

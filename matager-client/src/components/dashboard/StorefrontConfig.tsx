@@ -125,14 +125,14 @@ export const StorefrontConfig: React.FC = () => {
   ];
 
   const themes = [
-    { id: "midnight", name: "Midnight Zero-Gravity", desc: tr("Frosted obsidian glass with blue neon accents", "زجاج داكن مع لمسات نيون زرقاء"), badge: tr("Active", "مفعّل"), bg: "bg-neutral-900" },
-    { id: "crystal", name: "Crystal Light", desc: tr("Clean frosted light glass with high contrast", "زجاج فاتح نظيف بتباين عالٍ"), badge: tr("Free", "مجاني"), bg: "bg-slate-800" },
-    { id: "boutique", name: "Boutique Luxury", desc: tr("Gold leaf serif typography with velvet blur", "خطوط سيريف ذهبية مع تمويه مخملي"), badge: "Pro", bg: "bg-neutral-950" },
+    { id: "midnight", name: "Midnight Zero-Gravity", desc: tr("Frosted obsidian glass with blue neon accents", "زجاج داكن مع لمسات نيون زرقاء"), badge: tr("Active", "مفعّل"), bg: "bg-[var(--color-surface-elevated)]" },
+    { id: "crystal", name: "Crystal Light", desc: tr("Clean frosted light glass with high contrast", "زجاج فاتح نظيف بتباين عالٍ"), badge: tr("Free", "مجاني"), bg: "bg-[var(--color-surface-elevated)]" },
+    { id: "boutique", name: "Boutique Luxury", desc: tr("Gold leaf serif typography with velvet blur", "خطوط سيريف ذهبية مع تمويه مخملي"), badge: "Pro", bg: "bg-[var(--color-surface-elevated)]" },
   ];
 
   const carrierRows = [
-    { id: "bosta" as const, code: "BS", tone: "bg-orange-500/20 text-orange-500", title: t.storefrontConfig.bostaTitle, meta: t.storefrontConfig.bostaMeta },
-    { id: "aramex" as const, code: "AR", tone: "bg-red-500/20 text-red-500", title: t.storefrontConfig.aramexTitle, meta: t.storefrontConfig.aramexMeta },
+    { id: "bosta" as const, code: "BS", tone: "bg-[var(--color-status-orange-bg)] text-[var(--color-status-orange)]", title: t.storefrontConfig.bostaTitle, meta: t.storefrontConfig.bostaMeta },
+    { id: "aramex" as const, code: "AR", tone: "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]", title: t.storefrontConfig.aramexTitle, meta: t.storefrontConfig.aramexMeta },
   ];
 
   return (

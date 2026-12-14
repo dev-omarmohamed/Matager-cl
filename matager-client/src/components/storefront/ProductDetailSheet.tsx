@@ -207,7 +207,7 @@ export function ProductDetailSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm"
           />
 
           <motion.div
@@ -215,24 +215,14 @@ export function ProductDetailSheet({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             dir={isAr ? "rtl" : "ltr"}
-            className={`relative z-10 w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl border shadow-2xl flex flex-col overflow-hidden ${
-              isDark
-                ? "bg-[#0c0f17] border-white/[0.12] text-white"
-                : "bg-white border-slate-200 text-slate-900"
-            }`}
+            className="relative z-10 w-full max-w-2xl max-h-[92vh] rounded-t-[var(--radius-panel)] sm:rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-pop)] flex flex-col overflow-hidden"
           >
             {/* Top Bar */}
-            <div
-              className={`px-5 py-3.5 flex items-center justify-between border-b shrink-0 ${
-                isDark ? "border-white/10" : "border-slate-200"
-              }`}
-            >
+            <div className="px-5 py-3.5 flex items-center justify-between border-b border-[var(--color-border)] shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <Store className="w-4 h-4 text-[#0083FE] shrink-0" />
-                <span className="text-xs font-bold truncate">{product.storeName}</span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                    isDark ? "bg-white/10 text-white/75" : "bg-slate-100 text-slate-600"
+                <Store className="w-4 h-4 text-[var(--store-accent,var(--color-primary-light))] shrink-0" />
+                <span className="text-xs font-semibold truncate">{product.storeName}</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
                   }`}
                 >
                   {product.category}
@@ -244,18 +234,18 @@ export function ProductDetailSheet({
                   onClick={handleShare}
                   aria-label={dict.product.share}
                   className={`p-2 rounded-xl text-xs flex items-center gap-1 ${
-                    isDark ? "hover:bg-white/10" : "hover:bg-slate-100"
+                    isDark ? "hover:bg-white/10" : "hover:bg-[var(--color-surface-hover)]"
                   }`}
                 >
                   <Share2 className="w-4 h-4" />
-                  {copied && <span className="text-[10px] font-bold text-emerald-400">{dict.product.copied}</span>}
+                  {copied && <span className="text-[10px] font-bold text-[var(--color-status-green)]">{dict.product.copied}</span>}
                 </button>
                 {storeSlug && (
                   <Link
                     href={`/store/${encodeURIComponent(storeSlug)}/products/${encodeURIComponent(product.slug || product.id)}`}
                     onClick={onClose}
                     className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 ${
-                      isDark ? "bg-white/10 hover:bg-white/15" : "bg-slate-100 hover:bg-slate-200"
+                      isDark ? "bg-white/10 hover:bg-white/15" : "bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-active)]"
                     }`}
                   >
                     <span>{dict.product.viewDetails}</span>
@@ -266,7 +256,7 @@ export function ProductDetailSheet({
                   type="button"
                   onClick={onClose}
                   aria-label="Close"
-                  className={`p-2 rounded-xl ${isDark ? "hover:bg-white/10" : "hover:bg-slate-100"}`}
+                  className={`p-2 rounded-xl ${isDark ? "hover:bg-white/10" : "hover:bg-[var(--color-surface-hover)]"}`}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -276,10 +266,10 @@ export function ProductDetailSheet({
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {/* Image Gallery */}
-              <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-900/30 border border-white/10">
+              <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[var(--color-surface-elevated)] border border-white/10">
                 <img src={currentImage} alt={displayTitle} className="w-full h-full object-cover" />
                 {product.discountPercent && product.discountPercent > 0 && (
-                  <span className="absolute top-3 start-3 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black">
+                  <span className="absolute top-3 start-3 px-2.5 py-1 rounded-lg bg-[var(--color-status-red-solid)] text-white text-[11px] font-black">
                     -{product.discountPercent}%
                   </span>
                 )}
@@ -308,15 +298,15 @@ export function ProductDetailSheet({
               {/* Title, Genuine Rating & Stock Badge */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#0083FE]">
+                  <span className="text-xs font-bold text-[var(--store-accent,#2f5bff)]">
                     {product.brand || product.category}
                     {product.sku ? ` · ${dict.product.sku}: ${activeVariant?.sku || product.sku}` : ""}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                       isOutOfStock
-                        ? "bg-rose-500/15 border-rose-500/30 text-rose-400"
-                        : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400"
+                        ? "bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)] text-[var(--color-status-red)]"
+                        : "bg-[var(--color-status-green-bg)] border-[var(--color-status-green-border)] text-[var(--color-status-green)]"
                     }`}
                   >
                     {isOutOfStock
@@ -329,7 +319,7 @@ export function ProductDetailSheet({
 
                 {product.ratingAverage && product.reviewCount && (
                   <div className="flex items-center gap-1.5 text-xs">
-                    <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    <Star className="w-4 h-4 fill-[var(--color-status-amber)] text-[var(--color-status-amber)]" />
                     <span className="font-bold">{product.ratingAverage}</span>
                     <span className="opacity-60">({product.reviewCount})</span>
                   </div>
@@ -338,7 +328,7 @@ export function ProductDetailSheet({
                 {/* Price */}
                 <div className="flex items-baseline gap-2.5 pt-1">
                   {product.hidePrice || product.askForPrice ? (
-                    <span className="text-sm font-black text-[#0083FE]">
+                    <span className="text-sm font-black text-[var(--store-accent,#2f5bff)]">
                       {dict.product.askForPrice}
                     </span>
                   ) : (
@@ -356,7 +346,7 @@ export function ProductDetailSheet({
                 </div>
 
                 {product.description && (
-                  <p className={`text-xs leading-relaxed pt-1 ${isDark ? "text-white/70" : "text-slate-600"}`}>
+                  <p className={`text-xs leading-relaxed pt-1 ${isDark ? "text-white/70" : "text-[var(--color-text-secondary)]"}`}>
                     {product.description}
                   </p>
                 )}
@@ -366,7 +356,7 @@ export function ProductDetailSheet({
               {realColors.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-white/10">
                   <p className="text-xs font-bold">
-                    {dict.product.selectColor}: <span className="text-[#0083FE]">{selectedColor}</span>
+                    {dict.product.selectColor}: <span className="text-[var(--store-accent,#2f5bff)]">{selectedColor}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {realColors.map((c) => {
@@ -378,10 +368,10 @@ export function ProductDetailSheet({
                           onClick={() => setSelectedColor(c.name)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 border ${
                             active
-                              ? "border-[#0083FE] bg-[#0083FE]/15 text-[#0083FE]"
+                              ? "border-[var(--store-accent,#2f5bff)] bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_15%,transparent)] text-[var(--store-accent,#2f5bff)]"
                               : isDark
                                 ? "border-white/10 bg-white/5"
-                                : "border-slate-200 bg-slate-50"
+                                : "border-[var(--color-border)] bg-[var(--color-canvas)]"
                           }`}
                         >
                           <span
@@ -401,7 +391,7 @@ export function ProductDetailSheet({
               {realSizes.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-white/10">
                   <p className="text-xs font-bold">
-                    {dict.product.selectOption}: <span className="text-[#0083FE]">{selectedSize}</span>
+                    {dict.product.selectOption}: <span className="text-[var(--store-accent,#2f5bff)]">{selectedSize}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {realSizes.map((s) => {
@@ -413,10 +403,10 @@ export function ProductDetailSheet({
                           onClick={() => setSelectedSize(s)}
                           className={`min-w-[48px] px-3 py-2 rounded-xl text-xs font-bold border ${
                             active
-                              ? "bg-[#0083FE] text-white border-[#0083FE]"
+                              ? "bg-[var(--store-accent,#2f5bff)] text-white border-[var(--store-accent,#2f5bff)]"
                               : isDark
                                 ? "border-white/10 bg-white/5"
-                                : "border-slate-200 bg-slate-50"
+                                : "border-[var(--color-border)] bg-[var(--color-canvas)]"
                           }`}
                         >
                           {s}
@@ -437,7 +427,7 @@ export function ProductDetailSheet({
                       aria-label="Decrease quantity"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
-                        isDark ? "border-white/15 hover:bg-white/10" : "border-slate-300 hover:bg-slate-100"
+                        isDark ? "border-white/15 hover:bg-white/10" : "border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]"
                       }`}
                     >
                       <Minus className="w-3.5 h-3.5" />
@@ -448,7 +438,7 @@ export function ProductDetailSheet({
                       aria-label="Increase quantity"
                       onClick={() => setQuantity((q) => Math.min(effectiveStock, q + 1))}
                       className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
-                        isDark ? "border-white/15 hover:bg-white/10" : "border-slate-300 hover:bg-slate-100"
+                        isDark ? "border-white/15 hover:bg-white/10" : "border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]"
                       }`}
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -459,13 +449,13 @@ export function ProductDetailSheet({
 
               {/* Back-in-Stock Subscription when Out of Stock */}
               {isOutOfStock && (
-                <form onSubmit={handleBackInStock} className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
+                <form onSubmit={handleBackInStock} className="p-4 rounded-2xl border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-status-amber)]">
                     <Bell className="w-4 h-4" />
                     <span>{dict.product.backInStockTitle}</span>
                   </div>
                   {alertSent ? (
-                    <p className="text-xs text-emerald-400 font-semibold">{dict.product.backInStockDone}</p>
+                    <p className="text-xs text-[var(--color-status-green)] font-semibold">{dict.product.backInStockDone}</p>
                   ) : (
                     <div className="flex gap-2">
                       <input
@@ -477,12 +467,12 @@ export function ProductDetailSheet({
                         className={`flex-1 h-9 px-3 rounded-xl text-xs border ${
                           isDark
                             ? "bg-black/30 border-white/15 text-white"
-                            : "bg-white border-slate-300 text-slate-900"
+                            : "bg-white border-[var(--color-border)] text-[var(--color-text-primary)]"
                         }`}
                       />
                       <button
                         type="submit"
-                        className="h-9 px-4 rounded-xl bg-amber-500 text-black text-xs font-black"
+                        className="h-9 px-4 rounded-xl bg-[var(--color-status-amber-solid)] text-black text-xs font-black"
                       >
                         {dict.product.backInStockCta}
                       </button>
@@ -504,32 +494,26 @@ export function ProductDetailSheet({
             </div>
 
             {/* Sticky Purchase Footer */}
-            <div
-              className={`px-5 py-3.5 border-t flex items-center gap-2.5 shrink-0 ${
-                isDark ? "border-white/10 bg-[#0a0d14]" : "border-slate-200 bg-slate-50"
-              }`}
-            >
+            <div className="px-5 py-3.5 border-t border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center gap-2.5 shrink-0">
               {onToggleFavorite && (
                 <button
                   type="button"
                   onClick={() => onToggleFavorite(product.id)}
                   aria-label={dict.header.favorites}
-                  className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
+                  className={`w-11 h-11 rounded-[var(--radius-buttons)] border flex items-center justify-center shrink-0 transition-colors ${
                     isFavorite
-                      ? "bg-rose-500/15 border-rose-500/40 text-rose-500"
-                      : isDark
-                        ? "border-white/15 hover:bg-white/10"
-                        : "border-slate-300 hover:bg-slate-200"
+                      ? "bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)] text-[var(--color-status-red)]"
+                      : "border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]"
                   }`}
                 >
-                  <Heart className={`w-4 h-4 ${isFavorite ? "fill-rose-500" : ""}`} />
+                  <Heart className={`w-4 h-4 ${isFavorite ? "fill-[var(--color-status-red)]" : ""}`} />
                 </button>
               )}
               <button
                 type="button"
                 disabled={isOutOfStock || product.hidePrice || product.askForPrice}
                 onClick={() => onAddToCart(product, variantSelection)}
-                className="flex-1 h-11 rounded-xl border border-[#0083FE] text-[#0083FE] hover:bg-[#0083FE]/10 text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 h-11 rounded-[var(--radius-buttons)] border border-[var(--store-accent,var(--color-primary-light))] text-[var(--store-accent,var(--color-primary-light))] hover:bg-[color-mix(in_srgb,var(--store-accent,var(--color-primary-light))_10%,transparent)] text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>{isOutOfStock ? dict.product.soldOut : dict.product.addToCart}</span>
@@ -538,7 +522,7 @@ export function ProductDetailSheet({
                 type="button"
                 disabled={isOutOfStock || product.hidePrice || product.askForPrice}
                 onClick={() => onQuickBuy(product, variantSelection)}
-                className="flex-1 h-11 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#0083FE] hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 h-11 rounded-[var(--radius-buttons)] bg-[var(--color-btn-primary-bg)] hover:bg-[var(--color-primary-dark)] text-[var(--color-btn-primary-text)] text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <Zap className="w-4 h-4" />
                 <span>{dict.product.buyNow}</span>

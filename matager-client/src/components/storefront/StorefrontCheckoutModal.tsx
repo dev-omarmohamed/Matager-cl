@@ -312,11 +312,8 @@ export function StorefrontCheckoutModal({
     }
   };
 
-  const inputCls = `w-full h-10 px-3 rounded-xl text-xs border focus:outline-none focus:border-[#0083FE] ${
-    isDark
-      ? "bg-white/[0.04] border-white/[0.1] text-white placeholder:text-white/35"
-      : "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400"
-  }`;
+  const inputCls =
+    "w-full h-10 px-3 rounded-[var(--radius-inputs)] text-xs bg-[var(--color-surface-elevated)] border border-[var(--color-border)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--store-accent,var(--color-primary-light))]";
 
   const paymentMetaMap: Record<PaymentMethodId, { label: string; icon: React.ElementType }> = {
     "Cash on Delivery": { label: dict.checkout.cod, icon: Banknote },
@@ -333,21 +330,17 @@ export function StorefrontCheckoutModal({
       aria-label={dict.checkout.title}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
     >
-      <div onClick={onClose} className="fixed inset-0 bg-black/75 backdrop-blur-sm" />
+      <div onClick={onClose} className="fixed inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm" />
       <div
         dir={isAr ? "rtl" : "ltr"}
-        className={`relative z-10 w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl border p-5 sm:p-6 shadow-2xl ${
-          isDark
-            ? "bg-[#090b10] border-white/[0.1] text-white"
-            : "bg-white border-slate-200 text-slate-900"
-        }`}
+        className="relative z-10 w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] p-5 sm:p-6 shadow-[var(--shadow-pop)]"
       >
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-base font-black">
+            <h2 className="font-heading text-base font-semibold">
               {confirmedOrder ? dict.checkout.confirmedTitle : dict.checkout.title}
             </h2>
-            <p className="text-[11px] opacity-55">{store.name}</p>
+            <p className="text-[11px] text-[var(--color-text-muted)]">{store.name}</p>
           </div>
           <button
             type="button"
@@ -356,7 +349,7 @@ export function StorefrontCheckoutModal({
               setConfirmedOrder(null);
               onClose();
             }}
-            className="p-2 rounded-xl hover:bg-white/[0.08]"
+            className="p-2 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -364,12 +357,12 @@ export function StorefrontCheckoutModal({
 
         {confirmedOrder ? (
           <div className="py-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div>
               <p className="text-xs opacity-60">{dict.checkout.orderRef}</p>
-              <p className="text-lg font-black text-[#0083FE]">{confirmedOrder.orderNumber}</p>
+              <p className="text-lg font-black text-[var(--store-accent,#2f5bff)]">{confirmedOrder.orderNumber}</p>
             </div>
             <p className="text-xs opacity-75 max-w-sm mx-auto">
               {formatStorefrontPrice(confirmedOrder.totalAmount, confirmedOrder.currency, locale)} ·{" "}
@@ -377,7 +370,7 @@ export function StorefrontCheckoutModal({
               {confirmedOrder.estimatedDelivery ? ` · ${confirmedOrder.estimatedDelivery}` : ""}
             </p>
             {confirmedOrder.manualTransferStatus === "PENDING_VERIFICATION" && (
-              <p className="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3">
+              <p className="text-[11px] text-[var(--color-status-amber)] bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] rounded-xl p-3">
                 {dict.checkout.manualTransferNotice}
               </p>
             )}
@@ -389,7 +382,7 @@ export function StorefrontCheckoutModal({
                   onClose();
                   onOpenOrders();
                 }}
-                className="flex-1 h-10 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#0083FE] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                className="flex-1 h-10 rounded-xl bg-[var(--color-primary)] text-white text-xs font-bold flex items-center justify-center gap-1.5"
               >
                 <Package className="w-4 h-4" />
                 {dict.checkout.trackOrder}
@@ -401,7 +394,7 @@ export function StorefrontCheckoutModal({
                   onClose();
                 }}
                 className={`flex-1 h-10 rounded-xl border text-xs font-bold ${
-                  isDark ? "border-white/15 hover:bg-white/5" : "border-slate-300 hover:bg-slate-100"
+                  isDark ? "border-white/15 hover:bg-white/5" : "border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]"
                 }`}
               >
                 {dict.cart.continueShopping}
@@ -411,13 +404,13 @@ export function StorefrontCheckoutModal({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">
+              <div className="p-3 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-xs font-semibold">
                 {errorMsg}
               </div>
             )}
 
             {quote?.warnings && quote.warnings.length > 0 && (
-              <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs space-y-1">
+              <div className="p-3 rounded-xl bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)] text-xs space-y-1">
                 {quote.warnings.map((w, idx) => (
                   <p key={idx} className="flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
@@ -481,10 +474,10 @@ export function StorefrontCheckoutModal({
                     onClick={() => setDeliveryMethod(mode)}
                     className={`h-10 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 ${
                       deliveryMethod === mode
-                        ? "bg-[#0083FE]/15 border-[#0083FE] text-[#0083FE]"
+                        ? "bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_15%,transparent)] border-[var(--store-accent,#2f5bff)] text-[var(--store-accent,#2f5bff)]"
                         : isDark
                           ? "border-white/10 bg-white/[0.03]"
-                          : "border-slate-200 bg-slate-50"
+                          : "border-[var(--color-border)] bg-[var(--color-canvas)]"
                     }`}
                   >
                     {mode === "DELIVERY" ? <Truck className="w-4 h-4" /> : <Store className="w-4 h-4" />}
@@ -656,10 +649,10 @@ export function StorefrontCheckoutModal({
                       onClick={() => setPaymentMethod(m.id)}
                       className={`p-3 rounded-xl border text-center flex flex-col items-center gap-1.5 transition-all ${
                         active
-                          ? "bg-[#0083FE]/15 border-[#0083FE] text-[#0083FE]"
+                          ? "bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_15%,transparent)] border-[var(--store-accent,#2f5bff)] text-[var(--store-accent,#2f5bff)]"
                           : isDark
                             ? "bg-white/[0.03] border-white/[0.08] opacity-80 hover:opacity-100"
-                            : "bg-slate-50 border-slate-200 text-slate-600"
+                            : "bg-[var(--color-canvas)] border-[var(--color-border)] text-[var(--color-text-secondary)]"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -670,9 +663,9 @@ export function StorefrontCheckoutModal({
               </div>
 
               {isManualTransfer && (
-                <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 space-y-2">
+                <div className="p-3 rounded-xl border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] space-y-2">
                   {selectedPaymentMeta?.instructions && (
-                    <p className="text-xs font-bold text-amber-300">
+                    <p className="text-xs font-bold text-[var(--color-status-amber)]">
                       {selectedPaymentMeta.instructions}
                     </p>
                   )}
@@ -691,11 +684,11 @@ export function StorefrontCheckoutModal({
             {/* Server-Validated Order Summary */}
             <div
               className={`rounded-2xl border p-4 space-y-1.5 text-xs ${
-                isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-slate-50 border-slate-200"
+                isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
               }`}
             >
               {loadingQuote && (
-                <p className="text-[11px] text-[#0083FE] flex items-center gap-1.5 pb-1">
+                <p className="text-[11px] text-[var(--store-accent,#2f5bff)] flex items-center gap-1.5 pb-1">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   <span>{dict.checkout.calculatingQuote}</span>
                 </p>
@@ -709,7 +702,7 @@ export function StorefrontCheckoutModal({
                 </span>
               </div>
               {effectiveDiscount > 0 && (
-                <div className="flex justify-between text-emerald-400 font-semibold">
+                <div className="flex justify-between text-[var(--color-status-green)] font-semibold">
                   <span>{dict.cart.discount}</span>
                   <span className="tabular-nums">
                     -{formatStorefrontPrice(effectiveDiscount, store.currency, locale)}
@@ -745,7 +738,7 @@ export function StorefrontCheckoutModal({
               )}
               <div className="flex justify-between text-sm font-black pt-2 border-t border-white/10">
                 <span>{dict.checkout.totalDue}</span>
-                <span className="text-[#0083FE] tabular-nums">
+                <span className="text-[var(--store-accent,#2f5bff)] tabular-nums">
                   {formatStorefrontPrice(grandTotal, store.currency, locale)}
                 </span>
               </div>
@@ -754,7 +747,7 @@ export function StorefrontCheckoutModal({
             <button
               type="submit"
               disabled={submitting || totalItems === 0}
-              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#0083FE] hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full h-11 rounded-xl bg-[var(--color-primary)] hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {submitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

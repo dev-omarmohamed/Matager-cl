@@ -163,7 +163,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
 
   return (
     <div dir={dir} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-[var(--shadow-pop)]">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-canvas)]">
           <h2 className="text-base font-bold text-[var(--color-text-primary)]">{pt.transactions}</h2>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-[var(--color-text-muted)]">
@@ -173,7 +173,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-xs">
               {error}
             </div>
           )}
@@ -204,7 +204,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => loadList(search)}
-                  className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white text-xs font-semibold"
                 >
                   {isAr ? "بحث" : "Search"}
                 </button>
@@ -254,7 +254,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
                           <span className="font-bold text-xs text-[var(--color-text-primary)]">
                             {tx.receiptNumber || tx.orderNumber}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-500">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--color-primary)] text-white">
                             {tx.status}
                           </span>
                         </div>
@@ -283,7 +283,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
                             <button
                               type="button"
                               onClick={() => startReturn(tx)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-500 text-xs font-semibold hover:bg-amber-500/25"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)] text-xs font-semibold hover:bg-[var(--color-status-amber-bg)]"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                               {pt.returnItems}
@@ -295,7 +295,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
                                 setError(null);
                                 setMode("void");
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-500 text-xs font-semibold hover:bg-red-500/25"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--color-status-red-bg)] text-[var(--color-status-red)] text-xs font-semibold hover:bg-[var(--color-status-red-bg)]"
                             >
                               <Ban className="w-3.5 h-3.5" />
                               {pt.voidSale}
@@ -316,7 +316,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
                 <div className="text-sm font-bold">
                   {pt.returnItems}: {selected.receiptNumber || selected.orderNumber}
                 </div>
-                <button type="button" onClick={() => setMode("list")} className="text-xs text-blue-500">
+                <button type="button" onClick={() => setMode("list")} className="text-xs text-[var(--color-primary-light)]">
                   {isAr ? "رجوع" : "Back"}
                 </button>
               </div>
@@ -405,7 +405,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
                   value={managerPin}
                   onChange={(e) => setManagerPin(e.target.value)}
                   placeholder={pt.managerPinPlaceholder}
-                  className="px-3 py-2 rounded-xl border border-amber-500/40 bg-[var(--color-canvas)] text-xs"
+                  className="px-3 py-2 rounded-xl border border-[var(--color-status-amber-border)] bg-[var(--color-canvas)] text-xs"
                 />
                 <input
                   type="text"
@@ -419,7 +419,7 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold"
+                className="w-full py-2.5 rounded-xl bg-[var(--color-status-amber-solid)] hover:brightness-110 text-white text-xs font-bold"
               >
                 {submitting ? (isAr ? "جاري التنفيذ..." : "Processing...") : pt.returnItems}
               </button>
@@ -429,10 +429,10 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
           {mode === "void" && selected && (
             <form onSubmit={submitVoid} className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="text-sm font-bold text-red-500">
+                <div className="text-sm font-bold text-[var(--color-status-red)]">
                   {pt.voidSale}: {selected.receiptNumber || selected.orderNumber}
                 </div>
-                <button type="button" onClick={() => setMode("list")} className="text-xs text-blue-500">
+                <button type="button" onClick={() => setMode("list")} className="text-xs text-[var(--color-primary-light)]">
                   {isAr ? "رجوع" : "Back"}
                 </button>
               </div>
@@ -452,12 +452,12 @@ export const PosTransactionsModal: React.FC<PosTransactionsModalProps> = ({
                 value={managerPin}
                 onChange={(e) => setManagerPin(e.target.value)}
                 placeholder={pt.managerPinPlaceholder}
-                className="w-full px-3 py-2.5 rounded-xl border border-amber-500/40 bg-[var(--color-canvas)] text-xs"
+                className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-status-amber-border)] bg-[var(--color-canvas)] text-xs"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold"
+                className="w-full py-2.5 rounded-xl bg-[var(--color-status-red-solid)] hover:brightness-110 text-white text-xs font-bold"
               >
                 {submitting ? (isAr ? "جاري الإلغاء..." : "Voiding...") : pt.voidSale}
               </button>

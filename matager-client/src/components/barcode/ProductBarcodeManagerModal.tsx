@@ -246,7 +246,7 @@ export function ProductBarcodeManagerModal({
       className="fixed inset-0 z-[85] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
       dir={isAr ? "rtl" : "ltr"}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-white/15 bg-slate-950 text-white shadow-2xl overflow-hidden">
+      <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-white/15 bg-[var(--color-surface-elevated)] text-white shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -257,7 +257,7 @@ export function ProductBarcodeManagerModal({
               <h3 className="text-sm font-semibold truncate">
                 {tr("Barcodes & QR Codes", "الباركود ورموز QR")} — {isAr && product.nameAr ? product.nameAr : product.name}
               </h3>
-              <p className="text-[11px] text-slate-400 font-mono">
+              <p className="text-[11px] text-[var(--color-text-muted)] font-mono">
                 SKU: {product.sku || "—"} · {variants.length} {tr("variants", "متغيرات")}
               </p>
             </div>
@@ -271,7 +271,7 @@ export function ProductBarcodeManagerModal({
               <Printer className="h-3.5 w-3.5" />
               {tr("Print Labels", "طباعة الملصقات")}
             </button>
-            <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10">
+            <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-[var(--color-text-muted)] hover:bg-white/10">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -293,7 +293,7 @@ export function ProductBarcodeManagerModal({
               className={`inline-flex items-center gap-1.5 py-2.5 border-b-2 font-medium transition ${
                 tab === key
                   ? "border-indigo-500 text-indigo-300"
-                  : "border-transparent text-slate-400 hover:text-white"
+                  : "border-transparent text-[var(--color-text-muted)] hover:text-white"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -305,7 +305,7 @@ export function ProductBarcodeManagerModal({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+            <div className="rounded-xl border border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] px-3 py-2 text-xs text-[var(--color-status-red)]">
               {error}
             </div>
           )}
@@ -313,13 +313,13 @@ export function ProductBarcodeManagerModal({
           {/* Target selector (Product vs Specific Variant) */}
           {tab !== "HISTORY" && variants.length > 0 && (
             <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">
+              <label className="block text-[11px] font-medium text-[var(--color-text-muted)] mb-1">
                 {tr("Assign target (Product or specific Variant)", "الهدف (المنتج أو متغير محدد)")}
               </label>
               <select
                 value={selectedVariantId}
                 onChange={(e) => setSelectedVariantId(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white"
               >
                 <option value="">{tr("Main Product", "المنتج الرئيسي")}</option>
                 {variants.map((v) => {
@@ -339,13 +339,13 @@ export function ProductBarcodeManagerModal({
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">
+                    <label className="block text-[11px] text-[var(--color-text-muted)] mb-1">
                       {tr("Barcode Format", "صيغة الباركود")}
                     </label>
                     <select
                       value={format}
                       onChange={(e) => setFormat(e.target.value as OneDBarcodeFormat)}
-                      className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"
+                      className="w-full rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white"
                     >
                       {FORMAT_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -359,7 +359,7 @@ export function ProductBarcodeManagerModal({
                       type="button"
                       disabled={busy}
                       onClick={() => void handleGenerateBarcode()}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-40 transition"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--color-status-green-solid)] px-3 py-2 text-xs font-semibold text-white hover:bg-[var(--color-status-green-solid)] disabled:opacity-40 transition"
                     >
                       <Wand2 className="h-3.5 w-3.5" />
                       {tr("Auto-Generate Valid Barcode", "توليد باركود تلقائي")}
@@ -373,7 +373,7 @@ export function ProductBarcodeManagerModal({
                     value={manualCode}
                     onChange={(e) => setManualCode(e.target.value)}
                     placeholder={tr("Or type existing manufacturer barcode...", "أو أدخل باركود المصنع يدوياً...")}
-                    className="flex-1 rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"
+                    className="flex-1 rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white"
                   />
                   <button
                     type="submit"
@@ -387,9 +387,9 @@ export function ProductBarcodeManagerModal({
               </div>
 
               {loading ? (
-                <div className="py-8 text-center text-xs text-slate-400">{tr("Loading...", "جارٍ التحميل...")}</div>
+                <div className="py-8 text-center text-xs text-[var(--color-text-muted)]">{tr("Loading...", "جارٍ التحميل...")}</div>
               ) : activeBarcodes.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 py-8 text-center text-xs text-slate-400">
+                <div className="rounded-xl border border-dashed border-white/15 py-8 text-center text-xs text-[var(--color-text-muted)]">
                   {tr(
                     "No registered barcodes yet. Click Auto-Generate or assign an existing barcode above.",
                     "لا يوجد باركود مسجل بعد. اضغط على توليد تلقائي أو أدخل باركود يدوياً أعلاه.",
@@ -411,11 +411,11 @@ export function ProductBarcodeManagerModal({
                             <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300">
                               {item.format}
                             </span>
-                            <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] text-slate-300">
+                            <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] text-[var(--color-text-dim)]">
                               {item.source}
                             </span>
                             {variantObj && (
-                              <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-200">
+                              <span className="rounded bg-[var(--color-status-amber-bg)] px-2 py-0.5 text-[10px] text-[var(--color-status-amber)]">
                                 {variantObj.name || variantObj.label || variantObj.sku}
                               </span>
                             )}
@@ -425,7 +425,7 @@ export function ProductBarcodeManagerModal({
                             type="button"
                             disabled={busy}
                             onClick={() => void handleDeactivate(item.id)}
-                            className="inline-flex items-center gap-1 text-[11px] text-rose-400 hover:text-rose-300 pt-1"
+                            className="inline-flex items-center gap-1 text-[11px] text-[var(--color-status-red)] hover:text-[var(--color-status-red)] pt-1"
                           >
                             <Trash2 className="h-3 w-3" />
                             {tr("Deactivate", "إلغاء التفعيل")}
@@ -453,7 +453,7 @@ export function ProductBarcodeManagerModal({
                 <select
                   value={qrMode}
                   onChange={(e) => setQrMode(e.target.value as "STOREFRONT_URL" | "SIGNED_TOKEN")}
-                  className="flex-1 rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"
+                  className="flex-1 rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white"
                 >
                   <option value="STOREFRONT_URL">
                     {tr("Customer Storefront URL QR (Public Shareable)", "رمز QR لصفحة المنتج بالمتجر (عام للمشاركة)")}
@@ -475,7 +475,7 @@ export function ProductBarcodeManagerModal({
                   type="button"
                   disabled={busy}
                   onClick={() => void handleGenerateQr(true)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs text-slate-200 hover:bg-white/10"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs text-[var(--color-text-dim)] hover:bg-white/10"
                   title={tr("Regenerate QR", "إعادة توليد")}
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
@@ -500,7 +500,7 @@ export function ProductBarcodeManagerModal({
                       qrSize={140}
                       showDownload
                     />
-                    <div className="text-[10px] font-mono text-slate-400 break-all max-w-full line-clamp-2">
+                    <div className="text-[10px] font-mono text-[var(--color-text-muted)] break-all max-w-full line-clamp-2">
                       {qr.qrPayload || qr.code}
                     </div>
                   </div>
@@ -512,7 +512,7 @@ export function ProductBarcodeManagerModal({
           {tab === "HISTORY" && (
             <div className="space-y-2">
               {history.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-400">
+                <div className="py-8 text-center text-xs text-[var(--color-text-muted)]">
                   {tr("No barcode audit events recorded yet.", "لا توجد أحداث مسجلة بعد.")}
                 </div>
               ) : (
@@ -523,12 +523,12 @@ export function ProductBarcodeManagerModal({
                   >
                     <div>
                       <div className="font-semibold text-indigo-300">{String(h.action || "")}</div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[var(--color-text-muted)]">
                         {String(h.actorName || "")}
                         {h.reason ? ` · ${String(h.reason)}` : ""}
                       </div>
                     </div>
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[10px] text-[var(--color-text-muted)] font-mono">
                       {h.createdAt ? new Date(String(h.createdAt)).toLocaleString() : ""}
                     </span>
                   </div>

@@ -218,7 +218,7 @@ export const AdTrackingTab: React.FC = () => {
                         {px.name}
                       </p>
                       {px.serverSideEnabled && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] border border-[var(--color-primary-light)]/25">
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)] border border-[color-mix(in_srgb,var(--color-primary-light)_25%,transparent)]">
                           CAPI {px.hasAccessToken ? "· Encrypted" : ""}
                         </span>
                       )}

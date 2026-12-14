@@ -44,11 +44,11 @@ function useDismiss(active: boolean, onClose: () => void, ref: React.RefObject<H
 }
 
 const popClass = (open: boolean, origin: string) =>
-  `absolute z-50 ${origin} bg-[var(--color-canvas)] border border-[var(--color-border-subtle)] rounded-xl shadow-xl overflow-hidden transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
-    open ? "opacity-100 translate-y-0 scale-100 visible" : "opacity-0 -translate-y-2 scale-95 invisible pointer-events-none"
+  `absolute z-50 ${origin} bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[10px] shadow-[var(--shadow-pop)] overflow-hidden transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${
+    open ? "opacity-100 translate-y-0 scale-100 visible" : "opacity-0 -translate-y-1 scale-[0.985] invisible pointer-events-none"
   }`;
 
-const iconBtn = `w-9 h-9 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 text-xs bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border)] active:scale-95 transition-all ${focusRing}`;
+const iconBtn = `w-9 h-9 sm:w-8 sm:h-8 rounded-md flex items-center justify-center shrink-0 text-xs bg-transparent border border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] hover:border-[var(--color-border)] active:translate-y-px transition-all ${focusRing}`;
 
 export const TopNav: React.FC<TopNavProps> = React.memo(
   ({ onSearchChange, searchValue = "", onNavigateSection, storeOwnerUid }) => {
@@ -122,7 +122,7 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
       { label: tr("Finance", "المالية"), icon: "bi-bar-chart", href: "#finance", section: "finance", featureKey: "dashboard.finance", tone: "text-[var(--color-status-amber)] bg-[var(--color-status-amber-bg)]" },
       { label: tr("Reports", "التقارير"), icon: "bi-printer", href: "#reports", section: "reports", featureKey: "dashboard.reports", tone: "text-[var(--color-primary-light)] bg-[var(--color-status-blue-bg)]" },
       { label: tr("Permissions", "الصلاحيات"), icon: "bi-shield-lock", href: "#features", section: "features", featureKey: "dashboard.feature_config", tone: "text-[var(--color-status-purple)] bg-[var(--color-status-purple-bg)]" },
-      { label: tr("Cashier", "الكاشير"), icon: "bi-pc-display", href: buildCashierUrl(storeId), featureKey: "pos.enabled", tone: "text-[var(--color-primary-light)] bg-[var(--color-primary-light)]/10", external: true },
+      { label: tr("Cashier", "الكاشير"), icon: "bi-pc-display", href: buildCashierUrl(storeId), featureKey: "pos.enabled", tone: "text-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)]", external: true },
       { label: tr("Store", "المتجر"), icon: "bi-gear", href: "#store", section: "store", featureKey: "dashboard.store", tone: "text-[var(--color-text-secondary)] bg-[var(--color-surface-elevated)]" },
     ];
     const quickLinks = allQuickLinks.filter((item) => !item.featureKey || can(item.featureKey));
@@ -166,20 +166,20 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
 
     return (
       <>
-        <header className="sticky top-0 z-50 backdrop-blur-xl bg-[var(--color-canvas)]/90 border-b border-[var(--color-border-subtle)]">
-          <div className="max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <header className="sticky top-0 z-50 backdrop-blur-xl bg-[color-mix(in_srgb,var(--color-canvas)_88%,transparent)] border-b border-[var(--color-border)]">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
             {/* Brand */}
-            <a href={APP_ROUTES.dashboard} className={`flex items-center shrink-0 rounded-lg ${focusRing}`} aria-label="Matager Home">
+            <a href={APP_ROUTES.dashboard} className={`flex items-center shrink-0 rounded-md ${focusRing}`} aria-label="Matager Home">
               <MatagerLogo size="sm" showWordmark={true} />
             </a>
 
             {/* Desktop Command Search Trigger */}
-            <div className="flex-1 max-w-lg hidden md:flex items-center">
+            <div className="flex-1 max-w-xl hidden md:flex items-center">
               <div
-                className={`group flex items-center w-full rounded-full bg-[var(--color-surface-elevated)] border transition-all shadow-sm ${
+                className={`group flex items-center w-full rounded-md bg-[var(--color-surface)] border transition-all ${
                   hasActiveFilter
-                    ? "border-[var(--color-primary-light)]/60 ring-1 ring-[var(--color-primary-light)]/25"
-                    : "border-[var(--color-border-subtle)] hover:border-[var(--color-border)]"
+                    ? "border-[color-mix(in_srgb,var(--color-primary-light)_60%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)]"
+                    : "border-[var(--color-border)] hover:border-[var(--color-border-hover)]"
                 }`}
               >
                 <button
@@ -188,19 +188,19 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                   aria-label={t.nav.searchPlaceholder}
                   aria-haspopup="dialog"
                   aria-expanded={searchOpen}
-                  className={`flex-1 min-w-0 flex items-center gap-2.5 ps-3.5 pe-2 py-2 text-start rounded-full ${focusRing}`}
+                  className={`flex-1 min-w-0 flex items-center gap-2.5 ps-3 pe-2 py-2 text-start rounded-md ${focusRing}`}
                 >
                   <i
-                    className={`bi bi-search text-xs shrink-0 transition-colors ${
+                    className={`bi bi-search text-[11px] shrink-0 transition-colors ${
                       hasActiveFilter
                         ? "text-[var(--color-primary-light)]"
-                        : "text-[var(--color-text-muted)] group-hover:text-[var(--color-text-primary)]"
+                        : "text-[var(--color-text-muted)] group-hover:text-[var(--color-text-secondary)]"
                     }`}
                     aria-hidden="true"
                   />
                   {hasActiveFilter ? (
                     <span className="flex items-center gap-1.5 min-w-0 text-xs">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary-light)] shrink-0">
+                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[var(--color-primary-light)] shrink-0">
                         {tr("Filter", "تصفية")}:
                       </span>
                       <span className="font-semibold text-[var(--color-text-primary)] truncate">
@@ -208,7 +208,7 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                       </span>
                     </span>
                   ) : (
-                    <span className="text-xs text-[var(--color-text-muted)] truncate">
+                    <span className="text-[12px] text-[var(--color-text-muted)] truncate">
                       {tr(
                         "Search orders, products, customers, commands...",
                         "ابحث في الطلبات، المنتجات، العملاء والأوامر..."
@@ -225,9 +225,9 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                       onSearchChange?.("");
                     }}
                     aria-label={tr("Clear active filter", "مسح التصفية النشطة")}
-                    className={`me-1.5 w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface)] transition-colors ${focusRing}`}
+                    className={`me-1.5 w-6 h-6 rounded-md shrink-0 flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors ${focusRing}`}
                   >
-                    <i className="bi bi-x-lg text-[10px]" aria-hidden="true" />
+                    <i className="bi bi-x-lg text-[9px]" aria-hidden="true" />
                   </button>
                 ) : (
                   <button
@@ -235,11 +235,10 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                     onClick={openSearch}
                     tabIndex={-1}
                     aria-hidden="true"
-                    className="me-2.5 hidden lg:inline-flex items-center gap-1 shrink-0"
+                    className="me-2 hidden lg:inline-flex items-center gap-1 shrink-0"
                   >
-                    <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-[var(--color-surface)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
-                      {isMac ? "⌘K" : "Ctrl K"}
-                    </kbd>
+                    <span className="kbd">{isMac ? "⌘" : "Ctrl"}</span>
+                    <span className="kbd">K</span>
                   </button>
                 )}
               </div>
@@ -269,7 +268,7 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                   onClick={() => openReportCenter()}
                   title={tr("Print & Export Reports", "طباعة وتصدير التقارير")}
                   aria-label={tr("Print & Export Reports", "طباعة وتصدير التقارير")}
-                  className={`h-9 sm:h-8 px-2.5 rounded-lg flex items-center gap-1.5 shrink-0 text-xs font-semibold bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-primary-light)] hover:border-[var(--color-primary-light)]/50 active:scale-95 transition-all ${focusRing}`}
+                  className={`h-9 sm:h-8 px-2.5 rounded-md flex items-center gap-1.5 shrink-0 text-[11.5px] font-semibold bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] active:translate-y-px transition-all ${focusRing}`}
                 >
                   <i className="bi bi-printer text-[13px]" aria-hidden="true" />
                   <span className="hidden xl:inline">{tr("Reports", "التقارير")}</span>
@@ -302,12 +301,12 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                           }
                           closePop();
                         }}
-                        className="flex flex-col items-center gap-1 py-2.5 rounded-lg hover:bg-[var(--color-surface-elevated)] active:bg-[var(--color-surface-elevated)] transition-colors"
+                        className="flex flex-col items-center gap-1.5 py-2.5 rounded-md hover:bg-[var(--color-surface-hover)] active:bg-[var(--color-surface-hover)] transition-colors"
                       >
-                        <span className={`w-8 h-8 rounded-full flex items-center justify-center ${l.tone}`}>
+                        <span className={`w-8 h-8 rounded-md flex items-center justify-center border border-[var(--color-border-subtle)] ${l.tone}`}>
                           <i className={`bi ${l.icon} text-xs`} aria-hidden="true" />
                         </span>
-                        <span className="text-[10px] font-bold text-[var(--color-text-primary)] font-ui">{l.label}</span>
+                        <span className="text-[10px] font-semibold text-[var(--color-text-secondary)] font-ui">{l.label}</span>
                       </a>
                     ))}
                   </div>
@@ -336,7 +335,7 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                 target="_blank"
                 rel="noreferrer"
                 aria-label={t.nav.openStorefront}
-                className={`h-9 sm:h-8 px-3 rounded-full flex items-center gap-1.5 text-xs font-bold font-ui text-white bg-gradient-to-r from-[var(--color-primary-dark)] to-[var(--color-primary-light)] shadow-sm active:scale-[0.97] transition-transform ${focusRing}`}
+                className={`h-9 sm:h-8 px-3 rounded-md flex items-center gap-1.5 text-[11.5px] font-semibold font-ui text-[var(--color-btn-primary-text)] bg-[var(--color-btn-primary-bg)] border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[var(--color-primary-dark)] active:translate-y-px transition-all ${focusRing}`}
               >
                 <i className="bi bi-arrow-up-right-square" aria-hidden="true" />
                 <span className="hidden lg:inline">{t.nav.openStorefront}</span>
@@ -349,13 +348,13 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
                   onClick={() => setPopover((p) => (p === "profile" ? null : "profile"))}
                   aria-expanded={popover === "profile"}
                   aria-label={tr("Account menu", "قائمة الحساب")}
-                  className={`flex items-center gap-2 rounded-full ${focusRing}`}
+                  className={`flex items-center gap-2 rounded-md p-0.5 ${focusRing}`}
                 >
                   <span className="relative">
-                    <span className="w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] font-bold text-white bg-gradient-to-tr from-[var(--color-primary-dark)] to-[var(--color-primary-light)] shadow-sm">
+                    <span className="w-9 h-9 sm:w-8 sm:h-8 rounded-md flex items-center justify-center text-[10.5px] font-semibold font-mono text-[var(--color-text-primary)] bg-[var(--color-surface-elevated)] border border-[var(--color-border)]">
                       {initials}
                     </span>
-                    <span className="absolute -bottom-0.5 -end-0.5 w-2.5 h-2.5 rounded-full bg-[var(--color-status-green)] border-2 border-[var(--color-canvas)]" />
+                    <span className="absolute -bottom-0.5 -end-0.5 w-2 h-2 rounded-full bg-[var(--color-status-green)] border-2 border-[var(--color-canvas)]" />
                   </span>
                   <span className="hidden xl:flex flex-col leading-none text-start">
                     <span className="text-xs font-bold font-ui text-[var(--color-text-primary)]">{ownerDisplayName}</span>

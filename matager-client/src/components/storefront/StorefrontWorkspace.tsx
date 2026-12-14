@@ -551,9 +551,12 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
   return (
     <div
       dir={isAr ? "rtl" : "ltr"}
-      className={`min-h-screen flex flex-col transition-colors duration-200 ${
-        isDark ? "bg-[#040507] text-white" : "bg-slate-50 text-slate-900"
-      }`}
+      style={
+        {
+          "--store-accent": store.storefrontConfig?.brandColor || "var(--color-primary)",
+        } as React.CSSProperties
+      }
+      className="min-h-screen flex flex-col bg-[var(--color-canvas)] text-[var(--color-text-primary)] transition-colors duration-200"
     >
       <StorefrontAnnouncementBar store={store} isAr={isAr} />
 
@@ -585,9 +588,9 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
 
       <div className="flex-1">
         {!sfCan("storefront.enabled") ? (
-          <div className="max-w-lg mx-auto my-20 p-8 rounded-2xl border border-white/10 bg-white/[0.03] text-center space-y-3">
-            <h2 className="text-lg font-bold">{dict.states.storePausedTitle}</h2>
-            <p className="text-xs opacity-70">{dict.states.storePausedDesc}</p>
+          <div className="max-w-lg mx-auto my-20 p-8 rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] text-center space-y-3 shadow-[var(--shadow-glass-card)]">
+            <h2 className="text-lg font-heading font-semibold">{dict.states.storePausedTitle}</h2>
+            <p className="text-xs text-[var(--color-text-secondary)]">{dict.states.storePausedDesc}</p>
           </div>
         ) : (
           <StorefrontCatalog
@@ -728,7 +731,7 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#0083FE] text-white text-xs font-bold shadow-xl shadow-blue-500/30"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--store-accent,var(--color-primary))] text-white text-xs font-semibold shadow-[var(--shadow-pop)]"
         >
           {toast}
         </div>

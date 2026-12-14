@@ -65,7 +65,7 @@ export const StoreCashierSettingsHub: React.FC = () => {
       className="space-y-4 sm:space-y-5"
     >
       {/* Unified Header */}
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5 shadow-sm space-y-4">
+      <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5 shadow-[var(--shadow-glass-card)] space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <span className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center bg-[var(--color-status-blue-bg)] border border-[var(--color-status-blue-border)] text-[var(--color-primary-light)]">

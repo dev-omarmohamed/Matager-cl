@@ -112,7 +112,7 @@ export const CustomersPanel: React.FC<{ externalFilter?: string }> = ({
                 </div>
                 <div className={`mt-2 h-2 rounded-full overflow-hidden bg-[var(--color-surface-elevated)] border ${divider}`}>
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--color-primary-dark)] to-[var(--color-primary-light)] transition-[width] duration-500"
+                    className="h-full rounded-full bg-[var(--color-primary)] transition-[width] duration-500"
                     style={{ width: totalCustomers > 0 ? "100%" : "0%" }}
                   />
                 </div>

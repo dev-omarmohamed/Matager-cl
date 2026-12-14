@@ -86,16 +86,16 @@ const KpiTile: React.FC<KpiTileProps> = memo(
     const inner = (
       <>
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)] truncate">
+          <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)] truncate">
             {title}
           </span>
-          <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)] group-hover:text-[var(--color-primary-light)] transition-colors shrink-0">
-            <i className={`bi ${icon} text-sm`} aria-hidden="true" />
+          <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)] group-hover:text-[var(--color-primary-light)] transition-colors shrink-0">
+            <i className={`bi ${icon} text-xs`} aria-hidden="true" />
           </span>
         </div>
 
         <div className="mt-3.5 flex items-end justify-between gap-2">
-          <p className="text-xl sm:text-2xl font-bold font-heading leading-none text-[var(--color-text-primary)] tabular-nums truncate">
+          <p className="text-xl sm:text-2xl font-semibold font-mono leading-none text-[var(--color-text-primary)] tabular-nums tracking-[-0.03em] truncate">
             {value}
           </p>
           <MiniSparkline values={sparkValues} strokeColor={accentColor} />
@@ -113,8 +113,8 @@ const KpiTile: React.FC<KpiTileProps> = memo(
       </>
     );
 
-    const cardCls = `rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm p-4 sm:p-5 min-w-0 flex flex-col justify-between group hover:border-[var(--color-border-hover)] transition-all text-start ${
-      onClick ? `cursor-pointer hover:-translate-y-0.5 ${focusRing}` : ""
+    const cardCls = `bg-[var(--color-surface)] p-4 sm:p-5 min-w-0 flex flex-col justify-between group transition-colors duration-150 text-start ${
+      onClick ? `cursor-pointer hover:bg-[var(--color-surface-elevated)] ${focusRing}` : ""
     }`;
 
     if (onClick) {
@@ -307,7 +307,7 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
             <div
               role="group"
               aria-label={tr("Reporting period", "فترة التقرير")}
-              className="inline-flex items-center p-0.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)]"
+              className="inline-flex items-center p-0.5 rounded-[var(--radius-md)] bg-[var(--color-surface)] border border-[var(--color-border)]"
             >
               {rangeOptions.map((opt) => {
                 const active = opt.id === range;
@@ -317,9 +317,9 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleRangeChange(opt.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${focusRing} ${
+                    className={`px-2.5 py-1.5 rounded-[var(--radius-sm)] text-[11px] font-semibold transition-colors ${focusRing} ${
                       active
-                        ? "bg-[var(--color-primary-light)] text-white shadow-sm"
+                        ? "bg-[var(--color-btn-primary-bg)] text-[var(--color-btn-primary-text)] shadow-[var(--shadow-xs)]"
                         : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
                     }`}
                   >
@@ -367,8 +367,8 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
           </div>
         </div>
 
-        {/* 4 Dynamic KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4 w-full">
+        {/* 4 Dynamic KPI Ledger Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-border)] shadow-[var(--shadow-glass-card)] w-full">
           {tiles.map((tile) => (
             <KpiTile key={tile.icon} {...tile} />
           ))}

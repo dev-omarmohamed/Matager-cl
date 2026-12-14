@@ -333,7 +333,7 @@ export const InventoryPanel: React.FC<{
       </div>
 
       {/* ── Executive Inventory KPI Strip ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-border)] shadow-[var(--shadow-glass-card)]">
         {/* KPI 1: Catalog Capacity */}
         <button
           type="button"
@@ -341,23 +341,23 @@ export const InventoryPanel: React.FC<{
             setFilter("all");
             setPage(1);
           }}
-          className={`rounded-2xl bg-[var(--color-surface)] border shadow-sm p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
+          className={`p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
             filter === "all"
-              ? "border-[var(--color-primary-light)]/50"
-              : "border-[var(--color-border)] hover:border-[var(--color-border-hover)]"
+              ? "bg-[var(--color-surface-elevated)] shadow-[inset_0_2px_0_var(--color-primary-light)]"
+              : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
           }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Catalog SKUs", "منتجات الكتالوج")}
             </span>
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-primary-light)]">
-              <i className="bi bi-box-seam text-sm" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-primary-light)]">
+              <i className="bi bi-box-seam text-xs" aria-hidden="true" />
             </span>
           </div>
           <div className="mt-3 w-full space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+              <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
                 {metrics.total}
                 <span className="text-xs font-normal text-[var(--color-text-muted)]"> / {CAPACITY}</span>
               </span>
@@ -367,7 +367,7 @@ export const InventoryPanel: React.FC<{
             </div>
             <div className="h-1.5 w-full rounded-full overflow-hidden bg-[var(--color-surface-elevated)]">
               <div
-                className="h-full rounded-full bg-[var(--color-primary-light)] transition-[width] duration-500"
+                className="h-full rounded-full bg-[var(--color-primary-light)] transition-[width] duration-300"
                 style={{ width: `${metrics.usagePct}%` }}
               />
             </div>
@@ -375,17 +375,17 @@ export const InventoryPanel: React.FC<{
         </button>
 
         {/* KPI 2: Inventory Retail Value */}
-        <div className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+        <div className="bg-[var(--color-surface)] p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Inventory Value", "قيمة المخزون")}
             </span>
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-status-green)]">
-              <i className="bi bi-wallet2 text-sm" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-status-green)]">
+              <i className="bi bi-wallet2 text-xs" aria-hidden="true" />
             </span>
           </div>
           <div className="mt-3.5 flex items-baseline justify-between gap-2">
-            <span dir="ltr" className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)] truncate">
+            <span dir="ltr" className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)] truncate">
               {currency} {metrics.inventoryValue.toLocaleString()}
             </span>
             <span className="text-[11px] font-medium text-[var(--color-text-muted)] tabular-nums shrink-0">
@@ -401,22 +401,22 @@ export const InventoryPanel: React.FC<{
             setFilter((cur) => (cur === "low" ? "all" : "low"));
             setPage(1);
           }}
-          className={`rounded-2xl bg-[var(--color-surface)] border shadow-sm p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
+          className={`p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
             filter === "low"
-              ? "border-[var(--color-status-amber)] ring-1 ring-[var(--color-status-amber)]/30"
-              : "border-[var(--color-border)] hover:border-[var(--color-border-hover)]"
+              ? "bg-[var(--color-surface-elevated)] shadow-[inset_0_2px_0_var(--color-status-amber)]"
+              : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
           }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Low Stock", "مخزون منخفض")}
             </span>
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)]">
-              <i className="bi bi-exclamation-triangle text-sm" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)]">
+              <i className="bi bi-exclamation-triangle text-xs" aria-hidden="true" />
             </span>
           </div>
           <div className="mt-3.5 flex items-baseline justify-between gap-2 w-full">
-            <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+            <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
               {metrics.lowStock}
             </span>
             <span
@@ -438,22 +438,22 @@ export const InventoryPanel: React.FC<{
             setFilter((cur) => (cur === "out" ? "all" : "out"));
             setPage(1);
           }}
-          className={`rounded-2xl bg-[var(--color-surface)] border shadow-sm p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
+          className={`p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
             filter === "out"
-              ? "border-[var(--color-status-red)] ring-1 ring-[var(--color-status-red)]/30"
-              : "border-[var(--color-border)] hover:border-[var(--color-border-hover)]"
+              ? "bg-[var(--color-surface-elevated)] shadow-[inset_0_2px_0_var(--color-status-red)]"
+              : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
           }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Out of Stock", "نفد المخزون")}
             </span>
-            <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)]">
-              <i className="bi bi-x-octagon text-sm" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)]">
+              <i className="bi bi-x-octagon text-xs" aria-hidden="true" />
             </span>
           </div>
           <div className="mt-3.5 flex items-baseline justify-between gap-2 w-full">
-            <span className="text-2xl font-bold font-heading tabular-nums text-[var(--color-text-primary)]">
+            <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
               {metrics.depleted}
             </span>
             <span
@@ -470,7 +470,7 @@ export const InventoryPanel: React.FC<{
       </div>
 
       {/* ── Main Catalog Workspace Container ── */}
-      <section className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm overflow-hidden">
+      <section className="rounded-[var(--radius-cards)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-glass-card)] overflow-hidden">
         {/* Stock Status Tabs + View Toggle */}
         <div className="flex items-center justify-between gap-2 px-3 sm:px-4 pt-2.5 border-b border-[var(--color-border-subtle)]">
           <div
@@ -501,7 +501,7 @@ export const InventoryPanel: React.FC<{
                   <span
                     className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
                       active
-                        ? "bg-[var(--color-primary-light)]/15 text-[var(--color-primary-light)]"
+                        ? "bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)]"
                         : "bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
                     }`}
                   >
@@ -553,7 +553,7 @@ export const InventoryPanel: React.FC<{
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="p-3 sm:p-4 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="p-3 sm:p-4 border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_30%,transparent)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <i
               className="bi bi-search absolute start-3 top-1/2 -translate-y-1/2 text-xs text-[var(--color-text-muted)] pointer-events-none"
@@ -569,7 +569,7 @@ export const InventoryPanel: React.FC<{
               }}
               placeholder={t.inventory.liveList.searchPlaceholder}
               aria-label={t.inventory.liveList.searchPlaceholder}
-              className="w-full rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] py-2 ps-9 pe-8 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] font-ui transition-all focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[var(--color-primary-light)]/20"
+              className="w-full rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] py-2 ps-9 pe-8 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] font-ui transition-all focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)]"
             />
             {search && (
               <button
@@ -669,7 +669,7 @@ export const InventoryPanel: React.FC<{
         {/* Product Content */}
         {shown.length === 0 ? (
           <div className="px-6 py-14 flex flex-col items-center justify-center text-center gap-2.5">
-            <span className="w-12 h-12 rounded-2xl flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
+            <span className="w-11 h-11 rounded-[var(--radius-cards)] flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
               <i className="bi bi-box-seam text-xl" aria-hidden="true" />
             </span>
             <p className="text-sm font-bold text-[var(--color-text-primary)]">
@@ -713,7 +713,7 @@ export const InventoryPanel: React.FC<{
               return (
                 <article
                   key={p.id}
-                  className="group rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/25 hover:bg-[var(--color-surface-elevated)]/50 hover:border-[var(--color-border-hover)] transition-all overflow-hidden flex flex-col"
+                  className="group rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)] hover:border-[var(--color-border-hover)] transition-all overflow-hidden flex flex-col"
                 >
                   <div className="relative aspect-[4/3] bg-[var(--color-surface-elevated)] overflow-hidden border-b border-[var(--color-border-subtle)]">
                     {p.image ? (
@@ -816,7 +816,7 @@ export const InventoryPanel: React.FC<{
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/50 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_50%,transparent)] text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
                     <th className="py-3 px-4 text-start font-semibold">
                       {tr("Product", "المنتج")}
                     </th>
@@ -846,7 +846,7 @@ export const InventoryPanel: React.FC<{
                     return (
                       <tr
                         key={p.id}
-                        className="group transition-colors duration-150 hover:bg-[var(--color-surface-elevated)]/45"
+                        className="group transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_45%,transparent)]"
                       >
                         {/* Product Thumbnail & Name */}
                         <td className="py-3 px-4 align-middle max-w-[280px]">
@@ -1038,7 +1038,7 @@ export const InventoryPanel: React.FC<{
 
         {/* Pagination Footer */}
         {shown.length > 0 && (
-          <div className="px-4 py-3 border-t border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/25 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="px-4 py-3 border-t border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_25%,transparent)] flex flex-wrap items-center justify-between gap-3 text-xs">
             <span className="text-[var(--color-text-muted)] tabular-nums">
               {tr(
                 `Showing ${startIndex + 1}–${Math.min(startIndex + pageSize, filtered.length)} of ${filtered.length} products`,

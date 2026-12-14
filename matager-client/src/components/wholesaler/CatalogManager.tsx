@@ -61,7 +61,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
       {/* Header Strip */}
       <div className="p-4 sm:p-5 border-b border-[var(--color-border-subtle)] flex flex-wrap justify-between items-center gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center font-bold text-sm">
+          <div className="w-8 h-8 rounded-lg bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] text-[var(--color-primary)] flex items-center justify-center font-bold text-sm">
             <i className="bi bi-grid-3x3" />
           </div>
           <div>
@@ -88,7 +88,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
       </div>
 
       {/* Category filter pills */}
-      <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface)]/50 flex flex-wrap items-center gap-2 overflow-x-auto">
+      <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface)_50%,transparent)] flex flex-wrap items-center gap-2 overflow-x-auto">
         <button
           type="button"
           onClick={() => setSelectedCategory("all")}
@@ -154,7 +154,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                 return (
                   <React.Fragment key={product.id}>
                     {/* Pure-CSS Row Collapsible Checkbox */}
-                    <tr className="hover:bg-[var(--color-surface-hover)]/30 transition-colors">
+                    <tr className="hover:bg-[color-mix(in_srgb,var(--color-surface-hover)_30%,transparent)] transition-colors">
                       {/* SKU & Name */}
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-[var(--color-text-primary)]">

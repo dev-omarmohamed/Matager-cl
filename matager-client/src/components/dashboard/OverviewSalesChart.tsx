@@ -321,7 +321,7 @@ export const OverviewSalesChart: React.FC<OverviewSalesChartProps> = ({
                 />
               </>
             ) : (
-              <div className="h-full w-full bg-[var(--color-border-subtle)]/40" />
+              <div className="h-full w-full bg-[color-mix(in_srgb,var(--color-border-subtle)_40%,transparent)]" />
             )}
           </div>
 
@@ -390,7 +390,7 @@ export const OverviewSalesChart: React.FC<OverviewSalesChartProps> = ({
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-[var(--color-surface-elevated)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[var(--color-primary-light)]/80 transition-[width] duration-500"
+                      className="h-full rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_80%,transparent)] transition-[width] duration-500"
                       style={{ width: `${Math.max(pm.sharePct, 3)}%` }}
                     />
                   </div>

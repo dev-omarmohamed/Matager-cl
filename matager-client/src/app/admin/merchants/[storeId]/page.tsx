@@ -127,7 +127,7 @@ export default function AdminMerchantDetailPage() {
       <div className="mb-4">
         <Link
           href="/admin/merchants"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-blue-600"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-primary-light)]"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           {tr("Back to Merchants", "العودة لقائمة التجار")}
@@ -144,7 +144,7 @@ export default function AdminMerchantDetailPage() {
             <button
               type="button"
               onClick={() => setImpOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary)] text-white px-3.5 py-2 text-xs font-semibold"
             >
               <KeyRound className="w-3.5 h-3.5" />
               {tr("Start Support Session", "بدء جلسة دعم")}
@@ -152,7 +152,7 @@ export default function AdminMerchantDetailPage() {
             <Link
               href={`/storefront?storeId=${encodeURIComponent(profile.store.id)}`}
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] dark:border-white/10 px-3 py-2 text-xs font-semibold hover:bg-[var(--color-surface-hover)] dark:hover:bg-white/10"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               {tr("Storefront", "المتجر")}
@@ -162,7 +162,7 @@ export default function AdminMerchantDetailPage() {
       />
 
       {notice ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="mb-4 rounded-xl border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-4 py-3 text-xs font-semibold text-[var(--color-status-green)]">
           {notice}
         </div>
       ) : null}
@@ -178,7 +178,7 @@ export default function AdminMerchantDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-white/10 pb-3 mb-6">
+      <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)] dark:border-white/10 pb-3 mb-6">
         {[
           { id: "overview", en: "Overview & Onboarding", ar: "نظرة عامة والتفعيل" },
           { id: "business", en: "POS, Team & Activity", ar: "نقاط البيع والفريق" },
@@ -192,8 +192,8 @@ export default function AdminMerchantDetailPage() {
             onClick={() => setTab(t.id as typeof tab)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
               tab === t.id
-                ? "bg-blue-600 text-white"
-                : "bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
+                ? "bg-[var(--color-primary)] text-white"
+                : "bg-white dark:bg-[var(--color-surface)] border border-[var(--color-border)] dark:border-white/10 text-[var(--color-text-secondary)]"
             }`}
           >
             {tr(t.en, t.ar)}
@@ -206,35 +206,35 @@ export default function AdminMerchantDetailPage() {
           <AdminCard title={tr("Owner & Business Information", "بيانات المالك والنشاط")}>
             <dl className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <dt className="text-slate-400">{tr("Owner Name", "اسم المالك")}</dt>
+                <dt className="text-[var(--color-text-muted)]">{tr("Owner Name", "اسم المالك")}</dt>
                 <dd className="font-semibold mt-0.5">{profile.owner?.name || "—"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">{tr("Owner Email", "البريد")}</dt>
+                <dt className="text-[var(--color-text-muted)]">{tr("Owner Email", "البريد")}</dt>
                 <dd className="font-semibold mt-0.5">{profile.owner?.email || profile.store.email || "—"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">{tr("Phone", "الهاتف")}</dt>
+                <dt className="text-[var(--color-text-muted)]">{tr("Phone", "الهاتف")}</dt>
                 <dd className="font-semibold mt-0.5">{profile.owner?.phone || profile.store.phone || "—"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">{tr("Plan", "الباقة")}</dt>
+                <dt className="text-[var(--color-text-muted)]">{tr("Plan", "الباقة")}</dt>
                 <dd className="font-semibold mt-0.5 uppercase">{profile.store.planCode || "tier_1"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">{tr("Commercial Register", "السجل التجاري")}</dt>
+                <dt className="text-[var(--color-text-muted)]">{tr("Commercial Register", "السجل التجاري")}</dt>
                 <dd className="font-semibold mt-0.5">{profile.store.commercialRegister || "—"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">{tr("Tax ID", "البطاقة الضريبية")}</dt>
+                <dt className="text-[var(--color-text-muted)]">{tr("Tax ID", "البطاقة الضريبية")}</dt>
                 <dd className="font-semibold mt-0.5">{profile.store.taxId || "—"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">{tr("Custom Domain", "النطاق المخصص")}</dt>
+                <dt className="text-[var(--color-text-muted)]">{tr("Custom Domain", "النطاق المخصص")}</dt>
                 <dd className="font-semibold mt-0.5">{profile.store.customDomain || "—"}</dd>
               </div>
               <div>
-                <dt className="text-slate-400">{tr("Registered", "تاريخ التسجيل")}</dt>
+                <dt className="text-[var(--color-text-muted)]">{tr("Registered", "تاريخ التسجيل")}</dt>
                 <dd className="font-semibold mt-0.5">{fmtDate(profile.store.createdAt, true)}</dd>
               </div>
             </dl>
@@ -245,18 +245,18 @@ export default function AdminMerchantDetailPage() {
               {profile.health.onboarding.milestones.map((m) => (
                 <div key={m.key} className="flex items-center gap-2 text-xs">
                   {m.completed ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[var(--color-status-green)] shrink-0" />
                   ) : (
-                    <Circle className="w-4 h-4 text-slate-300 dark:text-slate-600 shrink-0" />
+                    <Circle className="w-4 h-4 text-[var(--color-text-dim)] dark:text-[var(--color-text-secondary)] shrink-0" />
                   )}
-                  <span className={m.completed ? "font-semibold" : "text-slate-400"}>
+                  <span className={m.completed ? "font-semibold" : "text-[var(--color-text-muted)]"}>
                     {m.key.replace(/_/g, " ")}
                   </span>
                 </div>
               ))}
             </div>
             {profile.health.reasons.length > 0 ? (
-              <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-3 text-xs text-amber-800 dark:text-amber-300">
+              <div className="rounded-xl bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] p-3 text-xs text-[var(--color-status-amber)]">
                 <div className="font-bold mb-1">{tr("Attention Signals", "تنبيهات المتابعة")}</div>
                 <ul className="list-disc ps-4 space-y-0.5">
                   {profile.health.reasons.map((r) => (
@@ -274,10 +274,10 @@ export default function AdminMerchantDetailPage() {
           <AdminCard title={tr(`POS Terminals (${profile.posTerminals.length})`, `نقاط البيع (${profile.posTerminals.length})`)}>
             <div className="space-y-2 text-xs">
               {profile.posTerminals.map((t) => (
-                <div key={String(t.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(t.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-semibold">{String(t.name || t.id)}</div>
-                    <div className="text-[11px] text-slate-400">{String(t.branchName || "—")}</div>
+                    <div className="text-[11px] text-[var(--color-text-muted)]">{String(t.branchName || "—")}</div>
                   </div>
                   <StatusBadge status={String(t.status || "ACTIVE")} />
                 </div>
@@ -288,10 +288,10 @@ export default function AdminMerchantDetailPage() {
           <AdminCard title={tr(`Merchant Team (${profile.employees.length})`, `فريق العمل (${profile.employees.length})`)}>
             <div className="space-y-2 text-xs">
               {profile.employees.map((e) => (
-                <div key={String(e.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(e.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-semibold">{String(e.name || e.email || e.id)}</div>
-                    <div className="text-[11px] text-slate-400">{String(e.role || "STAFF")}</div>
+                    <div className="text-[11px] text-[var(--color-text-muted)]">{String(e.role || "STAFF")}</div>
                   </div>
                   <StatusBadge status={String(e.status || "ACTIVE")} />
                 </div>
@@ -308,7 +308,7 @@ export default function AdminMerchantDetailPage() {
               <div>
                 <label className="block font-semibold mb-1">{tr("Commission Rate (%)", "نسبة العمولة (%)")}</label>
                 <div className="relative">
-                  <Percent className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-2.5" />
+                  <Percent className="w-3.5 h-3.5 text-[var(--color-text-muted)] absolute start-3 top-2.5" />
                   <input
                     type="number"
                     step="0.1"
@@ -316,7 +316,7 @@ export default function AdminMerchantDetailPage() {
                     max={50}
                     value={commissionRate}
                     onChange={(e) => setCommissionRate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 ps-8 pe-3 py-2"
+                    className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 ps-8 pe-3 py-2"
                   />
                 </div>
               </div>
@@ -326,13 +326,13 @@ export default function AdminMerchantDetailPage() {
                   value={commissionReason}
                   onChange={(e) => setCommissionReason(e.target.value)}
                   placeholder={tr("Contractual adjustment...", "تعديل تعاقدي...")}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
                 />
               </div>
               <button
                 type="submit"
                 disabled={savingCommission}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white py-2 font-semibold disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary)] text-white py-2 font-semibold disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
                 {tr("Save Commission Rate", "حفظ نسبة العمولة")}
@@ -343,10 +343,10 @@ export default function AdminMerchantDetailPage() {
           <AdminCard className="lg:col-span-2" title={tr("Recent Payments", "أحدث المدفوعات")}>
             <div className="space-y-2 text-xs">
               {profile.recentPayments.slice(0, 10).map((p) => (
-                <div key={String(p.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(p.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-semibold">{String(p.orderNumber || p.id)}</div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-[var(--color-text-muted)]">
                       {String(p.provider || "KASHIER")} · {fmtDate(String(p.createdAt || ""), true)}
                     </div>
                   </div>
@@ -369,7 +369,7 @@ export default function AdminMerchantDetailPage() {
                 <select
                   value={noteCategory}
                   onChange={(e) => setNoteCategory(e.target.value)}
-                  className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-2.5 py-2"
+                  className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-2.5 py-2"
                 >
                   <option value="GENERAL">GENERAL</option>
                   <option value="SUCCESS_FOLLOWUP">SUCCESS_FOLLOWUP</option>
@@ -381,11 +381,11 @@ export default function AdminMerchantDetailPage() {
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
                   placeholder={tr("Add a private note for Matager team...", "أضف ملاحظة داخلية لفريق متاجر...")}
-                  className="flex-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                  className="flex-1 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500"
+                  className="px-3.5 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]"
                 >
                   {tr("Add", "إضافة")}
                 </button>
@@ -393,13 +393,13 @@ export default function AdminMerchantDetailPage() {
             </form>
             <div className="space-y-2 text-xs">
               {profile.notes.map((n) => (
-                <div key={n.id} className="p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={n.id} className="p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-bold">{n.authorName}</span>
                     <StatusBadge status={n.category} />
                   </div>
-                  <p className="text-slate-600 dark:text-slate-300">{n.content}</p>
-                  <div className="text-[10px] text-slate-400 mt-1">{fmtDate(n.createdAt, true)}</div>
+                  <p className="text-[var(--color-text-secondary)]">{n.content}</p>
+                  <div className="text-[10px] text-[var(--color-text-muted)] mt-1">{fmtDate(n.createdAt, true)}</div>
                 </div>
               ))}
             </div>
@@ -408,10 +408,10 @@ export default function AdminMerchantDetailPage() {
           <AdminCard title={tr(`Support Tickets (${profile.supportTickets.length})`, `تذاكر الدعم (${profile.supportTickets.length})`)}>
             <div className="space-y-2 text-xs">
               {profile.supportTickets.map((t) => (
-                <div key={String(t.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(t.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-semibold">{String(t.ticketNumber)} — {String(t.subject)}</div>
-                    <div className="text-[11px] text-slate-400">{fmtDate(String(t.createdAt || ""), true)}</div>
+                    <div className="text-[11px] text-[var(--color-text-muted)]">{fmtDate(String(t.createdAt || ""), true)}</div>
                   </div>
                   <StatusBadge status={String(t.status)} />
                 </div>
@@ -425,14 +425,14 @@ export default function AdminMerchantDetailPage() {
         <AdminCard title={tr("Store Audit History", "سجل تدقيق المتجر")}>
           <div className="space-y-2 text-xs">
             {profile.auditHistory.map((a) => (
-              <div key={String(a.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/5">
+              <div key={String(a.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                 <div>
                   <div className="font-bold">{String(a.action)}</div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-[var(--color-text-muted)]">
                     {String(a.actorEmail || a.actorId)} {a.reason ? `· ${String(a.reason)}` : ""}
                   </div>
                 </div>
-                <span className="text-[11px] text-slate-400">{fmtDate(String(a.createdAt || ""), true)}</span>
+                <span className="text-[11px] text-[var(--color-text-muted)]">{fmtDate(String(a.createdAt || ""), true)}</span>
               </div>
             ))}
           </div>
@@ -446,7 +446,7 @@ export default function AdminMerchantDetailPage() {
         title={tr("Start Controlled Support Session", "بدء جلسة دعم فني خاضعة للرقابة")}
       >
         <form onSubmit={handleStartImpersonation} className="space-y-3 text-xs">
-          <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-3 text-amber-800 dark:text-amber-300">
+          <div className="rounded-xl bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] p-3 text-[var(--color-status-amber)]">
             {tr(
               "All actions during this 30-minute session are logged in the immutable audit trail. Merchant credentials are never exposed.",
               "جميع الإجراءات خلال هذه الجلسة (30 دقيقة) مسجلة في سجل التدقيق ولا يتم كشف بيانات دخول التاجر.",
@@ -457,7 +457,7 @@ export default function AdminMerchantDetailPage() {
             <select
               value={impMode}
               onChange={(e) => setImpMode(e.target.value as "READ_ONLY" | "ELEVATED")}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+              className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
             >
               <option value="READ_ONLY">{tr("Read-Only Investigation (Recommended)", "وضع القراءة فقط (موصى به)")}</option>
               <option value="ELEVATED">{tr("Elevated Support (Super Admin only)", "صلاحية دعم مرتفعة (للمدير الأعلى فقط)")}</option>
@@ -472,21 +472,21 @@ export default function AdminMerchantDetailPage() {
               value={impReason}
               onChange={(e) => setImpReason(e.target.value)}
               placeholder={tr("Ticket #TKT-... investigating storefront domain setup", "تذكرة دعم رقم ... لفحص إعدادات المتجر")}
-              className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+              className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setImpOpen(false)}
-              className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold"
+              className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold"
             >
               {tr("Cancel", "إلغاء")}
             </button>
             <button
               type="submit"
               disabled={impSubmitting}
-              className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)] disabled:opacity-50"
             >
               {tr("Launch Audited Session", "بدء الجلسة الموثّقة")}
             </button>

@@ -259,7 +259,7 @@ export const DashboardCrudModal: React.FC<DashboardCrudModalProps> = ({
 
   const iconTone = isDelete
     ? "bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)] text-[var(--color-status-red)]"
-    : "bg-[var(--color-primary-light)]/10 border-[var(--color-primary-light)]/25 text-[var(--color-primary-light)]";
+    : "bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] border-[color-mix(in_srgb,var(--color-primary-light)_25%,transparent)] text-[var(--color-primary-light)]";
 
   return (
     <div
@@ -274,7 +274,7 @@ export const DashboardCrudModal: React.FC<DashboardCrudModalProps> = ({
       <div
         onClick={onClose}
         aria-hidden="true"
-        className={`absolute inset-0 bg-black/55 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none touch-none overscroll-none ${shown ? "opacity-100" : "opacity-0"
+        className={`absolute inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none touch-none overscroll-none ${shown ? "opacity-100" : "opacity-0"
           }`}
       />
 
@@ -345,7 +345,7 @@ export const DashboardCrudModal: React.FC<DashboardCrudModalProps> = ({
           ) : (
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5 space-y-4 custom-scrollbar">
               {isDelete ? (
-                <div className="p-4 rounded-2xl space-y-2.5 bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)]">
+                <div className="p-4 rounded-[var(--radius-cards)] space-y-2.5 bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)]">
                   <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-status-red)]">
                     <i className="bi bi-exclamation-triangle" />
                     <span>{tr("Warning: This action is permanent", "تحذير: هذا الإجراء دائم")}</span>

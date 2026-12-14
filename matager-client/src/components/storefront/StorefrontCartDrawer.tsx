@@ -91,30 +91,22 @@ export function StorefrontCartDrawer({
       aria-label={dict.cart.title}
       className="fixed inset-0 z-50 flex justify-end"
     >
-      <div onClick={onClose} className="fixed inset-0 bg-black/70 backdrop-blur-sm" />
+      <div onClick={onClose} className="fixed inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm" />
       <div
         dir={isAr ? "rtl" : "ltr"}
-        className={`relative z-10 w-full max-w-md h-full flex flex-col border-s shadow-2xl ${
-          isDark
-            ? "bg-[#090b10] border-white/[0.1] text-white"
-            : "bg-white border-slate-200 text-slate-900"
-        }`}
+        className="relative z-10 w-full max-w-md h-full flex flex-col border-s border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-pop)]"
       >
         {/* Header */}
-        <div
-          className={`px-5 py-4 border-b flex items-center justify-between ${
-            isDark ? "border-white/[0.08]" : "border-slate-200"
-          }`}
-        >
+        <div className="px-5 py-4 border-b border-[var(--color-border)] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-[#0083FE]" />
-            <h2 className="text-sm font-black">{dict.cart.title}</h2>
+            <ShoppingBag className="w-5 h-5 text-[var(--store-accent,var(--color-primary-light))]" />
+            <h2 className="font-heading text-sm font-semibold">{dict.cart.title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close cart"
-            className={`p-2 rounded-xl ${isDark ? "hover:bg-white/[0.08]" : "hover:bg-slate-100"}`}
+            className="p-2 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -124,11 +116,11 @@ export function StorefrontCartDrawer({
         {freeShippingThreshold > 0 && groups.length > 0 && (
           <div
             className={`px-5 py-3 border-b text-xs space-y-1.5 ${
-              isDark ? "bg-white/[0.02] border-white/[0.06]" : "bg-blue-50/50 border-slate-200"
+              isDark ? "bg-white/[0.02] border-white/[0.06]" : "bg-[var(--color-status-blue-bg)] border-[var(--color-border)]"
             }`}
           >
             <div className="flex items-center gap-2 font-semibold">
-              <Truck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Truck className="w-3.5 h-3.5 text-[var(--color-status-green)] shrink-0" />
               <span>
                 {freeShippingRemaining === 0
                   ? dict.cart.freeShippingUnlocked
@@ -141,7 +133,7 @@ export function StorefrontCartDrawer({
             <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
               <div
                 style={{ width: `${freeShippingPct}%` }}
-                className="h-full bg-emerald-500 transition-all duration-300"
+                className="h-full bg-[var(--color-status-green-solid)] transition-all duration-300"
               />
             </div>
           </div>
@@ -165,13 +157,13 @@ export function StorefrontCartDrawer({
                   <div
                     key={item.sku}
                     className={`p-3 rounded-2xl border flex gap-3 ${
-                      isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-slate-50 border-slate-200"
+                      isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
                     }`}
                   >
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-800"
+                      className="w-16 h-16 rounded-xl object-cover shrink-0 bg-[var(--color-surface-elevated)]"
                     />
                     <div className="flex-1 min-w-0 space-y-1">
                       <div className="flex items-start justify-between gap-2">
@@ -182,7 +174,7 @@ export function StorefrontCartDrawer({
                           type="button"
                           onClick={() => onRemoveItem(storeId, item.sku)}
                           aria-label="Remove item"
-                          className="p-1 rounded-lg opacity-50 hover:opacity-100 hover:text-rose-400"
+                          className="p-1 rounded-lg opacity-50 hover:opacity-100 hover:text-[var(--color-status-red)]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -193,7 +185,7 @@ export function StorefrontCartDrawer({
                         </p>
                       )}
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-xs font-black text-[#0083FE] tabular-nums">
+                        <span className="text-xs font-black text-[var(--store-accent,#2f5bff)] tabular-nums">
                           {formatStorefrontPrice(item.price * item.qty, item.currency, locale)}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -202,7 +194,7 @@ export function StorefrontCartDrawer({
                             aria-label="Decrease quantity"
                             onClick={() => onUpdateQty(storeId, item.sku, -1)}
                             className={`w-6 h-6 rounded-lg border flex items-center justify-center ${
-                              isDark ? "border-white/15 hover:bg-white/10" : "border-slate-300"
+                              isDark ? "border-white/15 hover:bg-white/10" : "border-[var(--color-border)]"
                             }`}
                           >
                             <Minus className="w-3 h-3" />
@@ -215,7 +207,7 @@ export function StorefrontCartDrawer({
                             aria-label="Increase quantity"
                             onClick={() => onUpdateQty(storeId, item.sku, 1)}
                             className={`w-6 h-6 rounded-lg border flex items-center justify-center ${
-                              isDark ? "border-white/15 hover:bg-white/10" : "border-slate-300"
+                              isDark ? "border-white/15 hover:bg-white/10" : "border-[var(--color-border)]"
                             }`}
                           >
                             <Plus className="w-3 h-3" />
@@ -234,7 +226,7 @@ export function StorefrontCartDrawer({
         {groups.length > 0 && (
           <div
             className={`p-5 border-t space-y-3.5 ${
-              isDark ? "border-white/[0.08] bg-[#0b0e15]" : "border-slate-200 bg-slate-50"
+              isDark ? "border-white/[0.08] bg-[#0b0e15]" : "border-[var(--color-border)] bg-[var(--color-canvas)]"
             }`}
           >
             {/* Promo Form */}
@@ -247,10 +239,10 @@ export function StorefrontCartDrawer({
                   onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                   placeholder={dict.cart.promoPlaceholder}
                   aria-label={dict.cart.promoPlaceholder}
-                  className={`w-full h-9 ps-8 pe-3 rounded-xl text-xs border focus:outline-none focus:border-[#0083FE] ${
+                  className={`w-full h-9 ps-8 pe-3 rounded-xl text-xs border focus:outline-none focus:border-[var(--store-accent,#2f5bff)] ${
                     isDark
                       ? "bg-white/[0.04] border-white/10 text-white"
-                      : "bg-white border-slate-300 text-slate-900"
+                      : "bg-white border-[var(--color-border)] text-[var(--color-text-primary)]"
                   }`}
                 />
               </div>
@@ -261,7 +253,7 @@ export function StorefrontCartDrawer({
                     setPromoInput("");
                     onClearPromo();
                   }}
-                  className="h-9 px-3 rounded-xl border border-rose-500/40 text-rose-400 text-xs font-bold"
+                  className="h-9 px-3 rounded-xl border border-[var(--color-status-red-border)] text-[var(--color-status-red)] text-xs font-bold"
                 >
                   {dict.cart.removePromo}
                 </button>
@@ -269,14 +261,14 @@ export function StorefrontCartDrawer({
                 <button
                   type="submit"
                   disabled={applyingPromo || !promoInput.trim()}
-                  className="h-9 px-4 rounded-xl bg-[#0083FE] text-white text-xs font-bold disabled:opacity-50"
+                  className="h-9 px-4 rounded-xl bg-[var(--store-accent,#2f5bff)] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {dict.cart.applyPromo}
                 </button>
               )}
             </form>
             {promoMessage && (
-              <p className={`text-[11px] font-semibold ${promoCode ? "text-emerald-400" : "text-rose-400"}`}>
+              <p className={`text-[11px] font-semibold ${promoCode ? "text-[var(--color-status-green)]" : "text-[var(--color-status-red)]"}`}>
                 {promoMessage}
               </p>
             )}
@@ -288,7 +280,7 @@ export function StorefrontCartDrawer({
                 <span className="tabular-nums">{formatStorefrontPrice(subtotal, currency, locale)}</span>
               </div>
               {effectiveDiscount > 0 && (
-                <div className="flex justify-between text-emerald-400 font-semibold">
+                <div className="flex justify-between text-[var(--color-status-green)] font-semibold">
                   <span>{dict.cart.discount}</span>
                   <span className="tabular-nums">
                     -{formatStorefrontPrice(effectiveDiscount, currency, locale)}
@@ -307,7 +299,7 @@ export function StorefrontCartDrawer({
               </div>
               <div className="flex justify-between text-sm font-black pt-2 border-t border-white/10">
                 <span>{dict.cart.total}</span>
-                <span className="text-[#0083FE] tabular-nums">
+                <span className="text-[var(--store-accent,#2f5bff)] tabular-nums">
                   {formatStorefrontPrice(grandTotal, currency, locale)}
                 </span>
               </div>
@@ -316,7 +308,7 @@ export function StorefrontCartDrawer({
             <button
               type="button"
               onClick={onProceedToCheckout}
-              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#0052FF] to-[#0083FE] hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-2"
+              className="w-full h-11 rounded-xl bg-[var(--color-primary)] hover:brightness-110 text-white text-xs font-black flex items-center justify-center gap-2"
             >
               <span>{dict.cart.checkout}</span>
               <ArrowRight className={`w-4 h-4 ${isAr ? "rotate-180" : ""}`} />

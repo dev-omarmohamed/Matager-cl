@@ -198,19 +198,19 @@ function SupplierWorkspaceInner() {
   );
 
   if (authLoading) {
-    return <div className="min-h-screen bg-slate-50 dark:bg-slate-950" />;
+    return <div className="min-h-screen bg-[var(--color-canvas)]" />;
   }
 
   if (!isAuthorized) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6 dark:bg-slate-950">
-        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <ShieldCheck className="mx-auto h-10 w-10 text-blue-600" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--color-canvas)] p-6">
+        <div className="max-w-md rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center shadow-[var(--shadow-xs)]">
+          <ShieldCheck className="mx-auto h-10 w-10 text-[var(--color-primary-light)]" />
           <h1 className="mt-3 text-lg font-bold">{tr("Supplier Portal Access Required", "مطلوب صلاحية بوابة الموردين")}</h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">
             {tr("Please sign in with a registered Wholesaler / Supplier account.", "يرجى تسجيل الدخول بحساب مورد أو تاجر جملة مسجل.")}
           </p>
-          <Link href="/" className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white">
+          <Link href="/" className="mt-4 inline-block rounded-[var(--radius-inputs)] bg-[var(--color-primary)] px-5 py-2 text-xs font-bold text-white">
             {tr("Return Home", "العودة للرئيسية")}
           </Link>
         </div>
@@ -228,7 +228,7 @@ function SupplierWorkspaceInner() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
+    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
       <WholesalerTopNav
         wholesalerName={profile?.name || user?.name || "Supplier"}
         status={profile?.verificationStatus === "APPROVED" ? "active" : "pending"}
@@ -240,27 +240,27 @@ function SupplierWorkspaceInner() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-extrabold">{isAr ? profile?.nameAr || profile?.name : profile?.name}</h1>
+              <h1 className="font-heading text-xl font-semibold tracking-[-0.02em]">{isAr ? profile?.nameAr || profile?.name : profile?.name}</h1>
               {profile?.verificationStatus === "APPROVED" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-status-green-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--color-status-green)]">
                   <BadgeCheck className="h-3.5 w-3.5" /> {tr("Verified Supplier", "مورد موثق")}
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[var(--color-text-muted)]">
               {tr("Manage your B2B catalog, quantity tiers, RFQs, and wholesale fulfillment.", "أدر كتالوج الجملة والشرائح السعرية وطلبات الأسعار وشحن طلبات التجار.")}
             </p>
           </div>
           <Link
             href="/marketplace"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold shadow-sm hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900"
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-buttons)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)] transition-colors"
           >
-            <Building2 className="h-4 w-4 text-blue-600" />
+            <Building2 className="h-4 w-4 text-[var(--color-primary-light)]" />
             {tr("View Public Marketplace", "عرض سوق الجملة")}
           </Link>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+        <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)] pb-3">
           {tabs.map((t) => {
             const Icon = t.icon;
             return (
@@ -268,10 +268,10 @@ function SupplierWorkspaceInner() {
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-[var(--radius-buttons)] px-3.5 py-2 text-xs font-semibold transition-[background-color,color,border-color] duration-150 ${
                   tab === t.id
-                    ? "bg-blue-600 text-white shadow-sm"
-                    : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300"
+                    ? "border border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                    : "border border-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -282,14 +282,14 @@ function SupplierWorkspaceInner() {
         </div>
 
         {toast && (
-          <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-semibold text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+          <div className="flex items-center gap-2 rounded-[var(--radius-inputs)] border border-[var(--color-status-blue-border)] bg-[var(--color-status-blue-bg)] px-4 py-3 text-xs font-semibold text-[var(--color-status-blue)] dark:border-[var(--color-primary-light)] dark:bg-[var(--color-primary-dark)] dark:text-[var(--color-primary-light)]">
             <CheckCircle2 className="h-4 w-4" />
             <span>{toast}</span>
           </div>
         )}
 
         {loading ? (
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+          <div className="h-64 animate-pulse rounded-[var(--radius-lg)] bg-[var(--color-surface-active)]" />
         ) : (
           <>
             {/* OVERVIEW TAB */}
@@ -306,37 +306,37 @@ function SupplierWorkspaceInner() {
                     { label: tr("Open Eligible RFQs", "طلبات أسعار متاحة"), val: String(analytics.kpis.openRfqsCount) },
                     { label: tr("Unique B2B Buyers", "عدد المشترين"), val: String(analytics.kpis.uniqueBuyers) },
                   ].map((k, i) => (
-                    <div key={i} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                      <div className="text-[11px] font-medium text-slate-500">{k.label}</div>
-                      <div className="mt-1 text-xl font-extrabold">{k.val}</div>
+                    <div key={i} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-xs)]">
+                      <div className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--color-text-muted)]">{k.label}</div>
+                      <div className="numeric mt-1 text-xl font-semibold tabular-nums">{k.val}</div>
                     </div>
                   ))}
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                    <h3 className="mb-3 text-sm font-bold">{tr("Top-Selling Wholesale SKUs", "الأصناف الأكثر مبيعاً")}</h3>
+                  <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-xs)]">
+                    <h3 className="mb-3 font-heading text-sm font-semibold tracking-[-0.01em]">{tr("Top-Selling Wholesale SKUs", "الأصناف الأكثر مبيعاً")}</h3>
                     {analytics.topProducts.length === 0 ? (
-                      <p className="text-xs text-slate-500">{tr("No order data yet.", "لا توجد بيانات مبيعات بعد.")}</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">{tr("No order data yet.", "لا توجد بيانات مبيعات بعد.")}</p>
                     ) : (
                       <div className="space-y-2 text-xs">
                         {analytics.topProducts.map((p) => (
-                          <div key={p.sku} className="flex justify-between rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60">
+                          <div key={p.sku} className="flex justify-between rounded-[var(--radius-inputs)] bg-[var(--color-canvas)] p-2.5">
                             <span className="font-semibold">{p.name} ({p.qty})</span>
-                            <span className="font-bold text-blue-600">{formatEgp(p.revenue, locale)}</span>
+                            <span className="font-bold text-[var(--color-primary-light)]">{formatEgp(p.revenue, locale)}</span>
                           </div>
                         ))}
                       </div>
                     )}
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-                    <h3 className="mb-3 text-sm font-bold">{tr("Demand by Governorate", "الطلب حسب المحافظة")}</h3>
+                  <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-xs)]">
+                    <h3 className="mb-3 font-heading text-sm font-semibold tracking-[-0.01em]">{tr("Demand by Governorate", "الطلب حسب المحافظة")}</h3>
                     {analytics.geographicDemand.length === 0 ? (
-                      <p className="text-xs text-slate-500">{tr("No geographic order data yet.", "لا توجد بيانات جغرافية بعد.")}</p>
+                      <p className="text-xs text-[var(--color-text-muted)]">{tr("No geographic order data yet.", "لا توجد بيانات جغرافية بعد.")}</p>
                     ) : (
                       <div className="space-y-2 text-xs">
                         {analytics.geographicDemand.map((g) => (
-                          <div key={g.governorate} className="flex justify-between rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60">
+                          <div key={g.governorate} className="flex justify-between rounded-[var(--radius-inputs)] bg-[var(--color-canvas)] p-2.5">
                             <span className="font-semibold">{g.governorate} ({g.orders} {tr("orders", "طلب")})</span>
                             <span className="font-bold">{formatEgp(g.revenue, locale)}</span>
                           </div>
@@ -376,54 +376,54 @@ function SupplierWorkspaceInner() {
                     notify(tr("Wholesale product saved to backend catalog!", "تم حفظ منتج الجملة في الكتالوج!"));
                     await loadAll();
                   }}
-                  className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-xs)]"
                 >
                   <h2 className="flex items-center gap-1.5 text-sm font-bold">
-                    <Plus className="h-4 w-4 text-blue-600" />
+                    <Plus className="h-4 w-4 text-[var(--color-primary-light)]" />
                     {tr("Add / Update Wholesale Product", "إضافة أو تحديث منتج جملة")}
                   </h2>
                   <div className="grid gap-3 text-xs sm:grid-cols-3 lg:grid-cols-4">
-                    <input required placeholder="SKU" value={prodForm.sku} onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <input required placeholder={tr("Product Name (EN)", "اسم المنتج بالإنجليزية")} value={prodForm.name} onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <input placeholder={tr("Product Name (AR)", "اسم المنتج بالعربية")} value={prodForm.nameAr} onChange={(e) => setProdForm({ ...prodForm, nameAr: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <select value={prodForm.category} onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950">
+                    <input required placeholder="SKU" value={prodForm.sku} onChange={(e) => setProdForm({ ...prodForm, sku: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <input required placeholder={tr("Product Name (EN)", "اسم المنتج بالإنجليزية")} value={prodForm.name} onChange={(e) => setProdForm({ ...prodForm, name: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <input placeholder={tr("Product Name (AR)", "اسم المنتج بالعربية")} value={prodForm.nameAr} onChange={(e) => setProdForm({ ...prodForm, nameAr: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <select value={prodForm.category} onChange={(e) => setProdForm({ ...prodForm, category: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]">
                       {categories.map((c) => <option key={c.id} value={c.id}>{isAr ? c.nameAr : c.name}</option>)}
                     </select>
-                    <input type="number" required min={1} placeholder={tr("Base Price (EGP)", "السعر الأساسي")} value={prodForm.basePrice} onChange={(e) => setProdForm({ ...prodForm, basePrice: Number(e.target.value) })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <input type="number" required min={1} placeholder={tr("MOQ", "الحد الأدنى")} value={prodForm.moq} onChange={(e) => setProdForm({ ...prodForm, moq: Number(e.target.value) })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <select value={prodForm.unit} onChange={(e) => setProdForm({ ...prodForm, unit: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950">
+                    <input type="number" required min={1} placeholder={tr("Base Price (EGP)", "السعر الأساسي")} value={prodForm.basePrice} onChange={(e) => setProdForm({ ...prodForm, basePrice: Number(e.target.value) })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <input type="number" required min={1} placeholder={tr("MOQ", "الحد الأدنى")} value={prodForm.moq} onChange={(e) => setProdForm({ ...prodForm, moq: Number(e.target.value) })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <select value={prodForm.unit} onChange={(e) => setProdForm({ ...prodForm, unit: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]">
                       <option value="carton">Carton / كرتونة</option>
                       <option value="box">Box / صندوق</option>
                       <option value="pack">Pack / عبوة</option>
                       <option value="piece">Piece / قطعة</option>
                       <option value="pallet">Pallet / باليتة</option>
                     </select>
-                    <input type="number" min={1} placeholder={tr("Units/Pack", "قطعة/عبوة")} value={prodForm.unitsPerPack} onChange={(e) => setProdForm({ ...prodForm, unitsPerPack: Number(e.target.value) })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <input type="number" min={0} placeholder={tr("Stock", "المخزون")} value={prodForm.stock} onChange={(e) => setProdForm({ ...prodForm, stock: Number(e.target.value) })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <input type="number" min={1} placeholder={tr("Bulk Tier Min Qty", "كمية الشريحة")} value={prodForm.tierMinQty} onChange={(e) => setProdForm({ ...prodForm, tierMinQty: Number(e.target.value) })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <input type="number" min={1} placeholder={tr("Bulk Tier Price", "سعر الشريحة")} value={prodForm.tierPrice} onChange={(e) => setProdForm({ ...prodForm, tierPrice: Number(e.target.value) })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                    <input placeholder={tr("Image URL (optional)", "رابط الصورة")} value={prodForm.imageUrl} onChange={(e) => setProdForm({ ...prodForm, imageUrl: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
+                    <input type="number" min={1} placeholder={tr("Units/Pack", "قطعة/عبوة")} value={prodForm.unitsPerPack} onChange={(e) => setProdForm({ ...prodForm, unitsPerPack: Number(e.target.value) })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <input type="number" min={0} placeholder={tr("Stock", "المخزون")} value={prodForm.stock} onChange={(e) => setProdForm({ ...prodForm, stock: Number(e.target.value) })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <input type="number" min={1} placeholder={tr("Bulk Tier Min Qty", "كمية الشريحة")} value={prodForm.tierMinQty} onChange={(e) => setProdForm({ ...prodForm, tierMinQty: Number(e.target.value) })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <input type="number" min={1} placeholder={tr("Bulk Tier Price", "سعر الشريحة")} value={prodForm.tierPrice} onChange={(e) => setProdForm({ ...prodForm, tierPrice: Number(e.target.value) })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                    <input placeholder={tr("Image URL (optional)", "رابط الصورة")} value={prodForm.imageUrl} onChange={(e) => setProdForm({ ...prodForm, imageUrl: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
                   </div>
-                  <button type="submit" className="rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-700">
+                  <button type="submit" className="rounded-[var(--radius-inputs)] bg-[var(--color-primary)] px-5 py-2 text-xs font-bold text-white hover:bg-[var(--color-primary-dark)]">
                     {tr("Save Wholesale Product", "حفظ المنتج")}
                   </button>
                 </form>
 
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+                <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
                   <table className="w-full text-start text-xs">
-                    <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
+                    <thead className="border-b border-[var(--color-border)] bg-[var(--color-canvas)]">
                       <tr>
-                        <th className="p-3 text-start">SKU</th>
-                        <th className="p-3 text-start">{tr("Product", "المنتج")}</th>
-                        <th className="p-3 text-start">{tr("Price / Unit", "السعر")}</th>
-                        <th className="p-3 text-start">{tr("MOQ & Pack", "الحد والتعبئة")}</th>
-                        <th className="p-3 text-start">{tr("Tiers", "الشرائح")}</th>
-                        <th className="p-3 text-start">{tr("Stock", "المخزون")}</th>
-                        <th className="p-3 text-start">{tr("Status", "الحالة")}</th>
+                        <th className="p-3 text-start font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">SKU</th>
+                        <th className="p-3 text-start font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">{tr("Product", "المنتج")}</th>
+                        <th className="p-3 text-start font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">{tr("Price / Unit", "السعر")}</th>
+                        <th className="p-3 text-start font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">{tr("MOQ & Pack", "الحد والتعبئة")}</th>
+                        <th className="p-3 text-start font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">{tr("Tiers", "الشرائح")}</th>
+                        <th className="p-3 text-start font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">{tr("Stock", "المخزون")}</th>
+                        <th className="p-3 text-start font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">{tr("Status", "الحالة")}</th>
                         <th className="p-3 text-end">{tr("Actions", "إجراءات")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[var(--color-border-subtle)] [&>tr:hover]:bg-[var(--color-surface-hover)] transition-colors">
                       {(profile?.products || []).map((p) => (
                         <tr key={p.id}>
                           <td className="p-3 font-mono">{p.sku}</td>
@@ -443,7 +443,7 @@ function SupplierWorkspaceInner() {
                                 notify(tr("Product deleted", "تم حذف المنتج"));
                                 await loadAll();
                               }}
-                              className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                              className="rounded-[var(--radius-inputs)] p-1.5 text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)]"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -472,31 +472,31 @@ function SupplierWorkspaceInner() {
                     notify(tr("Promotional offer published!", "تم نشر العرض الترويجي!"));
                     await loadAll();
                   }}
-                  className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-xs dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-3"
+                  className="grid gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-xs)] text-xs sm:grid-cols-3"
                 >
-                  <input required placeholder={tr("Offer Title", "عنوان العرض")} value={offerForm.title} onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                  <select required value={offerForm.productId} onChange={(e) => setOfferForm({ ...offerForm, productId: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950">
+                  <input required placeholder={tr("Offer Title", "عنوان العرض")} value={offerForm.title} onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                  <select required value={offerForm.productId} onChange={(e) => setOfferForm({ ...offerForm, productId: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]">
                     <option value="">{tr("Select Product", "اختر المنتج")}</option>
                     {(profile?.products || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
-                  <input type="number" required min={1} placeholder={tr("Promo Unit Price", "سعر العرض")} value={offerForm.promoPrice} onChange={(e) => setOfferForm({ ...offerForm, promoPrice: Number(e.target.value) })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                  <input type="number" required min={1} placeholder={tr("Offer MOQ", "الحد الأدنى للعرض")} value={offerForm.moq} onChange={(e) => setOfferForm({ ...offerForm, moq: Number(e.target.value) })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                  <input type="date" value={offerForm.startsAt} onChange={(e) => setOfferForm({ ...offerForm, startsAt: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                  <input type="date" value={offerForm.endsAt} onChange={(e) => setOfferForm({ ...offerForm, endsAt: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                  <button type="submit" className="rounded-xl bg-blue-600 px-4 py-2.5 font-bold text-white sm:col-span-3">
+                  <input type="number" required min={1} placeholder={tr("Promo Unit Price", "سعر العرض")} value={offerForm.promoPrice} onChange={(e) => setOfferForm({ ...offerForm, promoPrice: Number(e.target.value) })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                  <input type="number" required min={1} placeholder={tr("Offer MOQ", "الحد الأدنى للعرض")} value={offerForm.moq} onChange={(e) => setOfferForm({ ...offerForm, moq: Number(e.target.value) })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                  <input type="date" value={offerForm.startsAt} onChange={(e) => setOfferForm({ ...offerForm, startsAt: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                  <input type="date" value={offerForm.endsAt} onChange={(e) => setOfferForm({ ...offerForm, endsAt: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                  <button type="submit" className="rounded-[var(--radius-inputs)] bg-[var(--color-primary)] px-4 py-2.5 font-bold text-white sm:col-span-3">
                     {tr("Publish Wholesale Offer", "نشر العرض")}
                   </button>
                 </form>
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {offers.map((o) => (
-                    <div key={o.id} className="rounded-2xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900">
+                    <div key={o.id} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-xs)] text-xs">
                       <div className="flex justify-between">
                         <span className="font-bold">{isAr ? o.titleAr || o.title : o.title}</span>
-                        <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">{o.status}</span>
+                        <span className="rounded-full border border-[var(--color-status-blue-border)] bg-[var(--color-status-blue-bg)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--color-status-blue)]">{o.status}</span>
                       </div>
-                      <div className="mt-1 text-slate-500">{o.productName} • MOQ: {o.moq}</div>
-                      {o.promoPrice && <div className="mt-2 text-base font-extrabold text-blue-600">{formatEgp(o.promoPrice, locale)}</div>}
+                      <div className="mt-1 text-[var(--color-text-muted)]">{o.productName} • MOQ: {o.moq}</div>
+                      {o.promoPrice && <div className="mt-2 text-base font-semibold text-[var(--color-primary-light)]">{formatEgp(o.promoPrice, locale)}</div>}
                       <div className="mt-3 flex gap-2">
                         <button
                           type="button"
@@ -508,7 +508,7 @@ function SupplierWorkspaceInner() {
                             );
                             await loadAll();
                           }}
-                          className="rounded-lg border border-slate-200 px-3 py-1 font-semibold dark:border-slate-700"
+                          className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] px-3 py-1 font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] transition-colors"
                         >
                           {o.status === "ACTIVE" ? tr("Pause", "إيقاف مؤقت") : tr("Activate", "تفعيل")}
                         </button>
@@ -523,17 +523,17 @@ function SupplierWorkspaceInner() {
             {tab === "rfqs" && (
               <div className="space-y-4">
                 {rfqs.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-10 text-center text-sm text-[var(--color-text-muted)]">
                     {tr("No open RFQs available right now.", "لا توجد طلبات عروض أسعار متاحة حالياً.")}
                   </div>
                 ) : (
                   rfqs.map((rfq) => (
-                    <div key={rfq.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div key={rfq.id} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-xs)]">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <span className="font-mono text-xs font-bold text-blue-600">{rfq.rfqNumber}</span>
+                          <span className="font-mono text-xs font-bold text-[var(--color-primary-light)]">{rfq.rfqNumber}</span>
                           <h3 className="text-base font-bold">{rfq.title}</h3>
-                          <div className="mt-1 text-xs text-slate-500">
+                          <div className="mt-1 text-xs text-[var(--color-text-muted)]">
                             {tr("Buyer:", "المشتري:")} {rfq.buyerStoreName} • {rfq.deliveryGovernorate}
                           </div>
                           <div className="mt-2 space-y-1 text-xs">
@@ -549,7 +549,7 @@ function SupplierWorkspaceInner() {
                           <button
                             type="button"
                             onClick={() => setQuotingRfq(rfq)}
-                            className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                            className="rounded-[var(--radius-inputs)] bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--color-primary-dark)]"
                           >
                             {rfq.myQuotation ? tr("Revise Quotation", "تعديل العرض") : tr("Submit Quotation", "تقديم عرض سعر")}
                           </button>
@@ -561,7 +561,7 @@ function SupplierWorkspaceInner() {
                                 const msgs = await marketplaceApi.listMessages(rfq.myQuotation!.id);
                                 setChatMessages(msgs || []);
                               }}
-                              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold dark:border-slate-700"
+                              className="inline-flex items-center gap-1 rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow] font-semibold"
                             >
                               <MessageSquare className="h-3.5 w-3.5" /> {tr("Messages", "المحادثة")}
                             </button>
@@ -578,25 +578,25 @@ function SupplierWorkspaceInner() {
             {tab === "orders" && (
               <div className="space-y-4">
                 {orders.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-10 text-center text-sm text-[var(--color-text-muted)]">
                     {tr("No incoming wholesale orders yet.", "لا توجد طلبات جملة واردة بعد.")}
                   </div>
                 ) : (
                   orders.map((order) => (
-                    <div key={order.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+                    <div key={order.id} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-xs)]">
+                      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-3">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-sm font-extrabold">{order.orderNumber}</span>
-                            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">{order.status}</span>
+                            <span className="font-mono text-sm font-semibold">{order.orderNumber}</span>
+                            <span className="rounded-full border border-[var(--color-status-blue-border)] bg-[var(--color-status-blue-bg)] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--color-status-blue)]">{order.status}</span>
                           </div>
-                          <div className="mt-1 text-xs text-slate-500">
+                          <div className="mt-1 text-xs text-[var(--color-text-muted)]">
                             {tr("Buyer:", "المشتري:")} <strong>{order.buyerStoreName}</strong> • {order.deliveryAddress.governorate} • {order.paymentMethod}
                           </div>
                         </div>
                         <div className="text-end">
-                          <div className="text-base font-extrabold text-blue-600">{formatEgp(order.totalAmount, locale)}</div>
-                          <div className="text-[11px] text-emerald-600">
+                          <div className="text-base font-semibold text-[var(--color-primary-light)]">{formatEgp(order.totalAmount, locale)}</div>
+                          <div className="text-[11px] text-[var(--color-status-green)]">
                             {tr("Net Payable:", "صافي المستحق:")} {formatEgp(order.supplierPayableAmount, locale)}
                           </div>
                         </div>
@@ -623,7 +623,7 @@ function SupplierWorkspaceInner() {
                                 notify(err instanceof Error ? err.message : "Invalid transition");
                               }
                             }}
-                            className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700"
+                            className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--color-status-blue-bg)] hover:text-[var(--color-primary-dark)]"
                           >
                             {act.label}
                           </button>
@@ -657,24 +657,24 @@ function SupplierWorkspaceInner() {
                   notify(tr("Verification documents submitted for admin review!", "تم إرسال مستندات التوثيق لمراجعة الإدارة!"));
                   await loadAll();
                 }}
-                className="max-w-2xl space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                className="max-w-2xl space-y-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-xs)]"
               >
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-bold">{tr("Supplier Business Verification", "توثيق حساب المورد")}</h2>
-                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold dark:bg-slate-800">
+                  <span className="rounded-full bg-[var(--color-surface-hover)] px-3 py-1 text-xs font-bold">
                     {profile?.verificationStatus || "NOT_SUBMITTED"}
                   </span>
                 </div>
                 {profile?.rejectionReason && (
-                  <div className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{profile.rejectionReason}</div>
+                  <div className="rounded-[var(--radius-inputs)] bg-[var(--color-status-red-bg)] p-3 text-xs text-[var(--color-status-red)]">{profile.rejectionReason}</div>
                 )}
                 <div className="grid gap-3 text-xs sm:grid-cols-2">
-                  <input required placeholder={tr("Commercial Register (CR) Number", "رقم السجل التجاري")} value={verifForm.crNumber} onChange={(e) => setVerifForm({ ...verifForm, crNumber: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                  <input required placeholder={tr("Egyptian Tax Card Number", "رقم البطاقة الضريبية")} value={verifForm.taxNumber} onChange={(e) => setVerifForm({ ...verifForm, taxNumber: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-                  <input placeholder={tr("Document Link / Reference URL", "رابط المستند المرفوع")} value={verifForm.docUrl} onChange={(e) => setVerifForm({ ...verifForm, docUrl: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 sm:col-span-2 dark:border-slate-700 dark:bg-slate-950" />
-                  <textarea rows={3} placeholder={tr("Additional verification notes...", "ملاحظات إضافية لإدارة التوثيق...")} value={verifForm.notes} onChange={(e) => setVerifForm({ ...verifForm, notes: e.target.value })} className="rounded-xl border border-slate-200 p-2.5 sm:col-span-2 dark:border-slate-700 dark:bg-slate-950" />
+                  <input required placeholder={tr("Commercial Register (CR) Number", "رقم السجل التجاري")} value={verifForm.crNumber} onChange={(e) => setVerifForm({ ...verifForm, crNumber: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                  <input required placeholder={tr("Egyptian Tax Card Number", "رقم البطاقة الضريبية")} value={verifForm.taxNumber} onChange={(e) => setVerifForm({ ...verifForm, taxNumber: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+                  <input placeholder={tr("Document Link / Reference URL", "رابط المستند المرفوع")} value={verifForm.docUrl} onChange={(e) => setVerifForm({ ...verifForm, docUrl: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow] sm:col-span-2" />
+                  <textarea rows={3} placeholder={tr("Additional verification notes...", "ملاحظات إضافية لإدارة التوثيق...")} value={verifForm.notes} onChange={(e) => setVerifForm({ ...verifForm, notes: e.target.value })} className="rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow] sm:col-span-2" />
                 </div>
-                <button type="submit" className="rounded-xl bg-blue-600 px-6 py-2.5 text-xs font-bold text-white hover:bg-blue-700">
+                <button type="submit" className="rounded-[var(--radius-inputs)] bg-[var(--color-primary)] px-6 py-2.5 text-xs font-bold text-white hover:bg-[var(--color-primary-dark)]">
                   {tr("Submit Verification Application", "إرسال طلب التوثيق")}
                 </button>
               </form>
@@ -685,15 +685,15 @@ function SupplierWorkspaceInner() {
 
       {/* Submit Quotation Modal */}
       {quotingRfq && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 text-xs dark:bg-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md space-y-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-xs shadow-[var(--shadow-pop)]">
             <h3 className="text-base font-bold">{tr("Submit Quotation", "تقديم عرض سعر")} — {quotingRfq.rfqNumber}</h3>
-            <input type="number" min={1} placeholder={tr("Unit Price (EGP)", "سعر الوحدة")} value={quoteUnitPrice} onChange={(e) => setQuoteUnitPrice(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-            <input type="number" min={0} placeholder={tr("Shipping Fee (EGP)", "مصاريف الشحن")} value={quoteShipping} onChange={(e) => setQuoteShipping(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-            <input type="number" min={0} placeholder={tr("Lead Time (Days)", "مدة التجهيز بالأيام")} value={quoteLeadDays} onChange={(e) => setQuoteLeadDays(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
-            <textarea rows={2} placeholder={tr("Commercial notes & terms...", "ملاحظات وشروط العرض...")} value={quoteNotes} onChange={(e) => setQuoteNotes(e.target.value)} className="w-full rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950" />
+            <input type="number" min={1} placeholder={tr("Unit Price (EGP)", "سعر الوحدة")} value={quoteUnitPrice} onChange={(e) => setQuoteUnitPrice(Number(e.target.value))} className="w-full rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+            <input type="number" min={0} placeholder={tr("Shipping Fee (EGP)", "مصاريف الشحن")} value={quoteShipping} onChange={(e) => setQuoteShipping(Number(e.target.value))} className="w-full rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+            <input type="number" min={0} placeholder={tr("Lead Time (Days)", "مدة التجهيز بالأيام")} value={quoteLeadDays} onChange={(e) => setQuoteLeadDays(Number(e.target.value))} className="w-full rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+            <textarea rows={2} placeholder={tr("Commercial notes & terms...", "ملاحظات وشروط العرض...")} value={quoteNotes} onChange={(e) => setQuoteNotes(e.target.value)} className="w-full rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setQuotingRfq(null)} className="rounded-xl border px-4 py-2 font-semibold">{tr("Cancel", "إلغاء")}</button>
+              <button type="button" onClick={() => setQuotingRfq(null)} className="rounded-[var(--radius-inputs)] border px-4 py-2 font-semibold">{tr("Cancel", "إلغاء")}</button>
               <button
                 type="button"
                 onClick={async () => {
@@ -714,7 +714,7 @@ function SupplierWorkspaceInner() {
                   notify(tr("Quotation submitted to buyer!", "تم إرسال عرض السعر للمشتري!"));
                   await loadAll();
                 }}
-                className="rounded-xl bg-blue-600 px-4 py-2 font-bold text-white"
+                className="rounded-[var(--radius-inputs)] bg-[var(--color-primary)] px-4 py-2 font-bold text-white"
               >
                 {tr("Send Quotation", "إرسال العرض")}
               </button>
@@ -725,15 +725,15 @@ function SupplierWorkspaceInner() {
 
       {/* Supplier Negotiation Chat Modal */}
       {chatRfq && chatRfq.myQuotation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="flex max-h-[80vh] w-full max-w-lg flex-col rounded-2xl bg-white p-5 dark:bg-slate-900">
-            <div className="mb-3 flex justify-between border-b pb-2 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="flex max-h-[80vh] w-full max-w-lg flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-pop)]">
+            <div className="mb-3 flex justify-between border-b pb-2">
               <span className="text-sm font-bold">{chatRfq.buyerStoreName} ({chatRfq.rfqNumber})</span>
-              <button type="button" onClick={() => setChatRfq(null)} className="text-xs text-slate-500">{tr("Close", "إغلاق")}</button>
+              <button type="button" onClick={() => setChatRfq(null)} className="text-xs text-[var(--color-text-muted)]">{tr("Close", "إغلاق")}</button>
             </div>
             <div className="flex-1 space-y-2 overflow-y-auto py-2">
               {chatMessages.map((m) => (
-                <div key={m.id} className={`rounded-xl p-2.5 text-xs ${m.senderRole === "SUPPLIER" ? "ms-8 bg-blue-600 text-white" : "me-8 bg-slate-100 dark:bg-slate-800"}`}>
+                <div key={m.id} className={`rounded-[var(--radius-md)] p-2.5 text-xs ${m.senderRole === "SUPPLIER" ? "ms-8 bg-[var(--color-primary)] text-white" : "me-8 bg-[var(--color-surface-hover)]"}`}>
                   <div className="text-[10px] opacity-80">{m.senderName}</div>
                   <div>{m.body}</div>
                 </div>
@@ -753,10 +753,10 @@ function SupplierWorkspaceInner() {
                 setChatBody("");
                 setChatMessages(await marketplaceApi.listMessages(chatRfq.myQuotation!.id));
               }}
-              className="mt-3 flex gap-2 border-t pt-3 dark:border-slate-800"
+              className="mt-3 flex gap-2 border-t pt-3"
             >
-              <input value={chatBody} onChange={(e) => setChatBody(e.target.value)} placeholder={tr("Reply to buyer...", "الرد على المشتري...")} className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950" />
-              <button type="submit" className="inline-flex items-center gap-1 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white">
+              <input value={chatBody} onChange={(e) => setChatBody(e.target.value)} placeholder={tr("Reply to buyer...", "الرد على المشتري...")} className="flex-1 rounded-[var(--radius-inputs)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]" />
+              <button type="submit" className="inline-flex items-center gap-1 rounded-[var(--radius-inputs)] bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white">
                 <Send className="h-3.5 w-3.5" /> {tr("Send", "إرسال")}
               </button>
             </form>
@@ -769,7 +769,7 @@ function SupplierWorkspaceInner() {
 
 export default function WholesalerPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50 dark:bg-slate-950" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[var(--color-canvas)]" />}>
       <SupplierWorkspaceInner />
     </Suspense>
   );

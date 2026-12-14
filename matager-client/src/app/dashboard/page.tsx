@@ -30,6 +30,8 @@ import { FeatureConfigProvider, useFeatureConfig } from "@/context/FeatureConfig
 import { ReportCenterProvider, useReportCenter } from "@/context/ReportCenterContext";
 import type { ReportType } from "@/lib/report-service";
 import { btnGhost, focusRing, scrollNone } from "@/components/dashboard/ui/styles";
+import { WorkspaceSkeleton } from "@/components/ui/Skeleton";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 type SectionId =
   | "overview"
@@ -98,6 +100,7 @@ function DashboardWorkspaceInner({
   const { openReportCenter } = useReportCenter();
   const [globalSearch, setGlobalSearch] = useState("");
   const [section, setSection] = useState<SectionId>("overview");
+  const [navigationCollapsed, setNavigationCollapsed] = useState(false);
   const [overviewRange, setOverviewRange] = useState<OverviewTimeRange>("30d");
 
   const overviewAnalytics = useMemo(
@@ -165,7 +168,7 @@ function DashboardWorkspaceInner({
   }, [navItems, section]);
 
   return (
-    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] font-ui selection:bg-[var(--color-primary-light)]/25 pb-[max(4rem,env(safe-area-inset-bottom))] transition-colors duration-200">
+    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] font-ui selection:bg-[color-mix(in_srgb,var(--color-primary-light)_25%,transparent)] pb-[max(4rem,env(safe-area-inset-bottom))] transition-colors duration-200">
       <TopNav
         searchValue={globalSearch}
         onSearchChange={setGlobalSearch}
@@ -178,7 +181,7 @@ function DashboardWorkspaceInner({
       {/* Mobile / Tablet Section Bar */}
       <nav
         aria-label={tr("Dashboard sections", "أقسام لوحة التحكم")}
-        className="lg:hidden sticky top-14 sm:top-16 z-40 bg-[var(--color-canvas)]/95 backdrop-blur-xl border-b border-[var(--color-border-subtle)] py-2"
+        className="lg:hidden sticky top-14 sm:top-16 z-40 bg-[color-mix(in_srgb,var(--color-canvas)_95%,transparent)] backdrop-blur-xl border-b border-[var(--color-border-subtle)] py-2"
       >
         <div className={`max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center gap-1.5 overflow-x-auto ${scrollNone}`}>
           {navItems.map((it) => {
@@ -189,9 +192,9 @@ function DashboardWorkspaceInner({
                 type="button"
                 onClick={() => changeSection(it.id)}
                 aria-current={on ? "page" : undefined}
-                className={`relative shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition-colors rounded-lg ${focusRing} ${
+                className={`relative shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition-colors rounded-md ${focusRing} ${
                   on
-                    ? "bg-[var(--color-primary-light)] text-white shadow-sm"
+                    ? "bg-[var(--color-primary)] text-white"
                     : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)]"
                 }`}
               >
@@ -199,8 +202,8 @@ function DashboardWorkspaceInner({
                 <span>{it.label}</span>
                 {!!it.badge && (
                   <span
-                    className={`min-w-4 h-4 px-1 rounded-full text-[9px] leading-4 text-center font-bold ${
-                      on ? "bg-white text-[var(--color-primary-light)]" : "bg-[var(--color-status-amber)] text-white"
+                    className={`min-w-4 h-4 px-1 rounded-full font-mono text-[9px] leading-4 text-center font-semibold ${
+                      on ? "bg-white text-[var(--color-primary)]" : "bg-[var(--color-status-amber)] text-[#1a1206]"
                     }`}
                   >
                     {it.badge}
@@ -213,18 +216,21 @@ function DashboardWorkspaceInner({
       </nav>
 
       {/* Executive Workspace Layout: Persistent Sidebar (Desktop) + Fluid Main Content */}
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex items-start gap-6">
+      <div className="mx-auto flex max-w-[var(--layout-content-max)] items-start gap-3 px-3 pt-4 sm:gap-5 sm:px-6 sm:pt-6 lg:px-8">
         <aside
           aria-label={tr("Merchant workspace navigation", "قائمة لوحة التاجر")}
-          className="hidden lg:flex flex-col w-[240px] shrink-0 sticky top-20 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-sm"
+          className={`hidden lg:flex flex-col shrink-0 sticky top-20 rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2 transition-[width] duration-200 ease-out ${navigationCollapsed ? "w-[var(--layout-nav-rail)]" : "w-[var(--layout-nav-expanded)]"}`}
         >
+          <button type="button" onClick={() => setNavigationCollapsed((value) => !value)} aria-label={navigationCollapsed ? tr("Expand navigation", "توسيع قائمة التنقل") : tr("Collapse navigation", "طي قائمة التنقل")} title={navigationCollapsed ? tr("Expand navigation", "توسيع قائمة التنقل") : tr("Collapse navigation", "طي قائمة التنقل")} className={`mb-2 flex h-9 items-center rounded-lg text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)] ${navigationCollapsed ? "justify-center" : "justify-end px-2"}`}>
+            {navigationCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
           {/* Active Store Summary */}
-          <div className="px-2.5 py-2.5 mb-2 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)]">
+          <div className={`mb-2 overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] ${navigationCollapsed ? "px-1.5 py-2 text-center [&>div>span:last-child]:hidden [&>p]:hidden" : "px-2.5 py-2.5"}`}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
                 {storeConfig?.store_name || tr("My Store", "متجري")}
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--color-status-green)] shrink-0">
+              <span className="inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--color-status-green)] shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-status-green)]" />
                 {tr("Live", "نشط")}
               </span>
@@ -235,7 +241,7 @@ function DashboardWorkspaceInner({
           </div>
 
           {/* Navigation Groups */}
-          <div className="space-y-4 py-1">
+          <div className="space-y-3 py-1">
             {(
               [
                 { key: "operations", label: tr("Operations", "العمليات") },
@@ -244,7 +250,7 @@ function DashboardWorkspaceInner({
               ] as const
             ).map((grp) => (
               <div key={grp.key}>
-                <p className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                <p className={`${navigationCollapsed ? "mx-auto mb-2 mt-3 h-px w-7 bg-[var(--color-border)] text-[0px]" : "px-2.5 mb-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]"}`} aria-hidden={navigationCollapsed}>
                   {grp.label}
                 </p>
                 <div className="space-y-0.5">
@@ -258,17 +264,18 @@ function DashboardWorkspaceInner({
                           type="button"
                           onClick={() => changeSection(it.id)}
                           aria-current={on ? "page" : undefined}
-                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors ${focusRing} ${
+                          title={navigationCollapsed ? it.label : undefined}
+                          className={`relative w-full flex items-center justify-between gap-2 rounded-lg border border-transparent py-2 text-[13px] font-medium transition-[background-color,color,border-color] duration-150 ${focusRing} ${navigationCollapsed ? "justify-center px-1.5" : "px-2.5"} ${
                             on
-                              ? "bg-[var(--color-status-blue-bg)] text-[var(--color-primary-light)] font-semibold"
-                              : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)]"
+                              ? "border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] font-semibold shadow-[inset_2px_0_0_var(--color-primary-light)] rtl:shadow-[inset_-2px_0_0_var(--color-primary-light)]"
+                              : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
                           }`}
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
-                            <i className={`bi ${it.icon} text-sm shrink-0`} aria-hidden="true" />
-                            <span className="truncate">{it.label}</span>
+                            <i className={`bi ${it.icon} text-[15px] shrink-0 ${on ? "text-[var(--color-primary-light)]" : ""}`} aria-hidden="true" />
+                            {!navigationCollapsed && <span className="truncate">{it.label}</span>}
                           </span>
-                          {!!it.badge && (
+                          {!!it.badge && !navigationCollapsed && (
                             <span className="min-w-5 h-5 px-1.5 rounded-full text-[10px] leading-5 text-center font-bold bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)] border border-[var(--color-status-amber-border)]">
                               {it.badge}
                             </span>
@@ -282,12 +289,13 @@ function DashboardWorkspaceInner({
           </div>
 
           {/* Quick Channel Launchers */}
-          <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)] space-y-1.5">
+          <div className="mt-auto space-y-1.5 border-t border-[var(--color-border-subtle)] pt-3">
             <a
               href={buildCashierUrl(resolvedStoreId)}
               target="_blank"
               rel="noreferrer"
-              className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)] transition-colors"
+              title={tr("POS Cashier Terminal", "نقطة بيع الكاشير")}
+              className={`w-full flex items-center justify-between rounded-lg py-2 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)] ${navigationCollapsed ? "justify-center px-1.5 [&>span>span]:hidden" : "px-2.5"}`}
             >
               <span className="flex items-center gap-2">
                 <i className="bi bi-pc-display text-[var(--color-primary-light)]" aria-hidden="true" />
@@ -299,7 +307,8 @@ function DashboardWorkspaceInner({
               href={buildStorefrontUrl(resolvedStoreId)}
               target="_blank"
               rel="noreferrer"
-              className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)] transition-colors"
+              title={tr("Live Storefront", "المتجر الإلكتروني")}
+              className={`w-full flex items-center justify-between rounded-lg py-2 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)] ${navigationCollapsed ? "justify-center px-1.5 [&>span>span]:hidden [&>i]:hidden" : "px-2.5"}`}
             >
               <span className="flex items-center gap-2">
                 <i className="bi bi-globe2 text-[var(--color-status-green)]" aria-hidden="true" />
@@ -495,11 +504,7 @@ function DashboardContent() {
   }, [user, activeStoreId, urlStoreId]);
 
   if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-secondary)] flex items-center justify-center text-sm font-medium">
-        Loading Matager Merchant Workspace...
-      </div>
-    );
+    return <WorkspaceSkeleton label="Loading Matager Merchant Workspace..." />;
   }
 
   if (!user || user.role === "WHOLESALER" || user.role === "CASHIER") {
@@ -516,11 +521,7 @@ function DashboardContent() {
 export default function MerchantDashboardPage() {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-secondary)] flex items-center justify-center text-sm font-medium">
-          Loading Matager Merchant Workspace...
-        </div>
-      }
+      fallback={<WorkspaceSkeleton label="Loading Matager Merchant Workspace..." />}
     >
       <DashboardLanguageProvider>
         <DashboardModalProvider>

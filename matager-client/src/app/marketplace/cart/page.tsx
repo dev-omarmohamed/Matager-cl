@@ -14,6 +14,11 @@ import {
   marketplaceApi,
 } from "@/lib/marketplace-api";
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-canvas)]";
+
+const money = "numeric text-[var(--color-text-primary)]";
+
 export default function MarketplaceCartPage() {
   const router = useRouter();
   const { activeStoreId, user, isAuthenticated } = useAuth();
@@ -100,72 +105,153 @@ export default function MarketplaceCartPage() {
     }
   };
 
+  const panel = "surface-card p-5 sm:p-6";
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
+    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
       <MarketplaceHeader />
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold">
-          <ShoppingCart className="h-6 w-6 text-blue-600" />
-          {tr("Multi-Supplier Wholesale Cart & Checkout", "سلة الجملة متعددة الموردين وإتمام الطلب")}
-        </h1>
+      <main className="mx-auto max-w-[1280px] px-4 pb-16 pt-8 sm:px-6">
+        <header className="mb-8 border-b border-[var(--color-border)] pb-6">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span className="h-px w-7 bg-[var(--color-primary-light)]" aria-hidden="true" />
+            <span className="eyebrow !text-[var(--color-text-muted)]">
+              {tr("Wholesale / Checkout", "الجملة / إتمام الطلب")}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="font-heading text-[24px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[32px]">
+                {tr("Wholesale Cart & Checkout", "سلة الجملة وإتمام الطلب")}
+              </h1>
+              <p className="mt-2 max-w-[62ch] text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+                {tr(
+                  "Review per-supplier suborders, set your Egyptian delivery address, then confirm the purchase.",
+                  "راجع طلبات كل مورد، حدّد عنوان التوصيل المصري، ثم أكّد الطلب.",
+                )}
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-[var(--color-text-muted)]">
+              <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
+              {tr("Multi-supplier", "متعدد الموردين")}
+            </span>
+          </div>
+        </header>
 
         {!isAuthenticated || !activeStoreId ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm font-semibold">{tr("Sign in with your merchant store account to manage your wholesale cart.", "سجل الدخول بحساب متجرك لإدارة سلة الجملة.")}</p>
-            <Link href="/dashboard" className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white">
+          <div className={`${panel} mx-auto max-w-xl text-center`}>
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-primary-light)]">
+              <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <h2 className="font-heading text-base font-semibold tracking-[-0.01em]">
+              {tr("Sign in to manage your wholesale cart", "سجل الدخول لإدارة سلة الجملة")}
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-[46ch] text-xs leading-relaxed text-[var(--color-text-secondary)]">
+              {tr(
+                "Use your merchant store account to build, edit, and submit wholesale orders.",
+                "استخدم حساب متجرك لإنشاء وتعديل وإرسال طلبات الجملة.",
+              )}
+            </p>
+            <Link
+              href="/dashboard"
+              className={`btn btn-primary mt-5 inline-flex ${focusRing}`}
+            >
               {tr("Go to Merchant Dashboard", "الانتقال للوحة التاجر")}
             </Link>
           </div>
         ) : loading ? (
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+          <div className="grid gap-6 lg:grid-cols-12" aria-busy="true">
+            <div className="space-y-4 lg:col-span-7">
+              {[0, 1].map((i) => (
+                <div
+                  key={i}
+                  className="h-48 animate-pulse rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-active)]"
+                />
+              ))}
+            </div>
+            <div className="lg:col-span-5">
+              <div className="h-96 animate-pulse rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-active)]" />
+            </div>
+          </div>
         ) : !cart || cart.groups.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-              {tr("Your wholesale cart is empty.", "سلة الجملة فارغة حالياً.")}
+          <div className="mx-auto max-w-xl rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center sm:p-10">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]">
+              <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <h2 className="font-heading text-base font-semibold tracking-[-0.01em]">
+              {tr("Your wholesale cart is empty", "سلة الجملة فارغة حالياً")}
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-[46ch] text-xs leading-relaxed text-[var(--color-text-secondary)]">
+              {tr(
+                "Browse the supplier catalog and add tiered-priced products to start an order.",
+                "تصفح كتالوج الموردين وأضف منتجات بأسعار الشرائح لبدء طلب.",
+              )}
             </p>
-            <Link href="/marketplace/products" className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white">
+            <Link
+              href="/marketplace/products"
+              className={`btn btn-primary mt-5 inline-flex ${focusRing}`}
+            >
               {tr("Browse Wholesale Products", "تصفح منتجات الجملة")}
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleCheckout} className="grid gap-6 lg:grid-cols-12">
+          <form onSubmit={handleCheckout} className="grid items-start gap-6 lg:grid-cols-12">
             {/* Supplier-Grouped Items */}
             <div className="space-y-4 lg:col-span-7">
               {cart.groups.map((group) => (
-                <div key={group.supplier.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-                    <div className="flex items-center gap-2">
-                      <Building2 className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-bold">{isAr ? group.supplier.nameAr : group.supplier.name}</span>
-                      {group.supplier.verified && <BadgeCheck className="h-4 w-4 text-emerald-500" />}
+                <section key={group.supplier.id} className={panel}>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-3.5">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Building2 className="h-4 w-4 shrink-0 text-[var(--color-primary-light)]" aria-hidden="true" />
+                      <span className="truncate font-heading text-sm font-semibold tracking-[-0.01em]">
+                        {isAr ? group.supplier.nameAr : group.supplier.name}
+                      </span>
+                      {group.supplier.verified && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[var(--color-status-green)]">
+                          <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                          {tr("Verified", "موثّق")}
+                        </span>
+                      )}
                     </div>
-                    <span className="text-xs text-slate-500">
-                      {tr("Suborder Subtotal:", "إجمالي المورد:")} <strong>{formatEgp(group.subtotal, locale)}</strong>
+                    <span className="text-[11px] text-[var(--color-text-muted)]">
+                      {tr("Suborder subtotal", "إجمالي المورد")}{" "}
+                      <strong className={`${money} ms-1 font-semibold`}>{formatEgp(group.subtotal, locale)}</strong>
                     </span>
                   </div>
 
                   {group.issues.length > 0 && (
-                    <div className="mb-3 space-y-1 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                    <div className="mb-3 space-y-1 rounded-[var(--radius-md)] border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] p-3 text-xs text-[var(--color-status-amber)]">
                       {group.issues.map((iss, idx) => (
                         <div key={idx} className="flex items-center gap-1.5">
-                          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>{iss}</span>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  <div className="space-y-3">
+                  <div className="divide-y divide-[var(--color-border-subtle)]">
                     {group.items.map((item) => (
-                      <div key={item.itemKey} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+                      <div key={item.itemKey} className="flex flex-wrap items-center justify-between gap-3 py-3">
                         <div className="min-w-0 flex-1">
-                          <div className="text-xs font-bold">{isAr ? item.nameAr : item.name}</div>
-                          <div className="mt-0.5 text-[11px] text-slate-500">
-                            SKU: {item.sku} • {formatEgp(item.appliedUnitPrice, locale)} / {item.unit} ({item.pricingSource})
+                          <div className="text-xs font-semibold text-[var(--color-text-primary)]">
+                            {isAr ? item.nameAr : item.name}
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10.5px] text-[var(--color-text-muted)]">
+                            <span>SKU {item.sku}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="numeric">{formatEgp(item.appliedUnitPrice, locale)}</span>
+                            <span aria-hidden="true">/</span>
+                            <span>{item.unit}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="uppercase tracking-[0.05em]">{item.pricingSource}</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
+                          <label className="sr-only" htmlFor={`qty-${item.itemKey}`}>
+                            {tr("Quantity", "الكمية")}
+                          </label>
                           <input
+                            id={`qty-${item.itemKey}`}
                             type="number"
                             min={item.moq}
                             step={item.stepMultiple}
@@ -180,9 +266,9 @@ export default function MarketplaceCartPage() {
                               });
                               setCart(updated);
                             }}
-                            className="w-20 rounded-lg border border-slate-200 px-2 py-1 text-center text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
+                            className={`w-20 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-canvas)] px-2 py-1.5 text-center numeric text-xs font-semibold text-[var(--color-text-primary)] transition-[border-color,box-shadow] hover:border-[var(--color-border-hover)] focus:border-[var(--color-primary-light)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_25%,transparent)] ${focusRing}`}
                           />
-                          <div className="w-24 text-end text-xs font-extrabold text-blue-600">
+                          <div className="w-24 text-end numeric text-xs font-semibold text-[var(--color-primary-light)]">
                             {formatEgp(item.lineSubtotal, locale)}
                           </div>
                           <button
@@ -191,32 +277,42 @@ export default function MarketplaceCartPage() {
                               const updated = await marketplaceApi.removeCartItem(activeStoreId, item.itemKey);
                               setCart(updated);
                             }}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                            aria-label={tr("Remove item", "إزالة المنتج")}
+                            className={`rounded-[var(--radius-sm)] p-1.5 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-status-red-bg)] hover:text-[var(--color-status-red)] ${focusRing}`}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-slate-500">
-                    <span>{tr("Shipping:", "الشحن:")} {formatEgp(group.shippingFee, locale)} ({group.etaDays})</span>
-                    <span>{tr("Supplier Total:", "إجمالي الطلب الفرعي:")} <strong className="text-slate-900 dark:text-white">{formatEgp(group.totalAmount, locale)}</strong></span>
+                  <div className="mt-3 flex flex-wrap justify-between gap-2 border-t border-[var(--color-border-subtle)] pt-3 text-[11px] text-[var(--color-text-muted)]">
+                    <span>
+                      {tr("Shipping", "الشحن")}{" "}
+                      <span className="numeric ms-1 text-[var(--color-text-secondary)]">{formatEgp(group.shippingFee, locale)}</span>
+                      <span className="ms-1.5">({group.etaDays})</span>
+                    </span>
+                    <span>
+                      {tr("Supplier total", "إجمالي الطلب الفرعي")}{" "}
+                      <strong className={`${money} ms-1 font-semibold`}>{formatEgp(group.totalAmount, locale)}</strong>
+                    </span>
                   </div>
-                </div>
+                </section>
               ))}
             </div>
 
             {/* Delivery, Payment & Order Summary */}
-            <div className="space-y-4 lg:col-span-5">
-              <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <h2 className="flex items-center gap-2 text-sm font-bold">
-                  <Truck className="h-4 w-4 text-blue-600" />
-                  {tr("Delivery Model & Egyptian Address", "طريقة التوصيل وعنوان الاستلام")}
-                </h2>
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
+              <div className={panel}>
+                <div className="mb-4 flex items-center gap-2">
+                  <Truck className="h-4 w-4 text-[var(--color-primary-light)]" aria-hidden="true" />
+                  <h2 className="font-heading text-sm font-semibold tracking-[-0.01em]">
+                    {tr("Delivery & Egyptian Address", "طريقة التوصيل وعنوان الاستلام")}
+                  </h2>
+                </div>
 
-                <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={tr("Delivery model", "طريقة التوصيل")}>
                   {[
                     { id: "SUPPLIER_DELIVERY", label: tr("Supplier Delivery", "توصيل المورد") },
                     { id: "BUYER_PICKUP", label: tr("Warehouse Pickup", "استلام من المخزن") },
@@ -225,75 +321,94 @@ export default function MarketplaceCartPage() {
                     <button
                       key={m.id}
                       type="button"
+                      aria-pressed={deliveryModel === m.id}
                       onClick={() => setDeliveryModel(m.id)}
-                      className={`rounded-xl border px-2 py-2 font-semibold ${
+                      className={`rounded-[var(--radius-sm)] border px-2 py-2 text-[11px] font-semibold leading-tight transition-[background-color,border-color,color] duration-150 ${
                         deliveryModel === m.id
-                          ? "border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300"
-                          : "border-slate-200 dark:border-slate-700"
-                      }`}
+                          ? "border-[var(--color-primary-light)] bg-[var(--color-status-blue-bg)] text-[var(--color-primary-light)]"
+                          : "border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]"
+                      } ${focusRing}`}
                     >
                       {m.label}
                     </button>
                   ))}
                 </div>
 
-                <div className="grid gap-3 text-xs sm:grid-cols-2">
-                  <input
-                    required
-                    placeholder={tr("Recipient Name", "اسم المستلم")}
-                    value={address.recipientName}
-                    onChange={(e) => setAddress({ ...address, recipientName: e.target.value })}
-                    className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950"
-                  />
-                  <input
-                    required
-                    placeholder={tr("Egyptian Phone (01...)", "رقم الهاتف المصري")}
-                    value={address.phone}
-                    onChange={(e) => setAddress({ ...address, phone: e.target.value })}
-                    className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950"
-                  />
-                  <select
-                    value={address.governorate}
-                    onChange={(e) => setAddress({ ...address, governorate: e.target.value })}
-                    className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950"
-                  >
-                    {governorates.map((g) => (
-                      <option key={g.id} value={g.name}>
-                        {isAr ? g.nameAr : g.name}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    required
-                    placeholder={tr("City / Area", "المدينة / المنطقة")}
-                    value={address.city}
-                    onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                    className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-700 dark:bg-slate-950"
-                  />
-                  <input
-                    required
-                    placeholder={tr("Detailed Warehouse / Store Address", "العنوان التفصيلي للمخزن أو المحل")}
-                    value={address.addressLine}
-                    onChange={(e) => setAddress({ ...address, addressLine: e.target.value })}
-                    className="rounded-xl border border-slate-200 p-2.5 sm:col-span-2 dark:border-slate-700 dark:bg-slate-950"
-                  />
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="field-label">{tr("Recipient name", "اسم المستلم")}</span>
+                    <input
+                      required
+                      placeholder={tr("Full name", "الاسم بالكامل")}
+                      value={address.recipientName}
+                      onChange={(e) => setAddress({ ...address, recipientName: e.target.value })}
+                      className="field"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="field-label">{tr("Phone", "الهاتف")}</span>
+                    <input
+                      required
+                      placeholder={tr("01...", "01...")}
+                      value={address.phone}
+                      onChange={(e) => setAddress({ ...address, phone: e.target.value })}
+                      className="field numeric"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="field-label">{tr("Governorate", "المحافظة")}</span>
+                    <select
+                      value={address.governorate}
+                      onChange={(e) => setAddress({ ...address, governorate: e.target.value })}
+                      className="field"
+                    >
+                      {governorates.map((g) => (
+                        <option key={g.id} value={g.name}>
+                          {isAr ? g.nameAr : g.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="field-label">{tr("City / Area", "المدينة / المنطقة")}</span>
+                    <input
+                      required
+                      placeholder={tr("City or area", "المدينة أو المنطقة")}
+                      value={address.city}
+                      onChange={(e) => setAddress({ ...address, city: e.target.value })}
+                      className="field"
+                    />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="field-label">{tr("Detailed address", "العنوان التفصيلي")}</span>
+                    <input
+                      required
+                      placeholder={tr("Warehouse or store address", "عنوان المخزن أو المحل")}
+                      value={address.addressLine}
+                      onChange={(e) => setAddress({ ...address, addressLine: e.target.value })}
+                      className="field"
+                    />
+                  </label>
                 </div>
 
-                <h2 className="flex items-center gap-2 pt-2 text-sm font-bold">
-                  <CreditCard className="h-4 w-4 text-blue-600" />
-                  {tr("Payment Method", "طريقة الدفع")}
-                </h2>
-                <div className="grid gap-2 text-xs">
+                <div className="mb-3 mt-6 flex items-center gap-2 border-t border-[var(--color-border-subtle)] pt-5">
+                  <CreditCard className="h-4 w-4 text-[var(--color-primary-light)]" aria-hidden="true" />
+                  <h2 className="font-heading text-sm font-semibold tracking-[-0.01em]">
+                    {tr("Payment Method", "طريقة الدفع")}
+                  </h2>
+                </div>
+                <div className="grid gap-2">
                   {cart.summary.enabledPaymentMethods.map((pm) => {
                     const disabled = pm === "KASHIER" && !cart.summary.kashierConfigured;
+                    const active = paymentMethod === pm;
                     return (
                       <label
                         key={pm}
-                        className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 ${
-                          paymentMethod === pm
-                            ? "border-blue-600 bg-blue-50 dark:bg-blue-950/40"
-                            : "border-slate-200 dark:border-slate-700"
-                        } ${disabled ? "opacity-50" : ""}`}
+                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-md)] border px-3 py-2.5 text-xs transition-[background-color,border-color] duration-150 ${
+                          active
+                            ? "border-[var(--color-primary-light)] bg-[var(--color-status-blue-bg)]"
+                            : "border-[var(--color-border)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)]"
+                        } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
                       >
                         <div className="flex items-center gap-2">
                           <input
@@ -301,10 +416,11 @@ export default function MarketplaceCartPage() {
                             name="paymentMethod"
                             value={pm}
                             disabled={disabled}
-                            checked={paymentMethod === pm}
+                            checked={active}
                             onChange={(e) => setPaymentMethod(e.target.value)}
+                            className="accent-[var(--color-primary)]"
                           />
-                          <span className="font-semibold">
+                          <span className={`font-semibold ${active ? "text-[var(--color-text-primary)]" : "text-[var(--color-text-secondary)]"}`}>
                             {pm === "KASHIER"
                               ? tr("Kashier Online Payment (Card / Wallet)", "الدفع الإلكتروني عبر كاشير (بطاقة / محفظة)")
                               : pm === "BANK_TRANSFER"
@@ -313,7 +429,7 @@ export default function MarketplaceCartPage() {
                           </span>
                         </div>
                         {disabled && (
-                          <span className="text-[10px] text-amber-600">
+                          <span className="shrink-0 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[var(--color-status-amber)]">
                             {tr("Awaiting credentials", "بانتظار التفعيل")}
                           </span>
                         )}
@@ -323,39 +439,46 @@ export default function MarketplaceCartPage() {
                 </div>
 
                 {/* Totals */}
-                <div className="space-y-2 border-t border-slate-100 pt-4 text-xs dark:border-slate-800">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">{tr("Suppliers in Checkout", "عدد الموردين")}</span>
-                    <span className="font-semibold">{cart.summary.supplierCount}</span>
+                <div className="mt-5 space-y-2 border-t border-[var(--color-border-subtle)] pt-4 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[var(--color-text-muted)]">{tr("Suppliers in checkout", "عدد الموردين")}</span>
+                    <span className="numeric font-semibold">{cart.summary.supplierCount}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">{tr("Products Subtotal", "إجمالي المنتجات")}</span>
-                    <span className="font-semibold">{formatEgp(cart.summary.subtotal, locale)}</span>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[var(--color-text-muted)]">{tr("Products subtotal", "إجمالي المنتجات")}</span>
+                    <span className={`${money} font-semibold`}>{formatEgp(cart.summary.subtotal, locale)}</span>
                   </div>
                   {cart.summary.discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-600">
-                      <span>{tr("Volume / Offer Savings", "توفير الشرائح والعروض")}</span>
-                      <span className="font-bold">-{formatEgp(cart.summary.discountAmount, locale)}</span>
+                    <div className="flex items-center justify-between text-[var(--color-status-green)]">
+                      <span>{tr("Volume / offer savings", "توفير الشرائح والعروض")}</span>
+                      <span className="numeric font-semibold">-{formatEgp(cart.summary.discountAmount, locale)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">{tr("Estimated Shipping", "الشحن التقديري")}</span>
-                    <span className="font-semibold">{formatEgp(cart.summary.shippingFee, locale)}</span>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[var(--color-text-muted)]">{tr("Estimated shipping", "الشحن التقديري")}</span>
+                    <span className={`${money} font-semibold`}>{formatEgp(cart.summary.shippingFee, locale)}</span>
                   </div>
                   {cart.summary.taxAmount > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">{tr("VAT", "ضريبة القيمة المضافة")}</span>
-                      <span className="font-semibold">{formatEgp(cart.summary.taxAmount, locale)}</span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[var(--color-text-muted)]">{tr("VAT", "ضريبة القيمة المضافة")}</span>
+                      <span className={`${money} font-semibold`}>{formatEgp(cart.summary.taxAmount, locale)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-extrabold dark:border-slate-700">
-                    <span>{tr("Grand Total", "الإجمالي النهائي")}</span>
-                    <span className="text-blue-600">{formatEgp(cart.summary.grandTotal, locale)}</span>
+                  <div className="mt-3 flex items-baseline justify-between border-t border-[var(--color-border)] pt-3">
+                    <span className="font-heading text-sm font-semibold tracking-[-0.01em]">
+                      {tr("Grand Total", "الإجمالي النهائي")}
+                    </span>
+                    <span className="numeric text-lg font-semibold text-[var(--color-text-primary)]">
+                      {formatEgp(cart.summary.grandTotal, locale)}
+                    </span>
                   </div>
                 </div>
 
                 {error && (
-                  <div className="rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                  <div
+                    role="alert"
+                    className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] p-3 text-xs font-medium text-[var(--color-status-red)]"
+                  >
                     {error}
                   </div>
                 )}
@@ -363,9 +486,9 @@ export default function MarketplaceCartPage() {
                 <button
                   type="submit"
                   disabled={!cart.summary.canCheckout || submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow hover:bg-blue-700 disabled:opacity-50"
+                  className={`btn btn-primary mt-5 w-full py-3 text-sm ${focusRing}`}
                 >
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   {submitting
                     ? tr("Creating Wholesale Orders...", "جاري إنشاء طلبات الجملة...")
                     : tr("Confirm & Place Wholesale Order", "تأكيد وإرسال طلب الجملة")}

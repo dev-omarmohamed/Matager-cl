@@ -80,7 +80,7 @@ export default async function StoreInfoPage({ params }: PageProps) {
               <p className="text-sm font-bold">{b.name}</p>
               {b.address && <p className="opacity-75">{b.address}</p>}
               {b.city && <p className="opacity-65">{b.city}</p>}
-              {b.phone && <p className="text-[#0083FE] font-semibold">{b.phone}</p>}
+              {b.phone && <p className="text-[var(--store-accent,#2f5bff)] font-semibold">{b.phone}</p>}
             </div>
           ))}
         </div>
@@ -136,7 +136,7 @@ export default async function StoreInfoPage({ params }: PageProps) {
           <strong>How can I track my order?</strong> Use your Order Number on the{" "}
           <Link
             href={`/store/${encodeURIComponent(params.storeSlug)}/track`}
-            className="text-[#0083FE] underline"
+            className="text-[var(--store-accent,#2f5bff)] underline"
           >
             Order Tracking page
           </Link>
@@ -155,7 +155,7 @@ export default async function StoreInfoPage({ params }: PageProps) {
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           href={`/store/${encodeURIComponent(params.storeSlug)}`}
-          className="text-xs font-bold text-[#0083FE] hover:underline"
+          className="text-xs font-bold text-[var(--store-accent,#2f5bff)] hover:underline"
         >
           ← Back to {store?.name || "Store"}
         </Link>

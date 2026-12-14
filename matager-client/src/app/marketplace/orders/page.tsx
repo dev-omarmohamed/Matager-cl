@@ -16,6 +16,13 @@ import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { formatEgp, marketplaceApi, WholesaleOrderDto } from "@/lib/marketplace-api";
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--color-primary-light)_50%,transparent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-canvas)]";
+
+const btnOutline = `inline-flex items-center gap-1.5 rounded-[var(--radius-buttons)] border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] transition-[background-color,border-color,color] duration-150 hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] ${focusRing}`;
+
+const pill = "inline-flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em]";
+
 export default function MarketplaceBuyerOrdersPage() {
   const router = useRouter();
   const { activeStoreId, isAuthenticated } = useAuth();
@@ -92,123 +99,187 @@ export default function MarketplaceBuyerOrdersPage() {
     }
   };
 
+  const kpis = analytics
+    ? [
+        {
+          label: tr("Total Procurement Spend", "إجمالي المشتريات"),
+          value: formatEgp(analytics.totalSpend, locale),
+          tone: "text-[var(--color-primary-light)]",
+        },
+        {
+          label: tr("Outstanding Orders", "طلبات قيد التنفيذ"),
+          value: String(analytics.outstandingOrders),
+          tone: "text-[var(--color-text-primary)]",
+        },
+        {
+          label: tr("Completed Orders", "طلبات مكتملة"),
+          value: String(analytics.completedOrders),
+          tone: "text-[var(--color-status-green)]",
+        },
+        {
+          label: tr("Avg. Order Value", "متوسط قيمة الطلب"),
+          value: formatEgp(analytics.averageOrderValue, locale),
+          tone: "text-[var(--color-text-primary)]",
+        },
+      ]
+    : [];
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
+    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)]">
       <MarketplaceHeader />
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold">{tr("My Wholesale Orders & Procurement", "طلبات الجملة والمشتريات")}</h1>
-            <p className="text-sm text-slate-500">
-              {tr("Track supplier fulfillment, sync received stock into Matager POS/Storefront, and reorder.", "تابع شحن الموردين، وأضف البضاعة المستلمة مباشرة لمخزون متجرك ونقطة البيع.")}
-            </p>
+      <main className="mx-auto max-w-[1280px] px-4 pb-16 pt-8 sm:px-6">
+        <header className="mb-8 border-b border-[var(--color-border)] pb-6">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span className="h-px w-7 bg-[var(--color-primary-light)]" aria-hidden="true" />
+            <span className="eyebrow !text-[var(--color-text-muted)]">
+              {tr("Wholesale / Procurement", "الجملة / المشتريات")}
+            </span>
           </div>
-        </div>
+          <h1 className="font-heading text-[24px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[32px]">
+            {tr("My Wholesale Orders", "طلبات الجملة")}
+          </h1>
+          <p className="mt-2 max-w-[68ch] text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+            {tr(
+              "Track supplier fulfillment, sync received stock into Matager POS/Storefront, and reorder.",
+              "تابع شحن الموردين، وأضف البضاعة المستلمة مباشرة لمخزون متجرك ونقطة البيع.",
+            )}
+          </p>
+        </header>
 
         {/* Buyer KPIs */}
         {analytics && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <div className="text-xs text-slate-500">{tr("Total Procurement Spend", "إجمالي المشتريات")}</div>
-              <div className="mt-1 text-xl font-extrabold text-blue-600">{formatEgp(analytics.totalSpend, locale)}</div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <div className="text-xs text-slate-500">{tr("Outstanding Orders", "طلبات قيد التنفيذ")}</div>
-              <div className="mt-1 text-xl font-extrabold">{analytics.outstandingOrders}</div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <div className="text-xs text-slate-500">{tr("Completed Orders", "طلبات مكتملة")}</div>
-              <div className="mt-1 text-xl font-extrabold text-emerald-600">{analytics.completedOrders}</div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <div className="text-xs text-slate-500">{tr("Avg. Order Value", "متوسط قيمة الطلب")}</div>
-              <div className="mt-1 text-xl font-extrabold">{formatEgp(analytics.averageOrderValue, locale)}</div>
-            </div>
-          </div>
+          <section
+            aria-label={tr("Procurement metrics", "مؤشرات المشتريات")}
+            className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-border)] sm:grid-cols-4"
+          >
+            {kpis.map((k) => (
+              <div key={k.label} className="bg-[var(--color-surface)] p-4">
+                <div className="font-mono text-[9.5px] font-medium uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+                  {k.label}
+                </div>
+                <div className={`numeric mt-1.5 text-xl font-semibold ${k.tone}`}>{k.value}</div>
+              </div>
+            ))}
+          </section>
         )}
 
         {actionMsg && (
-          <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-semibold text-blue-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
-            <CheckCircle2 className="h-4 w-4" />
+          <div
+            role="status"
+            className="mb-5 flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-status-blue-border)] bg-[var(--color-status-blue-bg)] px-4 py-3 text-xs font-medium text-[var(--color-primary-light)]"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{actionMsg}</span>
           </div>
         )}
 
         {loading ? (
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+          <div aria-busy="true" className="space-y-4">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="h-40 animate-pulse rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-active)]"
+              />
+            ))}
+          </div>
         ) : orders.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-            {tr("No wholesale orders placed yet.", "لم تقم بإنشاء أي طلبات جملة بعد.")}
+          <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-12 text-center">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]">
+              <Truck className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="text-sm font-semibold">{tr("No wholesale orders placed yet", "لم تقم بإنشاء أي طلبات جملة بعد")}</p>
+            <p className="mx-auto mt-1 max-w-[46ch] text-xs text-[var(--color-text-secondary)]">
+              {tr(
+                "Your procurement history and supplier tracking will appear here.",
+                "سيظهر هنا سجل مشترياتك ومتابعة شحنات الموردين.",
+              )}
+            </p>
           </div>
         ) : (
           <div className="space-y-4">
             {orders.map((order) => (
-              <div key={order.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-                  <div>
+              <article
+                key={order.id}
+                className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border-subtle)] p-5">
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-extrabold">{order.orderNumber}</span>
-                      <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+                      <span className="numeric text-sm font-semibold text-[var(--color-text-primary)]">
+                        {order.orderNumber}
+                      </span>
+                      <span className={`${pill} border-[var(--color-status-blue-border)] bg-[var(--color-status-blue-bg)] text-[var(--color-status-blue)]`}>
                         {order.status}
                       </span>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                        {order.paymentMethod} • {order.paymentStatus}
+                      <span className={`${pill} border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)]`}>
+                        {order.paymentMethod} · {order.paymentStatus}
                       </span>
                       {order.receivedIntoInventory && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                          <PackageCheck className="h-3.5 w-3.5" />
+                        <span className={`${pill} border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]`}>
+                          <PackageCheck className="h-3 w-3" aria-hidden="true" />
                           {tr("Synced to Store Inventory", "تمت الإضافة للمخزون")}
                         </span>
                       )}
                     </div>
-                    <div className="mt-1 text-xs text-slate-500">
-                      {tr("Supplier:", "المورد:")} <strong>{order.wholesalerName}</strong> • {order.deliveryAddress.governorate}, {order.deliveryAddress.city}
+                    <div className="mt-1.5 text-xs text-[var(--color-text-muted)]">
+                      {tr("Supplier:", "المورد:")}{" "}
+                      <strong className="font-medium text-[var(--color-text-secondary)]">{order.wholesalerName}</strong>
+                      <span className="mx-1.5" aria-hidden="true">·</span>
+                      {order.deliveryAddress.governorate}, {order.deliveryAddress.city}
                     </div>
                   </div>
                   <div className="text-end">
-                    <div className="text-lg font-extrabold text-blue-600">{formatEgp(order.totalAmount, locale)}</div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="numeric text-lg font-semibold text-[var(--color-primary-light)]">
+                      {formatEgp(order.totalAmount, locale)}
+                    </div>
+                    <div className="font-mono text-[10px] text-[var(--color-text-muted)]">
                       {order.createdAt ? new Date(order.createdAt).toLocaleDateString(locale) : ""}
                     </div>
                   </div>
                 </div>
 
                 {/* Items */}
-                <div className="mt-3 space-y-2">
+                <div className="divide-y divide-[var(--color-border-subtle)] px-5">
                   {order.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-slate-800/60">
-                      <div>
-                        <span className="font-bold">{isAr ? item.nameAr || item.name : item.name}</span>
-                        <span className="ms-2 text-slate-500">
+                    <div key={idx} className="flex items-center justify-between gap-3 py-2.5 text-xs">
+                      <div className="min-w-0">
+                        <span className="font-semibold text-[var(--color-text-primary)]">
+                          {isAr ? item.nameAr || item.name : item.name}
+                        </span>
+                        <span className="ms-2 numeric text-[10.5px] text-[var(--color-text-muted)]">
                           {item.quantity} {item.unit} × {formatEgp(item.appliedUnitPrice, locale)}
                           {item.unitsPerPack > 1 ? ` (${item.quantity * item.unitsPerPack} pcs)` : ""}
                         </span>
                       </div>
-                      <span className="font-bold">{formatEgp(item.lineSubtotal, locale)}</span>
+                      <span className="numeric shrink-0 font-semibold text-[var(--color-text-secondary)]">
+                        {formatEgp(item.lineSubtotal, locale)}
+                      </span>
                     </div>
                   ))}
                 </div>
 
                 {/* Tracking */}
                 {order.shipments && order.shipments.length > 0 && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 text-xs text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200">
-                    <Truck className="h-4 w-4" />
+                  <div className="mx-5 mt-3 flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-status-blue-border)] bg-[var(--color-status-blue-bg)] px-3 py-2 text-xs text-[var(--color-primary-light)]">
+                    <Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
                       {tr("Shipment:", "الشحنة:")} {order.shipments[order.shipments.length - 1].carrier} —{" "}
-                      {order.shipments[order.shipments.length - 1].trackingNumber || tr("Dispatched", "تم الشحن")}
+                      <span className="numeric">
+                        {order.shipments[order.shipments.length - 1].trackingNumber || tr("Dispatched", "تم الشحن")}
+                      </span>
                     </span>
                   </div>
                 )}
 
                 {/* Actions */}
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--color-border-subtle)] px-5 py-3.5">
                   {(order.status === "DELIVERED" || order.status === "COMPLETED") && !order.receivedIntoInventory && (
                     <button
                       type="button"
                       onClick={() => handleReceiveToInventory(order.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                      className={`inline-flex items-center gap-1.5 rounded-[var(--radius-buttons)] border border-[var(--color-status-green-border)] bg-[var(--color-status-green-solid)] px-3.5 py-2 text-xs font-semibold text-white transition-[filter] duration-150 hover:brightness-110 ${focusRing}`}
                     >
-                      <PackageCheck className="h-4 w-4" />
+                      <PackageCheck className="h-4 w-4" aria-hidden="true" />
                       {tr("Receive into Matager Store Inventory", "استلام وإضافة لمخزون متجري")}
                     </button>
                   )}
@@ -222,18 +293,14 @@ export default function MarketplaceBuyerOrdersPage() {
                         await marketplaceApi.submitPaymentProof(order.id, { reference: ref });
                         await loadData();
                       }}
-                      className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                      className={`btn btn-primary text-xs ${focusRing}`}
                     >
                       {tr("Submit Transfer Proof", "تأكيد مرجع التحويل")}
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => handleReorder(order.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
+                  <button type="button" onClick={() => handleReorder(order.id)} className={btnOutline}>
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     {tr("Reorder", "إعادة الطلب")}
                   </button>
 
@@ -241,9 +308,9 @@ export default function MarketplaceBuyerOrdersPage() {
                     <button
                       type="button"
                       onClick={() => setReviewOrder(order)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800"
+                      className={`inline-flex items-center gap-1.5 rounded-[var(--radius-buttons)] border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] px-3 py-2 text-xs font-semibold text-[var(--color-status-amber)] transition-colors duration-150 hover:bg-[var(--color-surface-hover)] ${focusRing}`}
                     >
-                      <Star className="h-3.5 w-3.5" />
+                      <Star className="h-3.5 w-3.5" aria-hidden="true" />
                       {tr("Rate Supplier", "تقييم المورد")}
                     </button>
                   )}
@@ -251,22 +318,18 @@ export default function MarketplaceBuyerOrdersPage() {
                   <button
                     type="button"
                     onClick={() => setDisputeOrder(order)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    className={`inline-flex items-center gap-1.5 rounded-[var(--radius-buttons)] border border-[var(--color-status-red-border)] px-3 py-2 text-xs font-semibold text-[var(--color-status-red)] transition-colors duration-150 hover:bg-[var(--color-status-red-bg)] ${focusRing}`}
                   >
-                    <AlertCircle className="h-3.5 w-3.5" />
+                    <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     {tr("Report Issue / Dispute", "فتح شكوى / نزاع")}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-100 dark:border-slate-700"
-                  >
-                    <Printer className="h-3.5 w-3.5" />
+                  <button type="button" onClick={() => window.print()} className={btnOutline}>
+                    <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                     {tr("Print PO", "طباعة أمر الشراء")}
                   </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}
@@ -274,29 +337,40 @@ export default function MarketplaceBuyerOrdersPage() {
 
       {/* Review Modal */}
       {reviewOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 dark:bg-slate-900">
-            <h3 className="text-base font-bold">{tr("Review Supplier", "تقييم المورد")}: {reviewOrder.wholesalerName}</h3>
-            <div>
-              <label className="mb-1 block text-xs font-semibold">{tr("Overall Rating (1–5)", "التقييم العام (1–5)")}</label>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={tr("Review Supplier", "تقييم المورد")}
+            className="w-full max-w-md space-y-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-pop)]"
+          >
+            <h3 className="font-heading text-base font-semibold tracking-[-0.01em]">
+              {tr("Review Supplier", "تقييم المورد")}
+              <span className="ms-1.5 font-normal text-[var(--color-text-muted)]">{reviewOrder.wholesalerName}</span>
+            </h3>
+            <label className="block">
+              <span className="field-label">{tr("Overall Rating (1–5)", "التقييم العام (1–5)")}</span>
               <input
                 type="number"
                 min={1}
                 max={5}
                 value={reviewRating}
                 onChange={(e) => setReviewRating(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 p-2 text-sm dark:border-slate-700 dark:bg-slate-950"
+                className="field numeric"
               />
-            </div>
-            <textarea
-              rows={3}
-              placeholder={tr("Share feedback on product quality, packaging, and delivery...", "شارك تجربتك حول جودة البضاعة والتغليف والالتزام بالتوصيل...")}
-              value={reviewComment}
-              onChange={(e) => setReviewComment(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
-            />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setReviewOrder(null)} className="rounded-xl border px-4 py-2 text-xs font-semibold">
+            </label>
+            <label className="block">
+              <span className="field-label">{tr("Comment", "تعليق")}</span>
+              <textarea
+                rows={3}
+                placeholder={tr("Share feedback on product quality, packaging, and delivery...", "شارك تجربتك حول جودة البضاعة والتغليف والالتزام بالتوصيل...")}
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                className="field resize-none"
+              />
+            </label>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setReviewOrder(null)} className="btn btn-secondary text-xs">
                 {tr("Cancel", "إلغاء")}
               </button>
               <button
@@ -316,7 +390,7 @@ export default function MarketplaceBuyerOrdersPage() {
                   setReviewComment("");
                   await loadData();
                 }}
-                className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white"
+                className="btn btn-primary text-xs"
               >
                 {tr("Submit Review", "إرسال التقييم")}
               </button>
@@ -327,34 +401,53 @@ export default function MarketplaceBuyerOrdersPage() {
 
       {/* Dispute Modal */}
       {disputeOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 dark:bg-slate-900">
-            <h3 className="text-base font-bold">{tr("Open Dispute", "فتح نزاع")} ({disputeOrder.orderNumber})</h3>
-            <select
-              value={disputeCategory}
-              onChange={(e) => setDisputeCategory(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
-            >
-              <option value="DAMAGED_GOODS">{tr("Damaged Goods", "بضاعة تالفة")}</option>
-              <option value="MISSING_QUANTITY">{tr("Missing Quantity", "نقص في الكمية")}</option>
-              <option value="WRONG_PRODUCT">{tr("Incorrect Product", "منتج غير مطابق")}</option>
-              <option value="DELIVERY_DELAY">{tr("Delivery Delay", "تأخير في التوصيل")}</option>
-            </select>
-            <textarea
-              rows={3}
-              placeholder={tr("Describe the issue in detail...", "اشرح المشكلة بالتفصيل...")}
-              value={disputeDesc}
-              onChange={(e) => setDisputeDesc(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
-            />
-            <input
-              placeholder={tr("Requested resolution (e.g. replacement, partial refund)", "الحل المطلوب (استبدال، استرداد جزئي...)")}
-              value={disputeRes}
-              onChange={(e) => setDisputeRes(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 p-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
-            />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setDisputeOrder(null)} className="rounded-xl border px-4 py-2 text-xs font-semibold">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={tr("Open Dispute", "فتح نزاع")}
+            className="w-full max-w-md space-y-4 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-pop)]"
+          >
+            <h3 className="font-heading text-base font-semibold tracking-[-0.01em]">
+              {tr("Open Dispute", "فتح نزاع")}
+              <span className="ms-1.5 font-mono text-[11px] font-normal text-[var(--color-text-muted)]">
+                ({disputeOrder.orderNumber})
+              </span>
+            </h3>
+            <label className="block">
+              <span className="field-label">{tr("Issue category", "نوع المشكلة")}</span>
+              <select
+                value={disputeCategory}
+                onChange={(e) => setDisputeCategory(e.target.value)}
+                className="field"
+              >
+                <option value="DAMAGED_GOODS">{tr("Damaged Goods", "بضاعة تالفة")}</option>
+                <option value="MISSING_QUANTITY">{tr("Missing Quantity", "نقص في الكمية")}</option>
+                <option value="WRONG_PRODUCT">{tr("Incorrect Product", "منتج غير مطابق")}</option>
+                <option value="DELIVERY_DELAY">{tr("Delivery Delay", "تأخير في التوصيل")}</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="field-label">{tr("Description", "الوصف")}</span>
+              <textarea
+                rows={3}
+                placeholder={tr("Describe the issue in detail...", "اشرح المشكلة بالتفصيل...")}
+                value={disputeDesc}
+                onChange={(e) => setDisputeDesc(e.target.value)}
+                className="field resize-none"
+              />
+            </label>
+            <label className="block">
+              <span className="field-label">{tr("Requested resolution", "الحل المطلوب")}</span>
+              <input
+                placeholder={tr("e.g. replacement, partial refund", "استبدال، استرداد جزئي...")}
+                value={disputeRes}
+                onChange={(e) => setDisputeRes(e.target.value)}
+                className="field"
+              />
+            </label>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setDisputeOrder(null)} className="btn btn-secondary text-xs">
                 {tr("Cancel", "إلغاء")}
               </button>
               <button
@@ -371,7 +464,7 @@ export default function MarketplaceBuyerOrdersPage() {
                   setDisputeRes("");
                   setActionMsg(tr("Dispute submitted for marketplace review.", "تم تسجيل النزاع للمراجعة من إدارة السوق."));
                 }}
-                className="rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white"
+                className="btn btn-danger text-xs"
               >
                 {tr("Submit Dispute", "إرسال النزاع")}
               </button>

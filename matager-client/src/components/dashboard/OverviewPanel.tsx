@@ -89,7 +89,7 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
         : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] border-[var(--color-status-green-border)]";
 
   const baseClasses = `glass-panel bg-[var(--color-glass-card-bg)] border border-[var(--color-glass-card-border)] transition-colors duration-200 ease-out p-3.5 sm:p-4 min-w-0 flex flex-col justify-between group rounded-none text-start ${marginClasses} ${
-    onClick ? `cursor-pointer hover:bg-[var(--color-surface-elevated)]/70 ${focusRing}` : ""
+    onClick ? `cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_70%,transparent)] ${focusRing}` : ""
   }`;
 
   const content = (
@@ -99,7 +99,7 @@ const HubKpiTile: React.FC<HubKpiTileProps> = ({
           {livePulse && (
             <span className="w-2 h-2 rounded-full shrink-0 bg-[var(--color-status-green)] animate-pulse" />
           )}
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] font-subtitle truncate">
+          <span className="text-[10px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)] font-subtitle truncate">
             {title}
           </span>
         </span>
@@ -420,7 +420,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
             </div>
 
             {/* Order Fulfillment Pipeline Strip */}
-            <div className="px-3.5 py-3 rounded-xl bg-[var(--color-surface-elevated)]/70 border border-[var(--color-border-subtle)] space-y-2">
+            <div className="px-3.5 py-3 rounded-xl bg-[color-mix(in_srgb,var(--color-surface-elevated)_70%,transparent)] border border-[var(--color-border-subtle)] space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                   {tr("Order Fulfillment Pipeline", "مسار تنفيذ الطلبات")}
@@ -443,7 +443,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
                     ) : null,
                   )
                 ) : (
-                  <div className="h-full w-full bg-[var(--color-border-subtle)]/30" />
+                  <div className="h-full w-full bg-[color-mix(in_srgb,var(--color-border-subtle)_30%,transparent)]" />
                 )}
               </div>
 
@@ -466,7 +466,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
             {/* Integrated Domain Bar */}
             <div className="px-3.5 py-2.5 rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] shrink-0">
+                <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)] shrink-0">
                   <i className="bi bi-globe2 text-sm" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 leading-tight">
@@ -499,7 +499,7 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className={eyebrow}>{t.plan.currentPlan}</span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)] border border-[var(--color-primary-light)]/20">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)] border border-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)]">
                     {subscription?.status || t.plan.statusActive}
                   </span>
                 </div>

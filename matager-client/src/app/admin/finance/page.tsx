@@ -148,7 +148,7 @@ export default function AdminFinancePage() {
             <button
               type="button"
               onClick={() => void adminApi.downloadCsv("/admin/reports/export/payments", "matager-payments.csv")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12] px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold"
             >
               <Download className="w-3.5 h-3.5" />
               {tr("Export Payments CSV", "تصدير المدفوعات")}
@@ -156,7 +156,7 @@ export default function AdminFinancePage() {
             <button
               type="button"
               onClick={() => setAdjOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary)] text-white px-3.5 py-2 text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
               {tr("Manual Adjustment", "تسوية مالية")}
@@ -164,7 +164,7 @@ export default function AdminFinancePage() {
             <button
               type="button"
               onClick={() => void load()}
-              className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12]"
+              className="p-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)]"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -173,7 +173,7 @@ export default function AdminFinancePage() {
       />
 
       {notice ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="mb-4 rounded-xl border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-4 py-3 text-xs font-semibold text-[var(--color-status-green)]">
           {notice}
         </div>
       ) : null}
@@ -195,8 +195,8 @@ export default function AdminFinancePage() {
             onClick={() => setTab(t.id as typeof tab)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
               tab === t.id
-                ? "bg-blue-600 text-white"
-                : "bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10"
+                ? "bg-[var(--color-primary)] text-white"
+                : "bg-white dark:bg-[var(--color-surface)] border border-[var(--color-border)] dark:border-white/10"
             }`}
           >
             {tr(t.en, t.ar)}
@@ -236,7 +236,7 @@ export default function AdminFinancePage() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-start">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500">
+                  <tr className="border-b border-[var(--color-border)] dark:border-white/10 text-[var(--color-text-muted)]">
                     <th className="py-3 pe-3 text-start">{tr("Reference", "المرجع")}</th>
                     <th className="py-3 px-3 text-start">{tr("Merchant", "التاجر")}</th>
                     <th className="py-3 px-3 text-start">{tr("Provider", "البوابة")}</th>
@@ -246,18 +246,18 @@ export default function AdminFinancePage() {
                     <th className="py-3 ps-3 text-end">{tr("Actions", "الإجراءات")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody className="divide-y divide-[var(--color-border-subtle)] dark:divide-white/5">
                   {payments.map((p) => (
                     <tr key={p.id}>
                       <td className="py-3 pe-3 font-mono text-[11px]">
                         <div className="font-bold">{p.orderNumber || p.id}</div>
-                        <div className="text-slate-400">{p.gatewayTransactionId || "—"}</div>
+                        <div className="text-[var(--color-text-muted)]">{p.gatewayTransactionId || "—"}</div>
                       </td>
                       <td className="py-3 px-3 font-semibold">{p.storeName || p.storeId || "Platform"}</td>
                       <td className="py-3 px-3">{p.provider || "KASHIER"}</td>
                       <td className="py-3 px-3 text-end font-bold">{fmtMoney(p.amount, p.currency || "EGP")}</td>
                       <td className="py-3 px-3"><StatusBadge status={p.status} /></td>
-                      <td className="py-3 px-3 text-slate-500">{fmtDate(p.createdAt, true)}</td>
+                      <td className="py-3 px-3 text-[var(--color-text-muted)]">{fmtDate(p.createdAt, true)}</td>
                       <td className="py-3 ps-3 text-end">
                         {String(p.status).toUpperCase() === "CAPTURED" ? (
                           <button
@@ -267,13 +267,13 @@ export default function AdminFinancePage() {
                               setRefundAmount(String(p.amount));
                               setRefundReason("");
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold hover:bg-rose-500/20"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--color-status-red-bg)] text-[var(--color-status-red)] font-semibold hover:bg-[var(--color-status-red-bg)]"
                           >
                             <RotateCcw className="w-3 h-3" />
                             {tr("Refund", "استرداد")}
                           </button>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-[var(--color-text-muted)]">—</span>
                         )}
                       </td>
                     </tr>
@@ -297,14 +297,14 @@ export default function AdminFinancePage() {
             ) : (
               <div className="space-y-3">
                 {reconciliation.discrepancies.map((d) => (
-                  <div key={`${d.paymentId}-${d.issueType}`} className="p-3.5 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div key={`${d.paymentId}-${d.issueType}`} className="p-3.5 rounded-xl border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-mono font-bold">{d.orderNumber || d.paymentId}</span>
                         <StatusBadge status={d.issueType} />
                         <StatusBadge status={d.reconciliationStatus} />
                       </div>
-                      <p className="text-slate-600 dark:text-slate-300">{d.explanation}</p>
+                      <p className="text-[var(--color-text-secondary)]">{d.explanation}</p>
                     </div>
                     <button
                       type="button"
@@ -315,7 +315,7 @@ export default function AdminFinancePage() {
                         });
                         await load();
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--color-status-green-solid)] text-white font-semibold hover:bg-[var(--color-status-green-solid)]"
                     >
                       {tr("Mark Resolved", "تحديد كمحلول")}
                     </button>
@@ -332,10 +332,10 @@ export default function AdminFinancePage() {
           ) : (
             <div className="space-y-2 text-xs">
               {webhooks.map((w) => (
-                <div key={String(w.id)} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(w.id)} className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-mono font-bold">{String(w.paymentId || w.orderId || w.id)}</div>
-                    <div className="text-slate-400">{fmtDate(String(w.createdAt || ""), true)}</div>
+                    <div className="text-[var(--color-text-muted)]">{fmtDate(String(w.createdAt || ""), true)}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={w.processed === false ? "FAILED" : "CAPTURED"} />
@@ -352,10 +352,10 @@ export default function AdminFinancePage() {
           ) : (
             <div className="space-y-2 text-xs">
               {adjustments.map((a) => (
-                <div key={String(a.id)} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(a.id)} className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{String(a.referenceNumber)} · {String(a.storeName || a.storeId)}</div>
-                    <div className="text-slate-500">{String(a.reason)}</div>
+                    <div className="text-[var(--color-text-muted)]">{String(a.reason)}</div>
                   </div>
                   <div className="text-end">
                     <div className="font-bold">{String(a.type)} · {fmtMoney(Number(a.amount || 0), String(a.currency || "EGP"))}</div>
@@ -373,7 +373,7 @@ export default function AdminFinancePage() {
             <button
               type="button"
               onClick={() => setRuleOpen(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--color-primary)] text-white text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5" /> {tr("Add Rule", "إضافة قاعدة")}
             </button>
@@ -384,12 +384,12 @@ export default function AdminFinancePage() {
           ) : (
             <div className="space-y-2 text-xs">
               {commissionRules.map((r) => (
-                <div key={String(r.id)} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(r.id)} className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{tr(String(r.nameEn), String(r.nameAr || r.nameEn))}</div>
-                    <div className="text-slate-400">{String(r.scope)} · Effective {String(r.effectiveFrom)}</div>
+                    <div className="text-[var(--color-text-muted)]">{String(r.scope)} · Effective {String(r.effectiveFrom)}</div>
                   </div>
-                  <div className="font-bold text-blue-600 dark:text-blue-400">{String(r.ratePercent)}%</div>
+                  <div className="font-bold text-[var(--color-primary-light)] dark:text-[var(--color-primary-light)]">{String(r.ratePercent)}%</div>
                 </div>
               ))}
             </div>
@@ -402,15 +402,15 @@ export default function AdminFinancePage() {
         <form onSubmit={handleRefund} className="space-y-3 text-xs">
           <div>
             <label className="block font-semibold mb-1">{tr("Refund Amount (EGP)", "مبلغ الاسترداد")}</label>
-            <input type="number" step="0.01" min={1} max={refundTarget?.amount} value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <input type="number" step="0.01" min={1} max={refundTarget?.amount} value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
           <div>
             <label className="block font-semibold mb-1">{tr("Business Reason", "سبب الاسترداد")} *</label>
-            <textarea required minLength={3} rows={2} value={refundReason} onChange={(e) => setRefundReason(e.target.value)} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <textarea required minLength={3} rows={2} value={refundReason} onChange={(e) => setRefundReason(e.target.value)} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setRefundTarget(null)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold hover:bg-rose-500">{tr("Submit Refund", "تأكيد الاسترداد")}</button>
+            <button type="button" onClick={() => setRefundTarget(null)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-status-red-solid)] text-white font-semibold hover:bg-[var(--color-status-red-solid)]">{tr("Submit Refund", "تأكيد الاسترداد")}</button>
           </div>
         </form>
       </AdminModal>
@@ -420,12 +420,12 @@ export default function AdminFinancePage() {
         <form onSubmit={handleCreateAdjustment} className="space-y-3 text-xs">
           <div>
             <label className="block font-semibold mb-1">{tr("Target Store ID", "معرف المتجر")} *</label>
-            <input required value={adjForm.storeId} onChange={(e) => setAdjForm({ ...adjForm, storeId: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <input required value={adjForm.storeId} onChange={(e) => setAdjForm({ ...adjForm, storeId: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold mb-1">{tr("Type", "النوع")}</label>
-              <select value={adjForm.type} onChange={(e) => setAdjForm({ ...adjForm, type: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2">
+              <select value={adjForm.type} onChange={(e) => setAdjForm({ ...adjForm, type: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2">
                 <option value="CREDIT">CREDIT</option>
                 <option value="DEBIT">DEBIT</option>
                 <option value="FEE_WAIVER">FEE_WAIVER</option>
@@ -434,20 +434,20 @@ export default function AdminFinancePage() {
             </div>
             <div>
               <label className="block font-semibold mb-1">{tr("Amount (EGP)", "المبلغ (ج.م)")} *</label>
-              <input required type="number" step="0.01" min={1} value={adjForm.amount} onChange={(e) => setAdjForm({ ...adjForm, amount: Number(e.target.value) })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input required type="number" step="0.01" min={1} value={adjForm.amount} onChange={(e) => setAdjForm({ ...adjForm, amount: Number(e.target.value) })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
           </div>
           <div>
             <label className="block font-semibold mb-1">{tr("Supporting Reference", "المرجع الداعم")}</label>
-            <input value={adjForm.supportingReference} onChange={(e) => setAdjForm({ ...adjForm, supportingReference: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <input value={adjForm.supportingReference} onChange={(e) => setAdjForm({ ...adjForm, supportingReference: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
           <div>
             <label className="block font-semibold mb-1">{tr("Reason", "السبب")} *</label>
-            <textarea required minLength={3} rows={2} value={adjForm.reason} onChange={(e) => setAdjForm({ ...adjForm, reason: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <textarea required minLength={3} rows={2} value={adjForm.reason} onChange={(e) => setAdjForm({ ...adjForm, reason: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setAdjOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500">{tr("Record Adjustment", "تسجيل التسوية")}</button>
+            <button type="button" onClick={() => setAdjOpen(false)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]">{tr("Record Adjustment", "تسجيل التسوية")}</button>
           </div>
         </form>
       </AdminModal>
@@ -458,15 +458,15 @@ export default function AdminFinancePage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold mb-1">{tr("Name (EN)", "الاسم (إنجليزي)")} *</label>
-              <input required value={ruleForm.nameEn} onChange={(e) => setRuleForm({ ...ruleForm, nameEn: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input required value={ruleForm.nameEn} onChange={(e) => setRuleForm({ ...ruleForm, nameEn: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
             <div>
               <label className="block font-semibold mb-1">{tr("Name (AR)", "الاسم (عربي)")} *</label>
-              <input required value={ruleForm.nameAr} onChange={(e) => setRuleForm({ ...ruleForm, nameAr: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input required value={ruleForm.nameAr} onChange={(e) => setRuleForm({ ...ruleForm, nameAr: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
             <div>
               <label className="block font-semibold mb-1">{tr("Scope", "النطاق")}</label>
-              <select value={ruleForm.scope} onChange={(e) => setRuleForm({ ...ruleForm, scope: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2">
+              <select value={ruleForm.scope} onChange={(e) => setRuleForm({ ...ruleForm, scope: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2">
                 <option value="GLOBAL">GLOBAL</option>
                 <option value="MARKETPLACE">MARKETPLACE</option>
                 <option value="CATEGORY">CATEGORY</option>
@@ -476,12 +476,12 @@ export default function AdminFinancePage() {
             </div>
             <div>
               <label className="block font-semibold mb-1">{tr("Rate (%)", "النسبة (%)")} *</label>
-              <input required type="number" step="0.1" min={0} max={50} value={ruleForm.ratePercent} onChange={(e) => setRuleForm({ ...ruleForm, ratePercent: Number(e.target.value) })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input required type="number" step="0.1" min={0} max={50} value={ruleForm.ratePercent} onChange={(e) => setRuleForm({ ...ruleForm, ratePercent: Number(e.target.value) })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setRuleOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500">{tr("Save Rule", "حفظ القاعدة")}</button>
+            <button type="button" onClick={() => setRuleOpen(false)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]">{tr("Save Rule", "حفظ القاعدة")}</button>
           </div>
         </form>
       </AdminModal>

@@ -29,6 +29,9 @@ import { adminApi, type AdminMeProfile, type GlobalSearchResultItem } from "@/li
 import { useAdminI18n } from "@/lib/admin-i18n";
 import { ThemeToggle } from "@/theme/ThemeToggle";
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--color-primary-light)_55%,transparent)]";
+
 interface AdminShellContextValue {
   profile: AdminMeProfile | null;
   hasPermission: (permission?: string) => boolean;
@@ -222,12 +225,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (authLoading || (isAuthorizedAdmin && profileLoading && !profile)) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#050608] flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-10 h-10 rounded-xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center mx-auto mb-3 animate-pulse">
-            <Shield className="w-5 h-5 text-blue-500" />
+          <div className="w-10 h-10 rounded-md bg-[var(--color-status-blue-bg)] border border-[var(--color-status-blue-border)] flex items-center justify-center mx-auto mb-3 animate-pulse">
+            <Shield className="w-5 h-5 text-[var(--color-primary-light)]" />
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[var(--color-text-muted)]">
             {tr("Verifying administrative clearance...", "جاري التحقق من صلاحيات الإدارة...")}
           </p>
         </div>
@@ -237,18 +240,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (!isAuthorizedAdmin) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#050608] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12] p-7 shadow-2xl">
+      <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-pop)]">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/20">
+              <div className="w-10 h-10 rounded-md bg-[var(--color-btn-primary-bg)] flex items-center justify-center text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h1 className="text-lg font-heading font-bold text-[var(--color-text-primary)]">
                   {tr("Matager Control Center", "مركز تحكم متاجر")}
                 </h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[var(--color-text-muted)]">
                   {tr("Authorized Platform Administrators Only", "لمديري المنصة المصرح لهم فقط")}
                 </p>
               </div>
@@ -256,21 +259,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={toggleLocale}
-              className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10"
+              className={`px-2.5 py-1 rounded-md border border-[var(--color-border)] text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] transition-colors ${focusRing}`}
             >
               {locale === "ar" ? "EN" : "العربية"}
             </button>
           </div>
 
           {loginError ? (
-            <div className="mb-4 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
+            <div className="mb-4 rounded-md border border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] p-3 text-xs text-[var(--color-status-red)]">
               {loginError}
             </div>
           ) : null}
 
           <form onSubmit={handleAdminLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)] mb-1.5">
                 {tr("Administrator Email", "البريد الإلكتروني للمدير")}
               </label>
               <input
@@ -279,12 +282,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@matager.eg"
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)] mb-1.5">
                 {tr("Password", "كلمة المرور")}
               </label>
               <input
@@ -293,16 +296,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3.5 py-2.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] transition-[border-color,box-shadow]"
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[var(--color-text-secondary)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={rememberDevice}
                 onChange={(e) => setRememberDevice(e.target.checked)}
-                className="rounded border-slate-300 dark:border-white/20"
+                className="rounded border-[var(--color-border)] bg-[var(--color-surface-elevated)] accent-[var(--color-primary-light)]"
               />
               {tr("Trust this administrative workstation (30 days)", "الوثوق بهذا الجهاز لمدة 30 يوماً")}
             </label>
@@ -310,7 +313,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <button
               type="submit"
               disabled={loginSubmitting}
-              className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold py-2.5 text-sm transition"
+              className={`w-full rounded-md bg-[var(--color-btn-primary-bg)] hover:bg-[var(--color-primary-dark)] disabled:opacity-50 text-white font-semibold py-2.5 text-sm transition-colors ${focusRing}`}
             >
               {loginSubmitting
                 ? tr("Authenticating...", "جاري تسجيل الدخول...")
@@ -324,17 +327,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const renderSidebarContent = () => (
     <div className="flex flex-col h-full">
-      <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-white/10 shrink-0">
-        <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white font-bold text-sm shrink-0">
+      <div className="h-16 px-4 flex items-center justify-between border-b border-[var(--color-border)] shrink-0">
+        <Link href="/admin" className={`flex items-center gap-2.5 min-w-0 rounded-md ${focusRing}`}>
+          <div className="w-8 h-8 rounded-md bg-[var(--color-btn-primary-bg)] flex items-center justify-center text-white font-heading font-bold text-sm shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
             M
           </div>
           {!sidebarCollapsed ? (
             <div className="min-w-0">
-              <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+              <div className="text-sm font-heading font-semibold text-[var(--color-text-primary)] truncate">
                 {tr("Matager Control", "تحكم متاجر")}
               </div>
-              <div className="text-[10px] uppercase tracking-wider text-blue-600 dark:text-blue-400 font-semibold">
+              <div className="text-[10px] uppercase tracking-[0.09em] text-[var(--color-primary-light)] font-semibold">
                 {tr("SaaS Super Admin", "الإدارة العليا")}
               </div>
             </div>
@@ -343,7 +346,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setSidebarCollapsed((c) => !c)}
-          className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10"
+          className={`hidden lg:flex p-1.5 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors ${focusRing}`}
           aria-label="Toggle sidebar"
         >
           {sidebarCollapsed ? (
@@ -361,11 +364,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           return (
             <div key={group.titleEn}>
               {!sidebarCollapsed ? (
-                <div className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-[var(--color-text-muted)]">
                   {tr(group.titleEn, group.titleAr)}
                 </div>
               ) : null}
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {visibleItems.map((item) => {
                   const Icon = item.icon;
                   const active =
@@ -378,13 +381,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
                       title={sidebarCollapsed ? tr(item.labelEn, item.labelAr) : undefined}
-                      className={`flex items-center gap-3 px-2.5 py-2 rounded-xl text-xs font-semibold transition ${
+                      className={`flex items-center gap-3 px-2.5 py-2 rounded-md text-xs font-medium transition-[background-color,border-color,color] duration-150 border ${focusRing} ${
                         active
-                          ? "bg-blue-600 text-white shadow-sm"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+                          ? "bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] border-[var(--color-border)] font-semibold shadow-[inset_2px_0_0_var(--color-primary-light)] rtl:shadow-[inset_-2px_0_0_var(--color-primary-light)]"
+                          : "border-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]"
                       }`}
                     >
-                      <Icon className="w-4 h-4 shrink-0" />
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[var(--color-primary-light)]" : ""}`} />
                       {!sidebarCollapsed ? (
                         <span className="truncate">{tr(item.labelEn, item.labelAr)}</span>
                       ) : null}
@@ -397,13 +400,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <div className="p-3 border-t border-slate-200 dark:border-white/10 shrink-0">
+      <div className="p-3 border-t border-[var(--color-border)] shrink-0">
         {!sidebarCollapsed ? (
           <div className="mb-2 px-2">
-            <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+            <div className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
               {user?.name}
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            <div className="text-[11px] text-[var(--color-text-muted)] truncate">
               {user?.role} · {user?.email}
             </div>
           </div>
@@ -411,7 +414,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => void logout()}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition"
+          className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-xs font-semibold text-[var(--color-status-red)] bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] hover:brightness-110 transition-[filter] ${focusRing}`}
         >
           <LogOut className="w-4 h-4 shrink-0" />
           {!sidebarCollapsed ? <span>{tr("Lock Session", "قفل الجلسة")}</span> : null}
@@ -422,10 +425,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AdminShellContext.Provider value={ctxValue}>
-      <div className="min-h-screen bg-slate-50 dark:bg-[#050608] text-slate-900 dark:text-slate-100 flex">
+      <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text-primary)] flex">
         {/* Desktop Sidebar */}
         <aside
-          className={`hidden lg:flex flex-col border-e border-slate-200 dark:border-white/10 bg-white dark:bg-[#090B10] sticky top-0 h-screen transition-all duration-200 shrink-0 ${
+          className={`hidden lg:flex flex-col border-e border-[var(--color-border)] bg-[var(--color-surface)] sticky top-0 h-screen transition-all duration-200 shrink-0 ${
             sidebarCollapsed ? "w-16" : "w-64"
           }`}
         >
@@ -436,10 +439,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {mobileMenuOpen ? (
           <div className="fixed inset-0 z-50 lg:hidden flex">
             <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm"
               onClick={() => setMobileMenuOpen(false)}
             />
-            <aside className="relative z-10 w-72 max-w-[85vw] bg-white dark:bg-[#090B10] h-full shadow-2xl">
+            <aside className="relative z-10 w-72 max-w-[85vw] bg-[var(--color-surface)] border-e border-[var(--color-border)] h-full shadow-[var(--shadow-pop)]">
               {renderSidebarContent()}
             </aside>
           </div>
@@ -447,12 +450,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         {/* Main Workspace */}
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-16 sticky top-0 z-30 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#090B10]/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
+          <header className="h-16 sticky top-0 z-30 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-canvas)_90%,transparent)] backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"
+                className={`lg:hidden p-2 rounded-md text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] transition-colors ${focusRing}`}
                 aria-label="Open menu"
               >
                 <Menu className="w-5 h-5" />
@@ -461,13 +464,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs text-slate-500 dark:text-slate-400 hover:border-blue-500/40 w-44 sm:w-72 text-start transition"
+                className={`flex items-center gap-2.5 px-3 py-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-xs text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-secondary)] w-44 sm:w-72 text-start transition-colors ${focusRing}`}
               >
                 <Search className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate flex-1">
                   {tr("Search merchants, orders, tickets...", "بحث عن تجار، طلبات، تذاكر...")}
                 </span>
-                <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-white/10 text-[10px] font-mono">
+                <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded kbd">
                   <Command className="w-2.5 h-2.5" />K
                 </kbd>
               </button>
@@ -476,7 +479,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2">
               <Link
                 href="/admin/system"
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10"
+                className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] transition-colors ${focusRing}`}
               >
                 <Settings className="w-3.5 h-3.5" />
                 {tr("Settings", "الإعدادات")}
@@ -484,7 +487,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={toggleLocale}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10"
+                className={`px-2.5 py-1.5 rounded-md border border-[var(--color-border)] text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] transition-colors ${focusRing}`}
               >
                 {locale === "ar" ? "EN" : "العربية"}
               </button>
@@ -499,10 +502,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         {/* Global Command / Search Palette */}
         {searchOpen ? (
-          <div className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] bg-black/60 backdrop-blur-sm p-4">
-            <div className="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0D1017] shadow-2xl overflow-hidden">
-              <div className="flex items-center gap-2.5 px-4 py-3 border-b border-slate-200 dark:border-white/10">
-                <Search className="w-4 h-4 text-slate-400 shrink-0" />
+          <div
+            className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] bg-[var(--color-overlay-wash)] backdrop-blur-sm p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSearchOpen(false);
+            }}
+          >
+            <div className="w-full max-w-xl rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-pop)] overflow-hidden">
+              <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--color-border)]">
+                <Search className="w-4 h-4 text-[var(--color-text-muted)] shrink-0" />
                 <input
                   autoFocus
                   type="text"
@@ -512,31 +520,31 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     "Search merchants, users, orders, payments, products, tickets...",
                     "ابحث في التجار، المستخدمين، الطلبات، المدفوعات، المنتجات، التذاكر...",
                   )}
-                  className="flex-1 bg-transparent text-sm text-slate-900 dark:text-white focus:outline-none"
+                  className="flex-1 bg-transparent text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  className={`p-1 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors ${focusRing}`}
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="max-h-96 overflow-y-auto p-2">
                 {searchLoading ? (
-                  <p className="text-xs text-slate-400 text-center py-8">
+                  <p className="text-xs text-[var(--color-text-muted)] text-center py-8">
                     {tr("Searching across authorized scopes...", "جاري البحث ضمن الصلاحيات المصرح بها...")}
                   </p>
                 ) : searchQuery.trim().length < 2 ? (
-                  <p className="text-xs text-slate-400 text-center py-8">
+                  <p className="text-xs text-[var(--color-text-muted)] text-center py-8">
                     {tr("Type at least 2 characters to search.", "اكتب حرفين على الأقل للبحث.")}
                   </p>
                 ) : searchResults.length === 0 ? (
-                  <p className="text-xs text-slate-400 text-center py-8">
+                  <p className="text-xs text-[var(--color-text-muted)] text-center py-8">
                     {tr("No matching records found.", "لا توجد نتائج مطابقة.")}
                   </p>
                 ) : (
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     {searchResults.map((item) => (
                       <button
                         key={`${item.type}-${item.id}`}
@@ -546,17 +554,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                           setSearchQuery("");
                           router.push(item.href);
                         }}
-                        className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-start transition"
+                        className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-md hover:bg-[var(--color-surface-hover)] text-start transition-colors ${focusRing}`}
                       >
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                          <div className="text-sm font-semibold text-[var(--color-text-primary)] truncate">
                             {item.title}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-xs text-[var(--color-text-muted)] truncate">
                             {item.subtitle}
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-bold shrink-0">
+                        <span className="px-2 py-0.5 rounded bg-[var(--color-status-blue-bg)] text-[var(--color-status-blue)] text-[10px] font-semibold uppercase tracking-[0.05em] shrink-0">
                           {item.type}
                         </span>
                       </button>

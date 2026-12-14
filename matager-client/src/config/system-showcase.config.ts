@@ -1,4 +1,4 @@
-/**
+﻿/**
  * System Showcase Gallery Configuration
  *
  * Configures the 2 opposite horizontal infinite scrolling tracks of images:
@@ -23,8 +23,8 @@ export interface ShowcaseSlot {
 export const SHOWCASE_ROW_1_SCREENS: ShowcaseSlot[] = [
   {
     id: "screen_storefront",
-    titleEn: "Consumer Omnichannel Storefront",
-    titleAr: "واجهة متجر العملاء الموحدة",
+    titleEn: "Customer Storefront",
+    titleAr: "واجهة المتجر الإلكتروني",
     categoryEn: "Storefront View",
     categoryAr: "واجهة المتجر",
     tag: "STOREFRONT",
@@ -33,9 +33,9 @@ export const SHOWCASE_ROW_1_SCREENS: ShowcaseSlot[] = [
   },
   {
     id: "screen_dashboard",
-    titleEn: "Store Owner Command Dashboard",
-    titleAr: "لوحة تحكم وقيادة التاجر",
-    categoryEn: "Telemetry & Operations",
+    titleEn: "Merchant Workspace",
+    titleAr: "مساحة عمل التاجر",
+    categoryEn: "Products, orders & reports",
     categoryAr: "إدارة العمليات",
     tag: "DASHBOARD",
     src: null,
@@ -43,9 +43,9 @@ export const SHOWCASE_ROW_1_SCREENS: ShowcaseSlot[] = [
   },
   {
     id: "screen_pos",
-    titleEn: "POS Cashier Terminal & Barcode Scanner",
-    titleAr: "نظام كاشير نقاط البيع ومسح الباركود",
-    categoryEn: "Countertop Hardware",
+    titleEn: "Point of Sale",
+    titleAr: "نقطة البيع",
+    categoryEn: "Cashier workspace",
     categoryAr: "شاشة الكاشير",
     tag: "POS_TERMINAL",
     src: null,
@@ -53,8 +53,8 @@ export const SHOWCASE_ROW_1_SCREENS: ShowcaseSlot[] = [
   },
   {
     id: "screen_inventory",
-    titleEn: "Live Multi-Branch Inventory Matrix",
-    titleAr: "مصفوفة تتبع المخزون اللحظية متعددة الفروع",
+    titleEn: "Inventory Management",
+    titleAr: "إدارة المخزون",
     categoryEn: "Inventory Logistics",
     categoryAr: "إدارة المخزون",
     tag: "INVENTORY",
@@ -64,7 +64,7 @@ export const SHOWCASE_ROW_1_SCREENS: ShowcaseSlot[] = [
   {
     id: "screen_wholesaler",
     titleEn: "B2B Wholesaler Supply & Catalog Hub",
-    titleAr: "شبكة وكتالوج توريد الجملة والمصانع",
+    titleAr: "سوق الجملة",
     categoryEn: "B2B Wholesale",
     categoryAr: "شبكة الجملة",
     tag: "WHOLESALE",
@@ -73,9 +73,9 @@ export const SHOWCASE_ROW_1_SCREENS: ShowcaseSlot[] = [
   },
   {
     id: "screen_ledger",
-    titleEn: "Financial Ledger & Multi-Rail Settlements",
-    titleAr: "دفتر القيود المالية والتسويات اللحظية",
-    categoryEn: "Financial Engine",
+    titleEn: "Financial Operations",
+    titleAr: "العمليات المالية",
+    categoryEn: "Finance & settlements",
     categoryAr: "الدفتر المالي",
     tag: "FINANCIAL",
     src: null,
@@ -86,8 +86,8 @@ export const SHOWCASE_ROW_1_SCREENS: ShowcaseSlot[] = [
 export const SHOWCASE_ROW_2_MODALS: ShowcaseSlot[] = [
   {
     id: "modal_auth",
-    titleEn: "Unified Identity & Role Portal",
-    titleAr: "بوابة تسجيل الدخول والمصادقة الموحدة",
+    titleEn: "Sign in and account access",
+    titleAr: "تسجيل الدخول والوصول إلى الحساب",
     categoryEn: "Access Modal",
     categoryAr: "نافذة الدخول",
     tag: "AUTH_MODAL",
@@ -96,8 +96,8 @@ export const SHOWCASE_ROW_2_MODALS: ShowcaseSlot[] = [
   },
   {
     id: "modal_wholesale_inquiry",
-    titleEn: "Wholesale Trade Inquiry & Rate Limiting",
-    titleAr: "نافذة طلب توريد تجارة الجملة والمصانع",
+    titleEn: "Wholesale Inquiry",
+    titleAr: "طلب معلومات البيع بالجملة",
     categoryEn: "B2B Inquiry Modal",
     categoryAr: "طلب توريد",
     tag: "INQUIRY_MODAL",
@@ -107,7 +107,7 @@ export const SHOWCASE_ROW_2_MODALS: ShowcaseSlot[] = [
   {
     id: "modal_plan_calculator",
     titleEn: "5-Stop Interactive Volume Calculator",
-    titleAr: "حاسبة الباقات التفاعلية المتدرجة",
+    titleAr: "حاسبة الاشتراك",
     categoryEn: "Pricing Configurator",
     categoryAr: "حاسبة الأسعار",
     tag: "CALCULATOR",
@@ -116,8 +116,8 @@ export const SHOWCASE_ROW_2_MODALS: ShowcaseSlot[] = [
   },
   {
     id: "modal_pos_payment",
-    titleEn: "POS Quick-Cash & Mada Split Payment",
-    titleAr: "نافذة الدفع السريع والتقسيم في الكاشير",
+    titleEn: "POS Payment",
+    titleAr: "الدفع في نقطة البيع",
     categoryEn: "Cashier Payment Modal",
     categoryAr: "نافذة الدفع",
     tag: "PAYMENT_MODAL",
@@ -127,7 +127,7 @@ export const SHOWCASE_ROW_2_MODALS: ShowcaseSlot[] = [
   {
     id: "modal_download_app",
     titleEn: "Cross-Platform QR Code & App Download",
-    titleAr: "نافذة رمز الاستجابة السريعة وتحميل التطبيق",
+    titleAr: "تحميل التطبيق",
     categoryEn: "Download Dialog",
     categoryAr: "تحميل التطبيق",
     tag: "APP_DOWNLOAD",
@@ -137,7 +137,7 @@ export const SHOWCASE_ROW_2_MODALS: ShowcaseSlot[] = [
   {
     id: "modal_product_variants",
     titleEn: "SKU Variant Matrix & Attribute Select",
-    titleAr: "محدد الخيارات والخصائص المتعددة للمنتج",
+    titleAr: "خيارات المنتج",
     categoryEn: "Select Controls",
     categoryAr: "خيارات المنتج",
     tag: "VARIANT_SELECT",
@@ -145,4 +145,6 @@ export const SHOWCASE_ROW_2_MODALS: ShowcaseSlot[] = [
     aspectRatio: "16 / 10",
   },
 ];
+
+
 

@@ -44,16 +44,16 @@ export const Panel: React.FC<PanelProps> = ({
   const titleBlock = (
     <>
       {icon && (
-        <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 flex items-center justify-center bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)]">
-          <i className={`bi ${icon} text-sm sm:text-base`} aria-hidden="true" />
+        <span className="w-7 h-7 rounded-md shrink-0 flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
+          <i className={`bi ${icon} text-[12px]`} aria-hidden="true" />
         </span>
       )}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 min-w-0">
-          <span className="text-sm sm:text-base font-bold font-heading text-[var(--color-text-primary)] truncate">
+          <span className="text-[13px] font-semibold font-heading text-[var(--color-text-primary)] tracking-[-0.012em] truncate">
             {title}
           </span>
-
+          {badge}
           {meta}
         </span>
         {subtitle && (
@@ -74,7 +74,7 @@ export const Panel: React.FC<PanelProps> = ({
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls={bodyId}
-            className={`flex-1 min-w-0 flex items-center gap-2.5 text-start rounded-lg ${focusRing}`}
+            className={`flex-1 min-w-0 flex items-center gap-2.5 text-start rounded-md py-0.5 ${focusRing}`}
           >
             {titleBlock}
           </button>
@@ -91,11 +91,11 @@ export const Panel: React.FC<PanelProps> = ({
             aria-label={toggleLabel || "Toggle"}
             aria-expanded={open}
             aria-controls={bodyId}
-            className={`shrink-0 h-8 px-2 rounded-lg flex items-center gap-1.5 text-[11px] font-bold text-[var(--color-text-secondary)] ${focusRing}`}
+            className={`shrink-0 h-7 px-1.5 rounded-md flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors ${focusRing}`}
           >
             {toggleLabel && <span className="hidden sm:inline">{toggleLabel}</span>}
             <i
-              className={`bi bi-chevron-down text-[11px] transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+              className={`bi bi-chevron-down text-[10px] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
               aria-hidden="true"
             />
           </button>
@@ -130,7 +130,7 @@ export function PanelTabs<T extends string>({ tabs, active, onChange, className 
   return (
     <div
       role="tablist"
-      className={`flex gap-1 overflow-x-auto px-2 sm:px-3 border-b ${divider} ${scrollNone} ${className}`}
+      className={`flex gap-0.5 overflow-x-auto px-2 sm:px-3 border-b ${divider} ${scrollNone} ${className}`}
     >
       {tabs.map((tab) => {
         const isActive = tab.id === active;
@@ -141,18 +141,18 @@ export function PanelTabs<T extends string>({ tabs, active, onChange, className 
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`relative shrink-0 px-3 py-2.5 flex items-center gap-1.5 text-xs font-bold font-ui transition-colors rounded-t-lg ${focusRing} ${isActive ? "text-[var(--color-primary-light)]" : "text-[var(--color-text-muted)]"
+            className={`relative shrink-0 px-3 py-2.5 flex items-center gap-1.5 text-[11.5px] font-semibold font-ui transition-colors rounded-t-md ${focusRing} ${isActive ? "text-[var(--color-text-primary)]" : "text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]"
               }`}
           >
-            {tab.icon && <i className={`bi ${tab.icon} text-[13px]`} aria-hidden="true" />}
+            {tab.icon && <i className={`bi ${tab.icon} text-[12px]`} aria-hidden="true" />}
             <span>{tab.label}</span>
             {tab.badge !== undefined && tab.badge !== null && (
-              <span className="text-[9px] px-1.5 rounded-full bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
+              <span className="text-[9px] px-1.5 py-px rounded-full bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)] tabular-nums">
                 {tab.badge}
               </span>
             )}
             <span
-              className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[var(--color-primary-light)] origin-center transition-transform duration-200 ${isActive ? "scale-x-100" : "scale-x-0"
+              className={`absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[var(--color-primary-light)] origin-center transition-transform duration-200 ${isActive ? "scale-x-100" : "scale-x-0"
                 }`}
             />
           </button>

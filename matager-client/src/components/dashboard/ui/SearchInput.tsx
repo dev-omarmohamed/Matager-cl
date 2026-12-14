@@ -11,7 +11,7 @@ export const SearchInput: React.FC<{
 }> = ({ value, onChange, placeholder, className = "" }) => (
   <div className={`relative ${className}`}>
     <i
-      className="bi bi-search absolute start-3 top-1/2 -translate-y-1/2 text-xs text-[var(--color-text-muted)] pointer-events-none"
+      className="bi bi-search absolute start-3 top-1/2 -translate-y-1/2 text-[11px] text-[var(--color-text-muted)] pointer-events-none"
       aria-hidden="true"
     />
     <input

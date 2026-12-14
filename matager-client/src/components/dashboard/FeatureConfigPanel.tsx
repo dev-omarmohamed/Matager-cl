@@ -428,7 +428,7 @@ export const FeatureConfigPanel: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-xs text-[var(--color-text-muted)]">
+      <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-xs text-[var(--color-text-muted)]">
         <i className="bi bi-shield-lock text-2xl block mb-2 text-[var(--color-primary-light)] animate-pulse" />
         {tr("Loading Feature Configuration & Access Matrix...", "جاري تحميل إعدادات الميزات ومصفوفة الصلاحيات...")}
       </div>
@@ -437,7 +437,7 @@ export const FeatureConfigPanel: React.FC = () => {
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] p-6 text-center space-y-3">
+      <div className="rounded-[var(--radius-cards)] border border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] p-6 text-center space-y-3">
         <p className="text-sm font-bold text-[var(--color-status-red)]">{error}</p>
         <button type="button" onClick={() => void loadConfig()} className={btnGhost}>
           <i className="bi bi-arrow-clockwise" />
@@ -473,7 +473,7 @@ export const FeatureConfigPanel: React.FC = () => {
       )}
 
       {/* Executive Header */}
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5 shadow-sm space-y-4">
+      <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <span className="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center bg-[var(--color-status-blue-bg)] border border-[var(--color-status-blue-border)] text-[var(--color-primary-light)]">
@@ -617,7 +617,7 @@ export const FeatureConfigPanel: React.FC = () => {
       </div>
 
       {/* Surface Selector + Search Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5">
         <div className="flex items-center gap-1.5 flex-wrap">
           {SURFACE_META.map((surf) => {
             const active = activeSurface === surf.id;
@@ -684,7 +684,7 @@ export const FeatureConfigPanel: React.FC = () => {
           {groupedFeatures.map((grp) => (
             <div
               key={grp.group}
-              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
+              className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
             >
               <div className="px-4 py-3 bg-[var(--color-surface-elevated)] border-b border-[var(--color-border-subtle)] flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">
@@ -705,7 +705,7 @@ export const FeatureConfigPanel: React.FC = () => {
                     <div
                       key={feat.key}
                       className={`flex items-center justify-between gap-4 px-4 py-3.5 transition-colors ${
-                        feat.parentKey ? "ps-8 bg-[var(--color-surface)]/60" : ""
+                        feat.parentKey ? "ps-8 bg-[color-mix(in_srgb,var(--color-surface)_60%,transparent)]" : ""
                       } ${parentDisabled ? "opacity-55" : ""}`}
                     >
                       <div className="min-w-0 flex-1">
@@ -747,7 +747,7 @@ export const FeatureConfigPanel: React.FC = () => {
       {mode === "roles" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Role Selector Rail */}
-          <div className="lg:col-span-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 space-y-1.5 h-fit">
+          <div className="lg:col-span-4 rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 space-y-1.5 h-fit">
             <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
               {tr("Select Role to Configure", "اختر الدور الوظيفي")}
             </p>
@@ -766,7 +766,7 @@ export const FeatureConfigPanel: React.FC = () => {
                   className={`w-full text-start p-3 rounded-xl border transition-all ${focusRing} ${
                     active
                       ? "bg-[var(--color-status-blue-bg)] border-[var(--color-status-blue-border)]"
-                      : "bg-[var(--color-surface-elevated)]/60 border-[var(--color-border-subtle)] hover:border-[var(--color-border)]"
+                      : "bg-[color-mix(in_srgb,var(--color-surface-elevated)_60%,transparent)] border-[var(--color-border-subtle)] hover:border-[var(--color-border)]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -787,7 +787,7 @@ export const FeatureConfigPanel: React.FC = () => {
 
           {/* Selected Role Permissions */}
           <div className="lg:col-span-8 space-y-4">
-            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
                   {isAr
@@ -822,7 +822,7 @@ export const FeatureConfigPanel: React.FC = () => {
             {groupedFeatures.map((grp) => (
               <div
                 key={grp.group}
-                className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
+                className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
               >
                 <div className="px-4 py-2.5 bg-[var(--color-surface-elevated)] border-b border-[var(--color-border-subtle)]">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">
@@ -876,7 +876,7 @@ export const FeatureConfigPanel: React.FC = () => {
       {mode === "users" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Team Member Rail */}
-          <div className="lg:col-span-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 space-y-1.5 h-fit">
+          <div className="lg:col-span-4 rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 space-y-1.5 h-fit">
             <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
               {tr("Select Team Member", "اختر الموظف")} ({employees.length})
             </p>
@@ -900,11 +900,11 @@ export const FeatureConfigPanel: React.FC = () => {
                     className={`w-full text-start p-3 rounded-xl border transition-all ${focusRing} ${
                       active
                         ? "bg-[var(--color-status-blue-bg)] border-[var(--color-status-blue-border)]"
-                        : "bg-[var(--color-surface-elevated)]/60 border-[var(--color-border-subtle)] hover:border-[var(--color-border)]"
+                        : "bg-[color-mix(in_srgb,var(--color-surface-elevated)_60%,transparent)] border-[var(--color-border-subtle)] hover:border-[var(--color-border)]"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold bg-[var(--color-primary-light)]/15 text-[var(--color-primary-light)]">
+                      <span className="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)]">
                         {emp.initials}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -933,7 +933,7 @@ export const FeatureConfigPanel: React.FC = () => {
           <div className="lg:col-span-8 space-y-4">
             {selectedEmployee ? (
               <>
-                <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
                       {selectedEmployee.name}
@@ -963,7 +963,7 @@ export const FeatureConfigPanel: React.FC = () => {
                 {groupedFeatures.map((grp) => (
                   <div
                     key={grp.group}
-                    className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
+                    className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden"
                   >
                     <div className="px-4 py-2.5 bg-[var(--color-surface-elevated)] border-b border-[var(--color-border-subtle)]">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">
@@ -1047,7 +1047,7 @@ export const FeatureConfigPanel: React.FC = () => {
                 ))}
               </>
             ) : (
-              <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-xs text-[var(--color-text-muted)]">
+              <div className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-xs text-[var(--color-text-muted)]">
                 {tr(
                   "Select a team member from the left panel to customize their individual section permissions.",
                   "اختر موظفاً من القائمة لتخصيص صلاحيات الأقسام الفردية الخاصة به.",
@@ -1060,7 +1060,7 @@ export const FeatureConfigPanel: React.FC = () => {
 
       {/* Sticky Unsaved Changes Bar */}
       {dirty && (
-        <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-[var(--color-primary-light)] bg-[var(--color-surface)] shadow-xl">
+        <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[var(--radius-cards)] border border-[var(--color-primary-light)] bg-[var(--color-surface)] shadow-xl">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-primary)]">
             <span className="w-2 h-2 rounded-full bg-[var(--color-status-amber)] animate-pulse" />
             <span>

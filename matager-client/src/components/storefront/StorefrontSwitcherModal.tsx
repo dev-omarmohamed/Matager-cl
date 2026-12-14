@@ -39,41 +39,32 @@ export function StorefrontSwitcherModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div onClick={onClose} className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
-      <div
-        className={`relative z-10 w-full max-w-lg max-h-[80vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden ${
-          isDark
-            ? "bg-[#090b10] border-white/[0.1] text-white"
-            : "bg-white border-slate-200 text-slate-900"
-        }`}
-      >
-        <div
-          className={`px-5 py-4 border-b flex items-center justify-between ${
-            isDark ? "border-white/[0.08]" : "border-slate-200"
-          }`}
-        >
+      <div onClick={onClose} className="absolute inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm" />
+      <div className="relative z-10 w-full max-w-lg max-h-[80vh] flex flex-col rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-pop)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--color-border)] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Store className="w-4 h-4 text-[#0083FE]" />
-            <h2 className="text-sm font-black">{isAr ? "تصفح المتاجر" : "Browse Stores"}</h2>
+            <Store className="w-4 h-4 text-[var(--store-accent,var(--color-primary-light))]" />
+            <h2 className="font-heading text-sm font-semibold">{isAr ? "تصفح المتاجر" : "Browse Stores"}</h2>
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-xl hover:bg-white/[0.08]">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isAr ? "إغلاق" : "Close"}
+            className="p-1.5 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 border-b border-white/[0.06]">
+        <div className="p-4 border-b border-[var(--color-border-subtle)]">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-45" />
+            <Search className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={isAr ? "ابحث عن متجر..." : "Search stores..."}
-              className={`w-full h-9 pl-9 pr-3 rounded-xl text-xs border focus:outline-none focus:border-[#0083FE] ${
-                isDark
-                  ? "bg-white/[0.04] border-white/[0.1] text-white"
-                  : "bg-slate-100 border-slate-200 text-slate-900"
-              }`}
+              className="field h-9 ps-9 pe-3"
             />
           </div>
         </div>
@@ -89,16 +80,14 @@ export function StorefrontSwitcherModal({
                   onSelectStore(s.id);
                   onClose();
                 }}
-                className={`w-full p-3 rounded-2xl border flex items-center justify-between gap-3 text-start transition-all ${
+                className={`w-full p-3 rounded-[var(--radius-cards)] border flex items-center justify-between gap-3 text-start transition-colors ${
                   isCurrent
-                    ? "bg-[#0083FE]/15 border-[#0083FE]"
-                    : isDark
-                      ? "bg-white/[0.03] border-white/[0.08] hover:bg-white/[0.06]"
-                      : "bg-slate-50 border-slate-200 hover:bg-slate-100"
+                    ? "bg-[color-mix(in_srgb,var(--store-accent,var(--color-primary))_12%,transparent)] border-[var(--store-accent,var(--color-primary-light))]"
+                    : "bg-[var(--color-surface-elevated)] border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0052FF] to-[#0083FE] text-white flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)] text-white flex items-center justify-center shrink-0 overflow-hidden">
                     {s.logoUrl ? (
                       <img src={s.logoUrl} alt={s.name} className="w-full h-full object-cover" />
                     ) : (
@@ -112,7 +101,7 @@ export function StorefrontSwitcherModal({
                     </p>
                   </div>
                 </div>
-                {isCurrent && <CheckCircle2 className="w-4 h-4 text-[#0083FE] shrink-0" />}
+                {isCurrent && <CheckCircle2 className="w-4 h-4 text-[var(--store-accent,#2f5bff)] shrink-0" />}
               </button>
             );
           })}

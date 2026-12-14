@@ -13,9 +13,11 @@ import { AuthProvider } from "@/context/AuthContext";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 
 export const metadata: Metadata = {
-  title: `${SITE_CONFIG.name} — Omnichannel Commerce Platform`,
+  metadataBase: new URL((process.env.NEXT_PUBLIC_APP_URL || "https://matager.eg").replace(/\/$/, "")),
+  title: `${SITE_CONFIG.name} — Commerce operations for your business`,
   description:
-    "Unified commerce infrastructure for merchants, retail chains, and B2B wholesalers. Storefronts, POS terminals, instant payments, inventory, and real-time financial operations in one workspace.",
+    "Manage products, inventory, orders and customers, with separate workspaces for point of sale, online storefronts and wholesale commerce.",
+  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/icon.svg?v=2", type: "image/svg+xml" },
@@ -26,12 +28,17 @@ export const metadata: Metadata = {
     apple: "/favicon.png?v=2",
   },
   openGraph: {
-    title: `${SITE_CONFIG.name} — Omnichannel Commerce Platform`,
+    title: `${SITE_CONFIG.name} — Commerce operations for your business`,
     description:
-      "Unified commerce infrastructure for merchants, retail chains, and B2B wholesalers.",
+      "Manage products, inventory, orders and customers, with separate workspaces for point of sale, online storefronts and wholesale commerce.",
     siteName: SITE_CONFIG.name,
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_CONFIG.name} — Commerce operations for your business`,
+    description: "Products, inventory, orders and customer commerce in one connected platform.",
   },
 };
 
@@ -40,7 +47,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: "black",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0a100f" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f3ee" },
+  ],
 };
 
 /**
@@ -76,7 +86,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
         />
         <script
           id="no-flash-script"

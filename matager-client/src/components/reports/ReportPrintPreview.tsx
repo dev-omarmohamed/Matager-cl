@@ -22,7 +22,7 @@ export const ReportPrintPreview: React.FC<{
         : "All Time";
 
   return (
-    <div className="w-full overflow-auto rounded-xl bg-slate-900/10 dark:bg-black/40 p-4 sm:p-6 border border-[var(--color-border-subtle)]">
+    <div className="w-full overflow-auto rounded-xl bg-[var(--color-surface-elevated)] dark:bg-black/40 p-4 sm:p-6 border border-[var(--color-border-subtle)]">
       <div
         dir={isAr ? "rtl" : "ltr"}
         style={{
@@ -30,16 +30,16 @@ export const ReportPrintPreview: React.FC<{
           transformOrigin: isAr ? "top right" : "top left",
           width: report.orientation === "landscape" ? "980px" : "740px",
         }}
-        className="mx-auto bg-white text-slate-900 rounded-lg shadow-2xl border border-slate-200 p-6 sm:p-8 transition-transform duration-150"
+        className="mx-auto bg-white text-[var(--color-text-primary)] rounded-lg shadow-2xl border border-[var(--color-border)] p-6 sm:p-8 transition-transform duration-150"
       >
         {/* Brand Header */}
-        <div className="rounded-xl bg-slate-900 text-white p-5 flex flex-wrap items-start justify-between gap-4">
+        <div className="rounded-xl bg-[var(--color-surface-elevated)] text-white p-5 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h2 className="text-lg font-extrabold tracking-tight">{report.store.name}</h2>
-            <p className="text-sm font-semibold text-slate-200 mt-0.5">{title}</p>
-            <p className="text-[11px] text-slate-400 mt-1">{subtitle}</p>
+            <p className="text-sm font-semibold text-[var(--color-text-dim)] mt-0.5">{title}</p>
+            <p className="text-[11px] text-[var(--color-text-muted)] mt-1">{subtitle}</p>
           </div>
-          <div className={`text-[11px] text-slate-300 space-y-0.5 ${isAr ? "text-left" : "text-right"}`}>
+          <div className={`text-[11px] text-[var(--color-text-dim)] space-y-0.5 ${isAr ? "text-left" : "text-right"}`}>
             <p className="font-mono font-bold text-white text-xs">{report.reportRef}</p>
             <p>
               {isAr ? "تاريخ الإصدار:" : "Generated:"}{" "}
@@ -51,24 +51,24 @@ export const ReportPrintPreview: React.FC<{
         </div>
 
         {/* Metadata Strip */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2.5 rounded-lg bg-[var(--color-canvas)] border border-[var(--color-border)] text-[11px] text-[var(--color-text-secondary)]">
           <span>
-            <strong className="text-slate-900">{isAr ? "الفترة:" : "Period:"}</strong> {rangeText}
+            <strong className="text-[var(--color-text-primary)]">{isAr ? "الفترة:" : "Period:"}</strong> {rangeText}
           </span>
           <span>
-            <strong className="text-slate-900">{isAr ? "العملة:" : "Currency:"}</strong>{" "}
+            <strong className="text-[var(--color-text-primary)]">{isAr ? "العملة:" : "Currency:"}</strong>{" "}
             {report.store.currency}
           </span>
           <span>
-            <strong className="text-slate-900">{isAr ? "القناة:" : "Channel:"}</strong>{" "}
+            <strong className="text-[var(--color-text-primary)]">{isAr ? "القناة:" : "Channel:"}</strong>{" "}
             {report.filtersApplied.channel}
           </span>
           <span>
-            <strong className="text-slate-900">{isAr ? "السجلات:" : "Records:"}</strong>{" "}
+            <strong className="text-[var(--color-text-primary)]">{isAr ? "السجلات:" : "Records:"}</strong>{" "}
             {report.rowCount}
           </span>
           <span>
-            <strong className="text-slate-900">{isAr ? "التخطيط:" : "Layout:"}</strong>{" "}
+            <strong className="text-[var(--color-text-primary)]">{isAr ? "التخطيط:" : "Layout:"}</strong>{" "}
             {report.paperSize} · {report.orientation}
           </span>
         </div>
@@ -85,18 +85,18 @@ export const ReportPrintPreview: React.FC<{
               );
               const accent =
                 card.tone === "positive"
-                  ? "border-emerald-200 bg-emerald-50/50"
+                  ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)]"
                   : card.tone === "warning"
-                    ? "border-amber-200 bg-amber-50/50"
+                    ? "border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)]"
                     : card.tone === "danger"
-                      ? "border-rose-200 bg-rose-50/50"
-                      : "border-slate-200 bg-slate-50";
+                      ? "border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)]"
+                      : "border-[var(--color-border)] bg-[var(--color-canvas)]";
               return (
                 <div key={card.key} className={`rounded-lg border p-3 ${accent}`}>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] truncate">
                     {isAr ? card.labelAr : card.label}
                   </p>
-                  <p className="text-sm font-extrabold text-slate-900 mt-1 truncate">
+                  <p className="text-sm font-extrabold text-[var(--color-text-primary)] mt-1 truncate">
                     {formatted}
                   </p>
                 </div>
@@ -106,10 +106,10 @@ export const ReportPrintPreview: React.FC<{
         )}
 
         {/* Data Table */}
-        <div className="mt-5 overflow-x-auto rounded-lg border border-slate-200">
+        <div className="mt-5 overflow-x-auto rounded-lg border border-[var(--color-border)]">
           <table className="w-full border-collapse text-[11px]">
             <thead>
-              <tr className="bg-slate-800 text-white">
+              <tr className="bg-[var(--color-surface-elevated)] text-white">
                 {report.columns.map((col) => (
                   <th
                     key={col.key}
@@ -126,12 +126,12 @@ export const ReportPrintPreview: React.FC<{
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-[var(--color-border)]">
               {report.rows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={report.columns.length}
-                    className="py-10 text-center text-slate-500 text-xs"
+                    className="py-10 text-center text-[var(--color-text-muted)] text-xs"
                   >
                     {isAr
                       ? "لا توجد بيانات مطابقة للفلاتر المختارة."
@@ -140,7 +140,7 @@ export const ReportPrintPreview: React.FC<{
                 </tr>
               ) : (
                 report.rows.map((row, idx) => (
-                  <tr key={idx} className={idx % 2 === 1 ? "bg-slate-50/80" : "bg-white"}>
+                  <tr key={idx} className={idx % 2 === 1 ? "bg-[var(--color-canvas)]" : "bg-white"}>
                     {report.columns.map((col) => {
                       const val = formatReportCell(
                         row[col.key],
@@ -160,7 +160,7 @@ export const ReportPrintPreview: React.FC<{
                           }`}
                         >
                           {col.format === "badge" ? (
-                            <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                            <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-surface-hover)] text-[var(--color-text-secondary)] border border-[var(--color-border)]">
                               {val}
                             </span>
                           ) : (
@@ -174,7 +174,7 @@ export const ReportPrintPreview: React.FC<{
               )}
 
               {report.totals && (
-                <tr className="bg-slate-200/80 font-extrabold text-slate-900 border-t-2 border-slate-400">
+                <tr className="bg-[var(--color-surface-active)] font-extrabold text-[var(--color-text-primary)] border-t-2 border-[var(--color-border-hover)]">
                   {report.columns.map((col, idx) => {
                     let txt = "";
                     if (idx === 0) txt = isAr ? "الإجمالي" : "TOTAL";
@@ -209,14 +209,14 @@ export const ReportPrintPreview: React.FC<{
 
         {/* Notes */}
         {report.notes && (
-          <div className="mt-4 p-3 rounded-lg bg-slate-50 border-s-4 border-blue-600 text-[11px] text-slate-700">
-            <strong className="text-slate-900">{isAr ? "ملاحظات:" : "Notes:"} </strong>
+          <div className="mt-4 p-3 rounded-lg bg-[var(--color-canvas)] border-s-4 border-[var(--color-primary-light)] text-[11px] text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">{isAr ? "ملاحظات:" : "Notes:"} </strong>
             {report.notes}
           </div>
         )}
 
         {/* Footer */}
-        <div className="mt-6 pt-3 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-400">
+        <div className="mt-6 pt-3 border-t border-[var(--color-border)] flex items-center justify-between text-[10px] text-[var(--color-text-muted)]">
           <span>{report.store.name} · Matager EG Reporting Engine</span>
           <span>{isAr ? "مستند رسمي داخلي" : "Confidential Merchant Document"}</span>
         </div>

@@ -45,7 +45,7 @@ export const CustomerTransition: React.FC<CustomerTransitionProps> = ({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.3 }}
-          className="text-sm font-medium text-slate-300 mb-6"
+          className="text-sm font-medium text-[var(--color-text-dim)] mb-6"
         >
           Connecting to storefront...
         </motion.p>
@@ -59,7 +59,7 @@ export const CustomerTransition: React.FC<CustomerTransitionProps> = ({
           </div>
 
           {/* Banner skeleton */}
-          <div className="h-24 w-full bg-gradient-to-r from-blue-950/40 via-sky-950/20 to-blue-950/40 rounded-lg animate-pulse flex items-center justify-center">
+          <div className="h-24 w-full bg-gradient-to-r from-[var(--color-primary)] via-[var(--color-primary)] to-[var(--color-primary)] rounded-lg animate-pulse flex items-center justify-center">
             <span className="text-xs text-brand-sky/60">
               MATAGER COMMERCE
             </span>
@@ -77,7 +77,7 @@ export const CustomerTransition: React.FC<CustomerTransitionProps> = ({
           <button
             onClick={onCancel}
             type="button"
-            className="mt-6 text-xs text-slate-500 hover:text-slate-300 transition-colors underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-brand-blue rounded"
+            className="mt-6 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-dim)] transition-colors underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-brand-blue rounded"
           >
             Stay on landing page
           </button>

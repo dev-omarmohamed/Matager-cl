@@ -185,7 +185,7 @@ export const WholesaleContactModal: React.FC<WholesaleContactModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="wholesale-contact-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--color-overlay-wash)] backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -193,14 +193,14 @@ export const WholesaleContactModal: React.FC<WholesaleContactModalProps> = ({
       <div
         ref={modalRef}
         dir={dir}
-        className="relative w-full max-w-[480px] rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-2xl transition-all"
+        className="relative w-full max-w-[480px] rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-pop)] transition-all"
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           aria-label={isAr ? "إغلاق" : "Close"}
-          className="absolute top-5 end-5 p-2 rounded-full text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="absolute top-5 end-5 p-2 rounded-md text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)]"
         >
           <X className="w-4 h-4" />
         </button>
@@ -208,7 +208,7 @@ export const WholesaleContactModal: React.FC<WholesaleContactModalProps> = ({
         {isSuccess ? (
           /* Success Confirmation View */
           <div className="py-6 text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto border border-emerald-500/20">
+            <div className="w-14 h-14 rounded-full bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] flex items-center justify-center mx-auto border border-[var(--color-status-green-border)]">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
@@ -301,11 +301,11 @@ export const WholesaleContactModal: React.FC<WholesaleContactModalProps> = ({
                     if (nameError) setNameError("");
                   }}
                   placeholder={isAr ? "مثال: محمود الشريف" : "e.g. Mahmoud El-Sherif"}
-                  className={`input-theme-gradient w-full px-3.5 py-2.5 rounded-[10px] text-sm ${nameError ? "border-red-500" : "border-[var(--color-border)]"
+                  className={`input-theme-gradient w-full px-3.5 py-2.5 rounded-[10px] text-sm ${nameError ? "border-[var(--color-status-red)]" : "border-[var(--color-border)]"
                     }`}
                 />
                 {nameError && (
-                  <p className="text-xs text-red-400 flex items-center gap-1 pt-0.5">
+                  <p className="text-xs text-[var(--color-status-red)] flex items-center gap-1 pt-0.5">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{nameError}</span>
                   </p>
@@ -352,11 +352,11 @@ export const WholesaleContactModal: React.FC<WholesaleContactModalProps> = ({
                     if (phoneError) setPhoneError("");
                   }}
                   placeholder={isAr ? "01XXXXXXXXX" : "+20 100 123 4567"}
-                  className={`input-theme-gradient w-full px-3.5 py-2.5 rounded-[10px] text-sm ${phoneError ? "border-red-500" : "border-[var(--color-border)]"
+                  className={`input-theme-gradient w-full px-3.5 py-2.5 rounded-[10px] text-sm ${phoneError ? "border-[var(--color-status-red)]" : "border-[var(--color-border)]"
                     }`}
                 />
                 {phoneError && (
-                  <p className="text-xs text-red-400 flex items-center gap-1 pt-0.5">
+                  <p className="text-xs text-[var(--color-status-red)] flex items-center gap-1 pt-0.5">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{phoneError}</span>
                   </p>
@@ -376,7 +376,7 @@ export const WholesaleContactModal: React.FC<WholesaleContactModalProps> = ({
                     id="ws-products-count"
                     value={expectedProducts}
                     onChange={(e) => setExpectedProducts(e.target.value)}
-                    className="input-theme-gradient w-full px-3.5 py-2.5 rounded-[10px] text-smbg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors cursor-pointer"
+                    className="input-theme-gradient w-full px-3.5 py-2.5 rounded-[10px] text-smbg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)] transition-colors cursor-pointer"
                   >
                     <option value="550 - 1,000 products">{isAr ? "550 - 1,000 منتج" : "550 - 1,000 products"}</option>
                     <option value="1,000 - 3,000 products">{isAr ? "1,000 - 3,000 منتج" : "1,000 - 3,000 products"}</option>
@@ -388,7 +388,7 @@ export const WholesaleContactModal: React.FC<WholesaleContactModalProps> = ({
 
               {/* Submit Error */}
               {submitError && (
-                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-400">
+                <div className="p-3 rounded-lg bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-xs text-[var(--color-status-red)]">
                   {submitError}
                 </div>
               )}
@@ -398,7 +398,7 @@ export const WholesaleContactModal: React.FC<WholesaleContactModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 rounded-full bg-[#0479E8] hover:bg-[#0083FE] text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="btn-primary-pill w-full py-2.5 text-sm"
                 >
                   {isSubmitting ? (
                     <>

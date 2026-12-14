@@ -101,7 +101,7 @@ export default function AdminCommercePage() {
             <button
               type="button"
               onClick={() => void adminApi.downloadCsv("/admin/reports/export/orders", "matager-orders.csv")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12] px-3.5 py-2 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold"
             >
               <Download className="w-3.5 h-3.5" />
               {tr("Export Orders CSV", "تصدير الطلبات")}
@@ -109,7 +109,7 @@ export default function AdminCommercePage() {
             <button
               type="button"
               onClick={() => void load()}
-              className="p-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12]"
+              className="p-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)]"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -118,7 +118,7 @@ export default function AdminCommercePage() {
       />
 
       {notice ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="mb-4 rounded-xl border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-4 py-3 text-xs font-semibold text-[var(--color-status-green)]">
           {notice}
         </div>
       ) : null}
@@ -140,8 +140,8 @@ export default function AdminCommercePage() {
             onClick={() => setTab(t.id as CommerceTab)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
               tab === t.id
-                ? "bg-blue-600 text-white"
-                : "bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10"
+                ? "bg-[var(--color-primary)] text-white"
+                : "bg-white dark:bg-[var(--color-surface)] border border-[var(--color-border)] dark:border-white/10"
             }`}
           >
             {tr(t.en, t.ar)}
@@ -158,7 +158,7 @@ export default function AdminCommercePage() {
             <select
               value={orderChannel}
               onChange={(e) => setOrderChannel(e.target.value)}
-              className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/30 px-3 py-1.5 text-xs font-semibold"
+              className="rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/30 px-3 py-1.5 text-xs font-semibold"
             >
               <option value="all">{tr("All Channels", "كل القنوات")}</option>
               <option value="POS">POS</option>
@@ -173,7 +173,7 @@ export default function AdminCommercePage() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-start">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500">
+                  <tr className="border-b border-[var(--color-border)] dark:border-white/10 text-[var(--color-text-muted)]">
                     <th className="py-3 pe-3 text-start">{tr("Order #", "رقم الطلب")}</th>
                     <th className="py-3 px-3 text-start">{tr("Channel", "القناة")}</th>
                     <th className="py-3 px-3 text-start">{tr("Store", "المتجر")}</th>
@@ -183,7 +183,7 @@ export default function AdminCommercePage() {
                     <th className="py-3 ps-3 text-start">{tr("Date", "التاريخ")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody className="divide-y divide-[var(--color-border-subtle)] dark:divide-white/5">
                   {orders.map((o) => (
                     <tr key={String(o.id)}>
                       <td className="py-3 pe-3 font-mono font-bold">{String(o.orderNumber || o.id)}</td>
@@ -192,7 +192,7 @@ export default function AdminCommercePage() {
                       <td className="py-3 px-3 text-end font-bold">{fmtMoney(Number(o.amount || 0), String(o.currency || "EGP"))}</td>
                       <td className="py-3 px-3"><StatusBadge status={String(o.status)} /></td>
                       <td className="py-3 px-3"><StatusBadge status={String(o.paymentStatus)} /></td>
-                      <td className="py-3 ps-3 text-slate-500">{fmtDate(String(o.createdAt || ""), true)}</td>
+                      <td className="py-3 ps-3 text-[var(--color-text-muted)]">{fmtDate(String(o.createdAt || ""), true)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -224,10 +224,10 @@ export default function AdminCommercePage() {
             ) : (
               <div className="space-y-2 text-xs">
                 {catalog.items.map((p) => (
-                  <div key={String(p.id)} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                  <div key={String(p.id)} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                     <div>
-                      <div className="font-bold">{String(p.name)} <span className="text-slate-400 font-normal">({String(p.storeName)})</span></div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="font-bold">{String(p.name)} <span className="text-[var(--color-text-muted)] font-normal">({String(p.storeName)})</span></div>
+                      <div className="text-[11px] text-[var(--color-text-muted)]">
                         SKU: {String(p.sku || "—")} · {fmtMoney(Number(p.price || 0))}
                         {Array.isArray(p.integrityIssues) && p.integrityIssues.length > 0
                           ? ` · Issues: ${(p.integrityIssues as string[]).join(", ")}`
@@ -245,7 +245,7 @@ export default function AdminCommercePage() {
                           });
                           await load();
                         }}
-                        className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/10 font-semibold hover:bg-slate-100 dark:hover:bg-white/10"
+                        className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] dark:border-white/10 font-semibold hover:bg-[var(--color-surface-hover)] dark:hover:bg-white/10"
                       >
                         {p.moderationStatus === "SUSPENDED" ? tr("Approve", "اعتماد") : tr("Suspend", "إيقاف")}
                       </button>
@@ -267,10 +267,10 @@ export default function AdminCommercePage() {
           <AdminCard title={tr("Read-Only Inventory Health (Direct Stock Mutation Disabled)", "مراقبة المخزون (للقراءة فقط لحماية دقة الجرد)")}>
             <div className="space-y-2 text-xs">
               {inventory.items.slice(0, 30).map((item) => (
-                <div key={String(item.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(item.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{String(item.name)}</div>
-                    <div className="text-[11px] text-slate-400">{String(item.storeName)} · SKU {String(item.sku || "—")}</div>
+                    <div className="text-[11px] text-[var(--color-text-muted)]">{String(item.storeName)} · SKU {String(item.sku || "—")}</div>
                   </div>
                   <StatusBadge status={Number(item.stockQty) <= 0 ? "CRITICAL" : Number(item.stockQty) <= Number(item.lowStockThreshold || 5) ? "NEEDS_ATTENTION" : "HEALTHY"} />
                 </div>
@@ -289,10 +289,10 @@ export default function AdminCommercePage() {
           <AdminCard title={tr("POS Terminals Directory", "دليل أجهزة نقاط البيع")}>
             <div className="space-y-2 text-xs">
               {posData.terminals.slice(0, 30).map((t) => (
-                <div key={String(t.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(t.id)} className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{String(t.name)} · {String(t.storeName)}</div>
-                    <div className="text-[11px] text-slate-400">{String(t.branchName || "—")} · {String(t.deviceSerial || "")}</div>
+                    <div className="text-[11px] text-[var(--color-text-muted)]">{String(t.branchName || "—")} · {String(t.deviceSerial || "")}</div>
                   </div>
                   <StatusBadge status={String(t.status || "ACTIVE")} />
                 </div>
@@ -311,10 +311,10 @@ export default function AdminCommercePage() {
           <AdminCard title={tr("Customer Storefronts", "واجهات المتاجر الإلكترونية")}>
             <div className="space-y-2 text-xs">
               {storefronts.storefronts.map((s) => (
-                <div key={String(s.id)} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(s.id)} className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{String(s.name)}</div>
-                    <div className="font-mono text-[11px] text-slate-400">{String(s.customDomain || s.subdomain || "—")}</div>
+                    <div className="font-mono text-[11px] text-[var(--color-text-muted)]">{String(s.customDomain || s.subdomain || "—")}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={s.isPublished ? "ACTIVE" : "SUSPENDED"} />
@@ -335,12 +335,12 @@ export default function AdminCommercePage() {
           <AdminCard title={tr("Egyptian Logistics & Carrier Integrations", "شركات الشحن المصرية")}>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               {shipping.carriers.map((c) => (
-                <div key={c.code} className="p-3.5 rounded-xl border border-slate-200 dark:border-white/10">
+                <div key={c.code} className="p-3.5 rounded-xl border border-[var(--color-border)] dark:border-white/10">
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-bold">{c.name}</span>
                     <StatusBadge status={c.status} />
                   </div>
-                  <div className="text-slate-500">{fmtNum(c.shipmentsCount)} {tr("shipments", "شحنة")}</div>
+                  <div className="text-[var(--color-text-muted)]">{fmtNum(c.shipmentsCount)} {tr("shipments", "شحنة")}</div>
                 </div>
               ))}
             </div>
@@ -353,7 +353,7 @@ export default function AdminCommercePage() {
             <button
               type="button"
               onClick={() => setCampOpen(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--color-primary)] text-white text-xs font-semibold"
             >
               <Plus className="w-3.5 h-3.5" /> {tr("New Campaign", "حملة جديدة")}
             </button>
@@ -364,10 +364,10 @@ export default function AdminCommercePage() {
           ) : (
             <div className="space-y-2 text-xs">
               {campaigns.map((c) => (
-                <div key={String(c.id)} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(c.id)} className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{tr(String(c.nameEn), String(c.nameAr || c.nameEn))}</div>
-                    <div className="text-slate-400">{String(c.placement)} · {String(c.startDate)} → {String(c.endDate)}</div>
+                    <div className="text-[var(--color-text-muted)]">{String(c.placement)} · {String(c.startDate)} → {String(c.endDate)}</div>
                   </div>
                   <button
                     type="button"
@@ -375,7 +375,7 @@ export default function AdminCommercePage() {
                       await adminApi.toggleCampaign(String(c.id), !c.isActive);
                       await load();
                     }}
-                    className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/10 font-semibold"
+                    className="px-2.5 py-1 rounded-lg border border-[var(--color-border)] dark:border-white/10 font-semibold"
                   >
                     <StatusBadge status={c.isActive ? "ACTIVE" : "SUSPENDED"} />
                   </button>
@@ -391,24 +391,24 @@ export default function AdminCommercePage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold mb-1">{tr("Name (EN)", "الاسم (إنجليزي)")} *</label>
-              <input required value={campForm.nameEn} onChange={(e) => setCampForm({ ...campForm, nameEn: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input required value={campForm.nameEn} onChange={(e) => setCampForm({ ...campForm, nameEn: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
             <div>
               <label className="block font-semibold mb-1">{tr("Name (AR)", "الاسم (عربي)")} *</label>
-              <input required value={campForm.nameAr} onChange={(e) => setCampForm({ ...campForm, nameAr: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input required value={campForm.nameAr} onChange={(e) => setCampForm({ ...campForm, nameAr: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
             <div>
               <label className="block font-semibold mb-1">{tr("Start Date", "تاريخ البدء")}</label>
-              <input type="date" value={campForm.startDate} onChange={(e) => setCampForm({ ...campForm, startDate: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input type="date" value={campForm.startDate} onChange={(e) => setCampForm({ ...campForm, startDate: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
             <div>
               <label className="block font-semibold mb-1">{tr("End Date", "تاريخ الانتهاء")}</label>
-              <input type="date" value={campForm.endDate} onChange={(e) => setCampForm({ ...campForm, endDate: e.target.value })} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+              <input type="date" value={campForm.endDate} onChange={(e) => setCampForm({ ...campForm, endDate: e.target.value })} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setCampOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500">{tr("Create Campaign", "إنشاء الحملة")}</button>
+            <button type="button" onClick={() => setCampOpen(false)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]">{tr("Create Campaign", "إنشاء الحملة")}</button>
           </div>
         </form>
       </AdminModal>

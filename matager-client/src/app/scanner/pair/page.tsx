@@ -13,7 +13,7 @@ function ScannerPairInner() {
 
 export default function ScannerPairPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[var(--color-surface-elevated)]" />}>
       <ScannerPairInner />
     </Suspense>
   );

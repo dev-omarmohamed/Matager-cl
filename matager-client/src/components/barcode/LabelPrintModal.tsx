@@ -269,7 +269,7 @@ export function LabelPrintModal({
       className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
       dir={isAr ? "rtl" : "ltr"}
     >
-      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-white/15 bg-slate-950 text-white shadow-2xl overflow-hidden">
+      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-white/15 bg-[var(--color-surface-elevated)] text-white shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -278,12 +278,12 @@ export function LabelPrintModal({
             </div>
             <div>
               <h3 className="text-sm font-semibold">{tr("Print Barcode & QR Labels", "طباعة ملصقات الباركود ورمز QR")}</h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[var(--color-text-muted)]">
                 {tr("Thermal printers & A4 sheets with live preview", "طابعات حرارية وأوراق A4 مع معاينة مباشرة")}
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10">
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-[var(--color-text-muted)] hover:bg-white/10">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -294,7 +294,7 @@ export function LabelPrintModal({
           <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-300">
+                <label className="text-xs font-medium text-[var(--color-text-dim)]">
                   {tr("Label Template", "قالب الملصق")}
                 </label>
                 <button
@@ -312,7 +312,7 @@ export function LabelPrintModal({
                   setSelectedTemplateId(e.target.value);
                   setCustomOverrides({});
                 }}
-                className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
               >
                 {templates.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -345,7 +345,7 @@ export function LabelPrintModal({
                       }
                       className="accent-indigo-500"
                     />
-                    <span className="text-slate-300">{label}</span>
+                    <span className="text-[var(--color-text-dim)]">{label}</span>
                   </label>
                 ))}
               </div>
@@ -353,7 +353,7 @@ export function LabelPrintModal({
 
             {/* Items & Copies */}
             <div>
-              <div className="text-xs font-medium text-slate-300 mb-2">
+              <div className="text-xs font-medium text-[var(--color-text-dim)] mb-2">
                 {tr("Products & Label Quantities", "المنتجات وعدد الملصقات")} ({totalLabels})
               </div>
               <div className="space-y-2 max-h-[260px] overflow-y-auto pe-1">
@@ -366,7 +366,7 @@ export function LabelPrintModal({
                       <div className="text-xs font-medium truncate">
                         {isAr && item.productNameAr ? item.productNameAr : item.productName}
                       </div>
-                      <div className="text-[11px] text-slate-400 font-mono truncate">
+                      <div className="text-[11px] text-[var(--color-text-muted)] font-mono truncate">
                         {item.variantName ? `${item.variantName} · ` : ""}
                         {item.barcode || item.sku || tr("No barcode", "بدون باركود")}
                       </div>
@@ -395,15 +395,15 @@ export function LabelPrintModal({
           </div>
 
           {/* Right: Live Label Preview */}
-          <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-slate-900/70 p-4 space-y-3">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-[var(--color-surface-elevated)] p-4 space-y-3">
+            <div className="text-[11px] uppercase tracking-wider text-[var(--color-text-muted)]">
               {tr("Live Print Preview", "معاينة الطباعة المباشرة")} ({activeTemplate.widthMm}×
               {activeTemplate.heightMm}mm · {activeTemplate.pageFormat})
             </div>
 
             {previewItem ? (
               <div
-                className="rounded-lg bg-white text-black shadow-lg border border-slate-300 flex flex-col justify-between p-2.5 overflow-hidden"
+                className="rounded-lg bg-white text-black shadow-lg border border-[var(--color-border)] flex flex-col justify-between p-2.5 overflow-hidden"
                 style={{
                   width: `${Math.min(280, Math.max(170, activeTemplate.widthMm * 3.4))}px`,
                   minHeight: `${Math.min(190, Math.max(96, activeTemplate.heightMm * 3.4))}px`,
@@ -411,7 +411,7 @@ export function LabelPrintModal({
               >
                 <div>
                   {activeTemplate.showStoreLogo && (
-                    <div className="text-[10px] font-bold text-slate-600 truncate">{storeName}</div>
+                    <div className="text-[10px] font-bold text-[var(--color-text-secondary)] truncate">{storeName}</div>
                   )}
                   {activeTemplate.showProductName && (
                     <div className="text-xs font-bold truncate">
@@ -419,7 +419,7 @@ export function LabelPrintModal({
                     </div>
                   )}
                   {activeTemplate.showVariantName && previewItem.variantName && (
-                    <div className="text-[10px] text-slate-600 truncate">{previewItem.variantName}</div>
+                    <div className="text-[10px] text-[var(--color-text-secondary)] truncate">{previewItem.variantName}</div>
                   )}
                 </div>
 
@@ -445,7 +445,7 @@ export function LabelPrintModal({
                 </div>
 
                 <div className="flex items-center justify-between text-[10px] pt-0.5">
-                  <span className="font-mono text-slate-600">
+                  <span className="font-mono text-[var(--color-text-secondary)]">
                     {activeTemplate.showSku ? previewItem.sku || "" : ""}
                   </span>
                   {activeTemplate.showPrice && typeof previewItem.price === "number" && (
@@ -457,10 +457,10 @@ export function LabelPrintModal({
                 </div>
               </div>
             ) : (
-              <div className="text-xs text-slate-500">{tr("No labels selected", "لم يتم تحديد ملصقات")}</div>
+              <div className="text-xs text-[var(--color-text-muted)]">{tr("No labels selected", "لم يتم تحديد ملصقات")}</div>
             )}
 
-            <div className="text-[11px] text-slate-400 text-center">
+            <div className="text-[11px] text-[var(--color-text-muted)] text-center">
               {activeTemplate.pageFormat === "THERMAL"
                 ? tr("1 label per thermal feed", "ملصق واحد لكل تغذية حرارية")
                 : tr(
@@ -473,14 +473,14 @@ export function LabelPrintModal({
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 bg-white/[0.02]">
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[var(--color-text-muted)]">
             {tr(`Total labels to print: ${totalLabels}`, `إجمالي الملصقات للطباعة: ${totalLabels}`)}
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/15 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/10"
+              className="rounded-lg border border-white/15 px-3.5 py-2 text-xs font-medium text-[var(--color-text-dim)] hover:bg-white/10"
             >
               {tr("Cancel", "إلغاء")}
             </button>

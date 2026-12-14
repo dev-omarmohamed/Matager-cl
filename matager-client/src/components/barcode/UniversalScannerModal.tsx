@@ -302,7 +302,7 @@ export function UniversalScannerModal({
       className="fixed inset-0 z-[90] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
       dir={isAr ? "rtl" : "ltr"}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-white/15 bg-slate-950 text-white shadow-2xl overflow-hidden">
+      <div className="w-full max-w-lg rounded-2xl border border-white/15 bg-[var(--color-surface-elevated)] text-white shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
           <div className="flex items-center gap-2.5">
@@ -311,7 +311,7 @@ export function UniversalScannerModal({
             </div>
             <div>
               <h3 className="text-sm font-semibold">{tr(title, titleAr)}</h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[var(--color-text-muted)]">
                 {tr(
                   "EAN-13, EAN-8, UPC, Code 128, Code 39, ITF-14 & QR",
                   "EAN-13 و EAN-8 و UPC و Code 128 و Code 39 و ITF-14 و QR",
@@ -325,7 +325,7 @@ export function UniversalScannerModal({
               void stopCamera();
               onClose();
             }}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition"
+            className="rounded-lg p-1.5 text-[var(--color-text-muted)] hover:bg-white/10 hover:text-white transition"
             aria-label={tr("Close scanner", "إغلاق الماسح")}
           >
             <X className="h-5 w-5" />
@@ -338,16 +338,16 @@ export function UniversalScannerModal({
             <div id={regionId} className="w-full" />
 
             {cameraState === "starting" && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/80 text-slate-300 text-xs">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--color-surface-elevated)] text-[var(--color-text-dim)] text-xs">
                 <RefreshCw className="h-5 w-5 animate-spin text-indigo-400" />
                 <span>{tr("Initializing camera...", "جارٍ تشغيل الكاميرا...")}</span>
               </div>
             )}
 
             {cameraState === "error" && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 text-center">
-                <CameraOff className="h-8 w-8 text-amber-400" />
-                <p className="text-xs text-slate-300 max-w-sm leading-relaxed">{cameraError}</p>
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--color-surface-elevated)] p-5 text-center">
+                <CameraOff className="h-8 w-8 text-[var(--color-status-amber)]" />
+                <p className="text-xs text-[var(--color-text-dim)] max-w-sm leading-relaxed">{cameraError}</p>
                 <button
                   type="button"
                   onClick={() => void startCamera(activeCameraIdx)}
@@ -360,12 +360,12 @@ export function UniversalScannerModal({
             )}
 
             {cameraState === "running" && (
-              <div className="pointer-events-none absolute bottom-2 inset-x-2 flex items-center justify-between text-[11px] px-2.5 py-1 rounded-lg bg-black/60 text-emerald-300">
+              <div className="pointer-events-none absolute bottom-2 inset-x-2 flex items-center justify-between text-[11px] px-2.5 py-1 rounded-lg bg-black/60 text-[var(--color-status-green)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-[var(--color-status-green-solid)] animate-pulse" />
                   {tr("Align barcode or QR inside frame", "وجّه الباركود أو رمز QR داخل الإطار")}
                 </span>
-                <span className="text-slate-400">
+                <span className="text-[var(--color-text-muted)]">
                   {continuous ? tr("Continuous", "مستمر") : tr("Single", "مسح واحد")}
                 </span>
               </div>
@@ -391,7 +391,7 @@ export function UniversalScannerModal({
                   onClick={() => void toggleTorch()}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${
                     torchOn
-                      ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
+                      ? "border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
                       : "border-white/10 bg-white/5 hover:bg-white/10"
                   }`}
                 >
@@ -405,16 +405,16 @@ export function UniversalScannerModal({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs hover:bg-white/10 transition"
                 title={tr("Toggle beep sound", "تبديل صوت المسح")}
               >
-                {sound ? <Volume2 className="h-3.5 w-3.5 text-emerald-400" /> : <VolumeX className="h-3.5 w-3.5 text-slate-400" />}
+                {sound ? <Volume2 className="h-3.5 w-3.5 text-[var(--color-status-green)]" /> : <VolumeX className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />}
               </button>
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-2 text-xs text-[var(--color-text-dim)] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={continuous}
                 onChange={(e) => setContinuous(e.target.checked)}
-                className="rounded border-white/20 bg-slate-900 accent-indigo-500"
+                className="rounded border-white/20 bg-[var(--color-surface-elevated)] accent-indigo-500"
               />
               {tr("Continuous scanning", "مسح مستمر")}
             </label>
@@ -425,14 +425,14 @@ export function UniversalScannerModal({
             <div
               className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-xs ${
                 lastScanned.ok
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                  : "border-rose-500/30 bg-rose-500/10 text-rose-200"
+                  ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                  : "border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
               }`}
             >
               {lastScanned.ok ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[var(--color-status-green)]" />
               ) : (
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[var(--color-status-red)]" />
               )}
               <div className="min-w-0 flex-1">
                 <div className="font-mono text-[11px] truncate opacity-85">{lastScanned.code}</div>
@@ -443,7 +443,7 @@ export function UniversalScannerModal({
 
           {/* Manual Fallback Input */}
           <form onSubmit={submitManual} className="pt-2 border-t border-white/10">
-            <label className="block text-[11px] font-medium text-slate-400 mb-1.5">
+            <label className="block text-[11px] font-medium text-[var(--color-text-muted)] mb-1.5">
               <span className="inline-flex items-center gap-1.5">
                 <Keyboard className="h-3.5 w-3.5" />
                 {tr("Or enter barcode / SKU manually", "أو أدخل الباركود أو SKU يدوياً")}
@@ -455,7 +455,7 @@ export function UniversalScannerModal({
                 value={manualCode}
                 onChange={(e) => setManualCode(e.target.value)}
                 placeholder={tr("Enter barcode, SKU, or order code...", "أدخل الباركود أو SKU أو رقم الطلب...")}
-                className="flex-1 rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="flex-1 rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white placeholder:text-[var(--color-text-muted)] focus:border-indigo-500 focus:outline-none"
               />
               <button
                 type="submit"

@@ -70,7 +70,7 @@ export const DownloadAppModal: React.FC<DownloadAppModalProps> = ({ isOpen, onCl
       role="dialog"
       aria-modal="true"
       aria-labelledby="download-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--color-overlay-wash)] backdrop-blur-md animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -78,7 +78,7 @@ export const DownloadAppModal: React.FC<DownloadAppModalProps> = ({ isOpen, onCl
       <div
         ref={modalRef}
         dir={dir}
-        className="relative w-full max-w-[500px] rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-2xl transition-all"
+        className="relative w-full max-w-[500px] rounded-[var(--radius-lg)] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-pop)] transition-all"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--color-border-subtle)]">
@@ -109,7 +109,7 @@ export const DownloadAppModal: React.FC<DownloadAppModalProps> = ({ isOpen, onCl
         <div className="text-start space-y-2 mt-6 mb-6">
           <h2
             id="download-modal-title"
-            className="font-heading text-lg sm:text-xl font-normal text-[var(--color-text-primary)]"
+            className="font-heading text-lg sm:text-xl font-semibold text-[var(--color-text-primary)]"
           >
             {isAr ? "تحميل تطبيق متاجر" : "Download Matager"}
           </h2>
@@ -128,7 +128,7 @@ export const DownloadAppModal: React.FC<DownloadAppModalProps> = ({ isOpen, onCl
               href={APP_LINKS.ios}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-between p-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] hover:border-blue-500/50 hover:bg-white/[0.04] transition-all text-[var(--color-text-primary)]"
+              className="w-full flex items-center justify-between p-3.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] hover:border-[var(--color-primary-light)] hover:bg-white/[0.04] transition-all text-[var(--color-text-primary)]"
             >
               <div className="flex items-center gap-3">
                 <i className="bi bi-apple text-2xl text-[var(--color-text-primary)]" />
@@ -165,7 +165,7 @@ export const DownloadAppModal: React.FC<DownloadAppModalProps> = ({ isOpen, onCl
               href={APP_LINKS.android}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-between p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] hover:border-blue-500/50 hover:bg-white/[0.04] transition-all text-[var(--color-text-primary)]"
+              className="w-full flex items-center justify-between p-3.5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] hover:border-[var(--color-primary-light)] hover:bg-white/[0.04] transition-all text-[var(--color-text-primary)]"
             >
               <div className="flex items-center gap-3">
                 <i className="bi bi-google-play text-2xl text-[var(--color-accent-blue)]" />
@@ -198,7 +198,7 @@ export const DownloadAppModal: React.FC<DownloadAppModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Empty QR Code Slot (Reserved for future QR image, zero CLS) */}
-        <div className="p-4 rounded-xl border border-dashed border-[var(--color-border)] bg-black/40 flex items-center gap-4">
+        <div className="p-4 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] bg-[var(--color-surface-elevated)] flex items-center gap-4">
           <div className="w-16 h-16 rounded-lg bg-[var(--color-surface-elevated)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
             <QrCode className="w-8 h-8 text-[var(--color-accent-blue)] opacity-60" />
           </div>

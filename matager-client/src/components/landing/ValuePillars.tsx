@@ -10,6 +10,7 @@ export const ValuePillars: React.FC = memo(() => {
 
   const pillars = [
     {
+      index: "01",
       icon: Store,
       tag: isAr ? "المتاجر والقنوات" : "Omnichannel",
       title: t.pillars.card1Title,
@@ -18,6 +19,7 @@ export const ValuePillars: React.FC = memo(() => {
       metricLabel: t.pillars.card1MetricLabel,
     },
     {
+      index: "02",
       icon: CreditCard,
       tag: isAr ? "المدفوعات والتسوية" : "Payments",
       title: t.pillars.card2Title,
@@ -26,6 +28,7 @@ export const ValuePillars: React.FC = memo(() => {
       metricLabel: t.pillars.card2MetricLabel,
     },
     {
+      index: "03",
       icon: Truck,
       tag: isAr ? "الشحن واللوجستيات" : "Logistics",
       title: t.pillars.card3Title,
@@ -34,6 +37,7 @@ export const ValuePillars: React.FC = memo(() => {
       metricLabel: t.pillars.card3MetricLabel,
     },
     {
+      index: "04",
       icon: BarChart3,
       tag: isAr ? "التحليلات المالية" : "Analytics",
       title: t.pillars.card4Title,
@@ -44,60 +48,82 @@ export const ValuePillars: React.FC = memo(() => {
   ];
 
   return (
-    <section id="pillars" dir={dir} className="w-full py-20 sm:py-24 relative">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-        <div data-reveal className="text-center max-w-[740px] mx-auto mb-12 sm:mb-16">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary-light)] mb-3">
-            {isAr ? "الركائز الأساسية" : "Core Capabilities"}
-          </p>
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text-primary)] mb-4 leading-[1.18]">
-            {t.pillars.heading}
-          </h2>
-          <p className="text-sm sm:text-base text-[var(--color-text-secondary)] leading-relaxed max-w-[620px] mx-auto">
-            {t.pillars.subhead}
-          </p>
-        </div>
+    <section id="pillars" dir={dir} className="w-full py-20 sm:py-28 relative border-t border-[var(--color-border-subtle)]">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[0.78fr_1.22fr] gap-10 lg:gap-16 items-start">
+          {/* Editorial Sticky Summary */}
+          <div data-reveal className="lg:sticky lg:top-24 space-y-5 text-start">
+            <div className="flex items-center gap-2.5">
+              <span className="h-px w-7 bg-[var(--color-primary-light)]" aria-hidden="true" />
+              <p className="eyebrow !text-[var(--color-primary-light)]">
+                {isAr ? "القدرات التشغيلية" : "Core architecture"}
+              </p>
+            </div>
+            <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[var(--color-text-primary)] leading-[1.1]">
+              {t.pillars.heading}
+            </h2>
+            <p className="text-sm sm:text-base text-[var(--color-text-secondary)] leading-relaxed max-w-[44ch]">
+              {t.pillars.subhead}
+            </p>
+            <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center gap-6 text-xs text-[var(--color-text-muted)]">
+              <span className="font-mono tabular-nums">
+                <strong className="text-[var(--color-text-primary)] font-semibold">4</strong>{" "}
+                {isAr ? "محاور تشغيل" : "operational pillars"}
+              </span>
+              <span className="h-3 w-px bg-[var(--color-border)]" aria-hidden="true" />
+              <span className="font-mono tabular-nums">
+                <strong className="text-[var(--color-status-green)] font-semibold">1</strong>{" "}
+                {isAr ? "دفتر موحد" : "unified ledger"}
+              </span>
+            </div>
+          </div>
 
-        {/* Clean 2x2 / 4-Column Business Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {pillars.map((pillar, idx) => {
-            const IconComponent = pillar.icon;
-            return (
-              <div
-                key={idx}
-                data-reveal
-                className="carbon-card p-6 flex flex-col justify-between text-start hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3 mb-5">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--color-status-blue-bg)] border border-[var(--color-status-blue-border)] flex items-center justify-center text-[var(--color-primary-light)]">
-                      <IconComponent className="w-5 h-5" />
+          {/* Hairline-Divided 2x2 Architectural Matrix */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-border)]">
+            {pillars.map((pillar) => {
+              const IconComponent = pillar.icon;
+              return (
+                <article
+                  key={pillar.index}
+                  data-reveal
+                  className="bg-[var(--color-surface)] p-6 sm:p-7 flex flex-col justify-between text-start transition-colors duration-200 hover:bg-[var(--color-surface-elevated)]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-6">
+                      <span className="inline-flex items-center gap-2">
+                        <span className="font-mono text-[10px] text-[var(--color-text-dim)] tabular-nums">
+                          {pillar.index}
+                        </span>
+                        <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
+                          / {pillar.tag}
+                        </span>
+                      </span>
+                      <span className="w-8 h-8 rounded-md bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-center text-[var(--color-primary-light)]">
+                        <IconComponent className="w-4 h-4" aria-hidden="true" />
+                      </span>
                     </div>
-                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)]">
-                      {pillar.tag}
-                    </span>
+
+                    <h3 className="font-heading text-[17px] font-semibold text-[var(--color-text-primary)] mb-2 leading-snug">
+                      {pillar.title}
+                    </h3>
+
+                    <p className="text-[13.5px] text-[var(--color-text-secondary)] leading-relaxed">
+                      {pillar.description}
+                    </p>
                   </div>
 
-                  <h3 className="font-heading text-[17px] font-semibold text-[var(--color-text-primary)] mb-2 leading-snug">
-                    {pillar.title}
-                  </h3>
-
-                  <p className="text-[13.5px] text-[var(--color-text-secondary)] leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-[var(--color-border-subtle)] flex items-baseline justify-between gap-2">
-                  <span className="text-lg font-heading font-bold text-[var(--color-text-primary)] tabular-nums">
-                    {pillar.metric}
-                  </span>
-                  <span className="text-[11px] text-[var(--color-text-muted)] text-end">
-                    {pillar.metricLabel}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+                  <div className="mt-7 pt-4 border-t border-[var(--color-border-subtle)] flex items-baseline justify-between gap-3">
+                    <span className="numeric text-xl font-semibold text-[var(--color-text-primary)]">
+                      {pillar.metric}
+                    </span>
+                    <span className="text-[11px] text-[var(--color-text-muted)] text-end">
+                      {pillar.metricLabel}
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

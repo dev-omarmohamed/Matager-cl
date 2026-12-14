@@ -118,7 +118,7 @@ export function ProductDetailPageClient({
       : product.price;
 
   const displayTitle = isAr && product.nameAr ? product.nameAr : product.title;
-  const accent = store.storefrontConfig?.brandColor || "#0083FE";
+  const accent = store.storefrontConfig?.brandColor || "var(--color-primary)";
 
   const handleAddToCart = () => {
     if (isOutOfStock || product.hidePrice || product.askForPrice) return;
@@ -209,18 +209,21 @@ export function ProductDetailPageClient({
   return (
     <div
       dir={isAr ? "rtl" : "ltr"}
-      className={`min-h-screen flex flex-col ${
-        isDark ? "bg-[#040507] text-white" : "bg-slate-50 text-slate-900"
-      }`}
+      style={
+        {
+          "--store-accent": accent,
+        } as React.CSSProperties
+      }
+      className="min-h-screen flex flex-col bg-[var(--color-canvas)] text-[var(--color-text-primary)]"
     >
       <StorefrontAnnouncementBar store={store} isAr={isAr} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-12">
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs opacity-75">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
           <Link
             href={`/store/${encodeURIComponent(storeSlug)}`}
-            className="inline-flex items-center gap-1.5 font-bold hover:text-[#0083FE]"
+            className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-text-secondary)] hover:text-[var(--store-accent,var(--color-primary-light))] transition-colors"
           >
             <ArrowLeft className={`w-3.5 h-3.5 ${isAr ? "rotate-180" : ""}`} />
             <span>{store.name}</span>
@@ -228,14 +231,14 @@ export function ProductDetailPageClient({
           <span>/</span>
           <span>{product.category}</span>
           <span>/</span>
-          <span className="truncate font-semibold opacity-100">{displayTitle}</span>
+          <span className="truncate font-semibold text-[var(--color-text-primary)]">{displayTitle}</span>
         </nav>
 
         {/* Main 2-Column PDP */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Gallery */}
           <div className="space-y-3">
-            <div className="aspect-square rounded-3xl overflow-hidden border border-white/10 bg-slate-900/30">
+            <div className="aspect-square rounded-[var(--radius-panel)] overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-elevated)]">
               <img
                 src={gallery[activeImage] || product.image}
                 alt={displayTitle}
@@ -250,7 +253,7 @@ export function ProductDetailPageClient({
                     type="button"
                     onClick={() => setActiveImage(idx)}
                     className={`w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 ${
-                      activeImage === idx ? "border-[#0083FE]" : "border-transparent opacity-65"
+                      activeImage === idx ? "border-[var(--store-accent,#2f5bff)]" : "border-transparent opacity-65"
                     }`}
                   >
                     <img src={img} alt={`${displayTitle} ${idx + 1}`} className="w-full h-full object-cover" />
@@ -264,7 +267,7 @@ export function ProductDetailPageClient({
           <div className="space-y-5">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                {product.brand && <span className="font-bold text-[#0083FE]">{product.brand}</span>}
+                {product.brand && <span className="font-bold text-[var(--store-accent,#2f5bff)]">{product.brand}</span>}
                 <span className="opacity-60">{product.category}</span>
                 {product.sku && (
                   <span className="opacity-50">
@@ -277,7 +280,7 @@ export function ProductDetailPageClient({
 
               {product.ratingAverage && product.reviewCount && (
                 <div className="flex items-center gap-1.5 text-xs">
-                  <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  <Star className="w-4 h-4 fill-[var(--color-status-amber)] text-[var(--color-status-amber)]" />
                   <span className="font-bold">{product.ratingAverage}</span>
                   <span className="opacity-60">
                     ({product.reviewCount} {dict.product.reviews})
@@ -287,7 +290,7 @@ export function ProductDetailPageClient({
 
               <div className="flex items-baseline gap-3 pt-2">
                 {product.hidePrice || product.askForPrice ? (
-                  <span className="text-lg font-black text-[#0083FE]">{dict.product.askForPrice}</span>
+                  <span className="text-lg font-black text-[var(--store-accent,#2f5bff)]">{dict.product.askForPrice}</span>
                 ) : (
                   <>
                     <span className="text-3xl font-black tabular-nums">
@@ -299,7 +302,7 @@ export function ProductDetailPageClient({
                       </span>
                     )}
                     {product.discountPercent && (
-                      <span className="px-2 py-0.5 rounded-md bg-rose-600 text-white text-xs font-black">
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--color-status-red-solid)] text-white text-xs font-black">
                         -{product.discountPercent}%
                       </span>
                     )}
@@ -309,7 +312,7 @@ export function ProductDetailPageClient({
 
               <p
                 className={`text-xs font-bold ${
-                  isOutOfStock ? "text-rose-400" : "text-emerald-400"
+                  isOutOfStock ? "text-[var(--color-status-red)]" : "text-[var(--color-status-green)]"
                 }`}
               >
                 {isOutOfStock
@@ -319,7 +322,7 @@ export function ProductDetailPageClient({
             </div>
 
             {product.description && (
-              <p className={`text-sm leading-relaxed ${isDark ? "text-white/75" : "text-slate-600"}`}>
+              <p className={`text-sm leading-relaxed ${isDark ? "text-white/75" : "text-[var(--color-text-secondary)]"}`}>
                 {product.description}
               </p>
             )}
@@ -328,7 +331,7 @@ export function ProductDetailPageClient({
             {product.colors && product.colors.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-bold">
-                  {dict.product.selectColor}: <span className="text-[#0083FE]">{selectedColor}</span>
+                  {dict.product.selectColor}: <span className="text-[var(--store-accent,#2f5bff)]">{selectedColor}</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {product.colors.map((c) => (
@@ -338,10 +341,10 @@ export function ProductDetailPageClient({
                       onClick={() => setSelectedColor(c.name)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 border ${
                         selectedColor === c.name
-                          ? "border-[#0083FE] bg-[#0083FE]/15 text-[#0083FE]"
+                          ? "border-[var(--store-accent,#2f5bff)] bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_15%,transparent)] text-[var(--store-accent,#2f5bff)]"
                           : isDark
                             ? "border-white/10 bg-white/5"
-                            : "border-slate-200 bg-white"
+                            : "border-[var(--color-border)] bg-white"
                       }`}
                     >
                       <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: c.hex }} />
@@ -356,7 +359,7 @@ export function ProductDetailPageClient({
             {product.sizes && product.sizes.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-bold">
-                  {dict.product.selectOption}: <span className="text-[#0083FE]">{selectedSize}</span>
+                  {dict.product.selectOption}: <span className="text-[var(--store-accent,#2f5bff)]">{selectedSize}</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {product.sizes.map((s) => (
@@ -366,10 +369,10 @@ export function ProductDetailPageClient({
                       onClick={() => setSelectedSize(s)}
                       className={`min-w-[48px] px-3 py-2 rounded-xl text-xs font-bold border ${
                         selectedSize === s
-                          ? "bg-[#0083FE] text-white border-[#0083FE]"
+                          ? "bg-[var(--store-accent,#2f5bff)] text-white border-[var(--store-accent,#2f5bff)]"
                           : isDark
                             ? "border-white/10 bg-white/5"
-                            : "border-slate-200 bg-white"
+                            : "border-[var(--color-border)] bg-white"
                       }`}
                     >
                       {s}
@@ -418,7 +421,7 @@ export function ProductDetailPageClient({
                   className={`h-12 px-3.5 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-bold transition ${
                     isDark
                       ? "border-white/15 bg-white/5 hover:bg-white/10 text-white"
-                      : "border-slate-200 bg-white hover:bg-slate-50 text-slate-800"
+                      : "border-[var(--color-border)] bg-white hover:bg-[var(--color-canvas)] text-[var(--color-text-primary)]"
                   }`}
                   title={isAr ? "مشاركة رمز QR للمنتج" : "Share Product QR"}
                 >
@@ -426,14 +429,14 @@ export function ProductDetailPageClient({
                   <span className="hidden sm:inline">{isAr ? "رمز QR" : "QR"}</span>
                 </button>
                 {showQrModal && (
-                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-                    <div className="w-full max-w-xs rounded-2xl border border-white/15 bg-slate-950 text-white p-5 space-y-4 text-center shadow-2xl">
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-overlay-wash)] backdrop-blur-sm p-4">
+                    <div className="w-full max-w-xs rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] p-5 space-y-4 text-center shadow-[var(--shadow-pop)]">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold">{isAr ? "رمز QR للمنتج" : "Share Product QR"}</span>
+                        <span className="text-xs font-semibold">{isAr ? "رمز QR للمنتج" : "Share Product QR"}</span>
                         <button
                           type="button"
                           onClick={() => setShowQrModal(false)}
-                          className="p-1 rounded-lg text-slate-400 hover:bg-white/10"
+                          className="p-1 rounded-md text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] transition-colors"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -448,7 +451,7 @@ export function ProductDetailPageClient({
                         qrSize={180}
                         showDownload
                       />
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-[var(--color-text-muted)]">
                         {isAr
                           ? "امسح الرمز لفتح صفحة هذا المنتج مباشرة في المتجر."
                           : "Scan this code to open this product directly in the store."}
@@ -470,14 +473,14 @@ export function ProductDetailPageClient({
                   }).catch(() => null);
                   setAlertSent(true);
                 }}
-                className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 space-y-2.5"
+                className="p-4 rounded-2xl border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] space-y-2.5"
               >
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
+                <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-status-amber)]">
                   <Bell className="w-4 h-4" />
                   <span>{dict.product.backInStockTitle}</span>
                 </div>
                 {alertSent ? (
-                  <p className="text-xs text-emerald-400 font-semibold">{dict.product.backInStockDone}</p>
+                  <p className="text-xs text-[var(--color-status-green)] font-semibold">{dict.product.backInStockDone}</p>
                 ) : (
                   <div className="flex gap-2">
                     <input
@@ -488,7 +491,7 @@ export function ProductDetailPageClient({
                       placeholder={isAr ? "البريد الإلكتروني أو رقم الهاتف" : "Email or phone"}
                       className="flex-1 h-9 px-3 rounded-xl text-xs bg-black/25 border border-white/15"
                     />
-                    <button type="submit" className="h-9 px-4 rounded-xl bg-amber-500 text-black text-xs font-black">
+                    <button type="submit" className="h-9 px-4 rounded-xl bg-[var(--color-status-amber-solid)] text-black text-xs font-black">
                       {dict.product.backInStockCta}
                     </button>
                   </div>
@@ -499,7 +502,7 @@ export function ProductDetailPageClient({
             {addedToast && (
               <div
                 role="status"
-                className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center justify-between"
+                className="p-3 rounded-xl bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)] text-xs font-bold flex items-center justify-between"
               >
                 <span>{isAr ? "تمت الإضافة للسلة!" : "Added to your cart!"}</span>
                 <Link href={`/store/${encodeURIComponent(storeSlug)}`} className="underline">
@@ -510,12 +513,12 @@ export function ProductDetailPageClient({
 
             {/* Real Store Trust & WhatsApp */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
-              <div className={`p-3 rounded-xl border flex items-center gap-2 ${isDark ? "border-white/10 bg-white/[0.02]" : "border-slate-200 bg-white"}`}>
-                <Truck className="w-4 h-4 text-[#0083FE]" />
+              <div className={`p-3 rounded-xl border flex items-center gap-2 ${isDark ? "border-white/10 bg-white/[0.02]" : "border-[var(--color-border)] bg-white"}`}>
+                <Truck className="w-4 h-4 text-[var(--store-accent,#2f5bff)]" />
                 <span>{dict.hero.fastDelivery}</span>
               </div>
-              <div className={`p-3 rounded-xl border flex items-center gap-2 ${isDark ? "border-white/10 bg-white/[0.02]" : "border-slate-200 bg-white"}`}>
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <div className={`p-3 rounded-xl border flex items-center gap-2 ${isDark ? "border-white/10 bg-white/[0.02]" : "border-[var(--color-border)] bg-white"}`}>
+                <ShieldCheck className="w-4 h-4 text-[var(--color-status-green)]" />
                 <span>{dict.hero.secureCheckout}</span>
               </div>
             </div>
@@ -550,24 +553,24 @@ export function ProductDetailPageClient({
                   <div
                     key={r.id}
                     className={`p-4 rounded-2xl border space-y-1.5 ${
-                      isDark ? "bg-white/[0.03] border-white/10" : "bg-white border-slate-200"
+                      isDark ? "bg-white/[0.03] border-white/10" : "bg-white border-[var(--color-border)]"
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold">{r.authorName}</span>
-                      <span className="flex items-center gap-1 text-amber-400 font-bold">
-                        <Star className="w-3.5 h-3.5 fill-amber-400" /> {r.rating}/5
+                      <span className="flex items-center gap-1 text-[var(--color-status-amber)] font-bold">
+                        <Star className="w-3.5 h-3.5 fill-[var(--color-status-amber)]" /> {r.rating}/5
                       </span>
                     </div>
                     {r.verifiedPurchase && (
-                      <span className="inline-block px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">
+                      <span className="inline-block px-2 py-0.5 rounded bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] text-[10px] font-bold">
                         {dict.product.verifiedPurchase}
                       </span>
                     )}
                     {r.title && <p className="text-xs font-bold">{r.title}</p>}
                     <p className="text-xs opacity-80">{r.body}</p>
                     {r.merchantReply && (
-                      <p className="text-[11px] text-[#0083FE] pt-1 border-t border-white/10">
+                      <p className="text-[11px] text-[var(--store-accent,#2f5bff)] pt-1 border-t border-white/10">
                         {store.name}: {r.merchantReply}
                       </p>
                     )}
@@ -579,7 +582,7 @@ export function ProductDetailPageClient({
             <form
               onSubmit={handleSubmitReview}
               className={`p-4 rounded-2xl border space-y-2.5 ${
-                isDark ? "bg-white/[0.02] border-white/10" : "bg-white border-slate-200"
+                isDark ? "bg-white/[0.02] border-white/10" : "bg-white border-[var(--color-border)]"
               }`}
             >
               <p className="text-xs font-bold">{dict.product.writeReview}</p>
@@ -594,7 +597,7 @@ export function ProductDetailPageClient({
                   >
                     <Star
                       className={`w-4 h-4 ${
-                        n <= reviewRating ? "fill-amber-400 text-amber-400" : "opacity-35"
+                        n <= reviewRating ? "fill-[var(--color-status-amber)] text-[var(--color-status-amber)]" : "opacity-35"
                       }`}
                     />
                   </button>
@@ -606,7 +609,7 @@ export function ProductDetailPageClient({
                 onChange={(e) => setReviewAuthor(e.target.value)}
                 placeholder={isAr ? "اسمك" : "Your name"}
                 className={`w-full h-9 px-3 rounded-xl text-xs border ${
-                  isDark ? "bg-white/[0.04] border-white/10" : "bg-slate-50 border-slate-200"
+                  isDark ? "bg-white/[0.04] border-white/10" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
                 }`}
               />
               <input
@@ -615,7 +618,7 @@ export function ProductDetailPageClient({
                 onChange={(e) => setReviewTitle(e.target.value)}
                 placeholder={isAr ? "عنوان التقييم (اختياري)" : "Review title (optional)"}
                 className={`w-full h-9 px-3 rounded-xl text-xs border ${
-                  isDark ? "bg-white/[0.04] border-white/10" : "bg-slate-50 border-slate-200"
+                  isDark ? "bg-white/[0.04] border-white/10" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
                 }`}
               />
               <textarea
@@ -625,23 +628,23 @@ export function ProductDetailPageClient({
                 onChange={(e) => setReviewBody(e.target.value)}
                 placeholder={isAr ? "شاركنا تجربتك مع المنتج..." : "Share your experience..."}
                 className={`w-full p-3 rounded-xl text-xs border min-h-[72px] ${
-                  isDark ? "bg-white/[0.04] border-white/10" : "bg-slate-50 border-slate-200"
+                  isDark ? "bg-white/[0.04] border-white/10" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
                 }`}
               />
               <button
                 type="submit"
-                className="h-9 px-4 rounded-xl bg-[#0083FE] text-white text-xs font-bold"
+                className="h-9 px-4 rounded-xl bg-[var(--store-accent,#2f5bff)] text-white text-xs font-bold"
               >
                 {dict.product.writeReview}
               </button>
-              {reviewMsg && <p className="text-xs text-emerald-400">{reviewMsg}</p>}
+              {reviewMsg && <p className="text-xs text-[var(--color-status-green)]">{reviewMsg}</p>}
             </form>
           </div>
 
           {/* Q&A */}
           <div className="space-y-4">
             <h2 className="text-lg font-black flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-[#0083FE]" />
+              <MessageSquare className="w-4 h-4 text-[var(--store-accent,#2f5bff)]" />
               <span>{dict.product.questions}</span>
             </h2>
             {questions.length === 0 ? (
@@ -652,13 +655,13 @@ export function ProductDetailPageClient({
                   <div
                     key={q.id}
                     className={`p-4 rounded-2xl border space-y-1.5 ${
-                      isDark ? "bg-white/[0.03] border-white/10" : "bg-white border-slate-200"
+                      isDark ? "bg-white/[0.03] border-white/10" : "bg-white border-[var(--color-border)]"
                     }`}
                   >
                     <p className="text-xs font-bold">Q: {q.question}</p>
                     <p className="text-[11px] opacity-55">{q.authorName}</p>
                     {q.answer && (
-                      <p className="text-xs text-emerald-400 pt-1 border-t border-white/10">
+                      <p className="text-xs text-[var(--color-status-green)] pt-1 border-t border-white/10">
                         A ({store.name}): {q.answer}
                       </p>
                     )}
@@ -670,7 +673,7 @@ export function ProductDetailPageClient({
             <form
               onSubmit={handleSubmitQuestion}
               className={`p-4 rounded-2xl border space-y-2.5 ${
-                isDark ? "bg-white/[0.02] border-white/10" : "bg-white border-slate-200"
+                isDark ? "bg-white/[0.02] border-white/10" : "bg-white border-[var(--color-border)]"
               }`}
             >
               <p className="text-xs font-bold">{dict.product.askQuestion}</p>
@@ -680,7 +683,7 @@ export function ProductDetailPageClient({
                 onChange={(e) => setQuestionAuthor(e.target.value)}
                 placeholder={isAr ? "اسمك" : "Your name"}
                 className={`w-full h-9 px-3 rounded-xl text-xs border ${
-                  isDark ? "bg-white/[0.04] border-white/10" : "bg-slate-50 border-slate-200"
+                  isDark ? "bg-white/[0.04] border-white/10" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
                 }`}
               />
               <input
@@ -691,43 +694,39 @@ export function ProductDetailPageClient({
                 onChange={(e) => setQuestionText(e.target.value)}
                 placeholder={isAr ? "اكتب سؤالك هنا..." : "Type your question..."}
                 className={`w-full h-9 px-3 rounded-xl text-xs border ${
-                  isDark ? "bg-white/[0.04] border-white/10" : "bg-slate-50 border-slate-200"
+                  isDark ? "bg-white/[0.04] border-white/10" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
                 }`}
               />
               <button
                 type="submit"
-                className="h-9 px-4 rounded-xl bg-[#0083FE] text-white text-xs font-bold"
+                className="h-9 px-4 rounded-xl bg-[var(--store-accent,#2f5bff)] text-white text-xs font-bold"
               >
                 {dict.product.askQuestion}
               </button>
-              {questionMsg && <p className="text-xs text-emerald-400">{questionMsg}</p>}
+              {questionMsg && <p className="text-xs text-[var(--color-status-green)]">{questionMsg}</p>}
             </form>
           </div>
         </section>
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
-          <section className="space-y-4 pt-6 border-t border-white/10">
-            <h2 className="text-lg font-black">{dict.product.relatedProducts}</h2>
+          <section className="space-y-4 pt-6 border-t border-[var(--color-border)]">
+            <h2 className="font-heading text-lg font-semibold text-[var(--color-text-primary)]">{dict.product.relatedProducts}</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {relatedProducts.slice(0, 4).map((rp) => (
                 <Link
                   key={rp.id}
                   href={`/store/${encodeURIComponent(storeSlug)}/products/${encodeURIComponent(rp.slug || rp.id)}`}
-                  className={`rounded-2xl border overflow-hidden transition-colors ${
-                    isDark
-                      ? "bg-[#0a0c12] border-white/10 hover:border-[#0083FE]/50"
-                      : "bg-white border-slate-200 hover:border-[#0083FE]"
-                  }`}
+                  className="rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-hover)] overflow-hidden transition-colors"
                 >
-                  <div className="aspect-square bg-slate-900/30">
+                  <div className="aspect-square bg-[var(--color-surface-elevated)] border-b border-[var(--color-border-subtle)]">
                     <img src={rp.image} alt={rp.title} loading="lazy" className="w-full h-full object-cover" />
                   </div>
                   <div className="p-3 space-y-1">
-                    <p className="text-xs font-bold line-clamp-1">
+                    <p className="text-xs font-semibold text-[var(--color-text-primary)] line-clamp-1">
                       {isAr && rp.nameAr ? rp.nameAr : rp.title}
                     </p>
-                    <p className="text-xs font-black text-[#0083FE]">
+                    <p className="numeric text-xs font-semibold text-[var(--store-accent,var(--color-primary-light))]">
                       {formatStorefrontPrice(rp.price, rp.currency, isAr ? "ar" : "en")}
                     </p>
                   </div>

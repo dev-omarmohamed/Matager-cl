@@ -120,7 +120,7 @@ export default function AdminMarketplacePage() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B0D12] px-3.5 py-2 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-white dark:bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             {tr("Refresh", "تحديث")}
@@ -129,7 +129,7 @@ export default function AdminMarketplacePage() {
       />
 
       {notice ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="mb-4 rounded-xl border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-4 py-3 text-xs font-semibold text-[var(--color-status-green)]">
           {notice}
         </div>
       ) : null}
@@ -157,8 +157,8 @@ export default function AdminMarketplacePage() {
             onClick={() => setTab(t.id as typeof tab)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
               tab === t.id
-                ? "bg-blue-600 text-white"
-                : "bg-white dark:bg-[#0B0D12] border border-slate-200 dark:border-white/10"
+                ? "bg-[var(--color-primary)] text-white"
+                : "bg-white dark:bg-[var(--color-surface)] border border-[var(--color-border)] dark:border-white/10"
             }`}
           >
             {tr(t.en, t.ar)}
@@ -175,10 +175,10 @@ export default function AdminMarketplacePage() {
           ) : (
             <div className="space-y-3 text-xs">
               {suppliers.map((s) => (
-                <div key={String(s.id)} className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(s.id)} className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold text-sm">{String(s.companyName || s.name || s.id)}</div>
-                    <div className="text-slate-500">
+                    <div className="text-[var(--color-text-muted)]">
                       {String(s.email || "—")} · {String(s.city || "Cairo")} · CR: {String(s.commercialRegister || "—")}
                     </div>
                   </div>
@@ -195,7 +195,7 @@ export default function AdminMarketplacePage() {
                         setNotice(tr("Supplier verified.", "تم توثيق المورد."));
                         await load();
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--color-status-green-solid)] text-white font-semibold hover:bg-[var(--color-status-green-solid)]"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> {tr("Verify", "توثيق")}
                     </button>
@@ -209,7 +209,7 @@ export default function AdminMarketplacePage() {
                         });
                         setActionNotes("");
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-500"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--color-status-red-solid)] text-white font-semibold hover:bg-[var(--color-status-red-solid)]"
                     >
                       <XCircle className="w-3.5 h-3.5" /> {tr("Reject", "رفض")}
                     </button>
@@ -226,10 +226,10 @@ export default function AdminMarketplacePage() {
           ) : (
             <div className="space-y-2 text-xs">
               {products.map((p) => (
-                <div key={String(p.id)} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(p.id)} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{String(p.name || p.title || p.id)}</div>
-                    <div className="text-slate-500">MOQ: {String(p.moq ?? 1)} · {fmtMoney(Number(p.basePrice || p.price || 0))}</div>
+                    <div className="text-[var(--color-text-muted)]">MOQ: {String(p.moq ?? 1)} · {fmtMoney(Number(p.basePrice || p.price || 0))}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={String(p.status || "PENDING")} />
@@ -239,7 +239,7 @@ export default function AdminMarketplacePage() {
                         await marketplaceApi.adminModerateProduct(String(p.id), { status: "PUBLISHED" });
                         await load();
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold"
+                      className="px-2.5 py-1 rounded-lg bg-[var(--color-status-green-solid)] text-white font-semibold"
                     >
                       {tr("Approve", "اعتماد")}
                     </button>
@@ -249,7 +249,7 @@ export default function AdminMarketplacePage() {
                         await marketplaceApi.adminModerateProduct(String(p.id), { status: "REJECTED" });
                         await load();
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-semibold"
+                      className="px-2.5 py-1 rounded-lg bg-[var(--color-status-red-solid)] text-white font-semibold"
                     >
                       {tr("Reject", "رفض")}
                     </button>
@@ -267,7 +267,7 @@ export default function AdminMarketplacePage() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-start">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500">
+                  <tr className="border-b border-[var(--color-border)] dark:border-white/10 text-[var(--color-text-muted)]">
                     <th className="py-3 pe-3 text-start">{tr("Order #", "الطلب")}</th>
                     <th className="py-3 px-3 text-start">{tr("Buyer", "المشتري")}</th>
                     <th className="py-3 px-3 text-end">{tr("Total", "الإجمالي")}</th>
@@ -276,15 +276,15 @@ export default function AdminMarketplacePage() {
                     <th className="py-3 ps-3 text-start">{tr("Date", "التاريخ")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody className="divide-y divide-[var(--color-border-subtle)] dark:divide-white/5">
                   {orders.map((o) => (
                     <tr key={String(o.id)}>
                       <td className="py-3 pe-3 font-mono font-bold">{String(o.orderNumber || o.id)}</td>
                       <td className="py-3 px-3">{String(o.buyerStoreName || o.buyerStoreId || "—")}</td>
                       <td className="py-3 px-3 text-end font-bold">{fmtMoney(Number(o.totalAmount || 0))}</td>
-                      <td className="py-3 px-3 text-end text-emerald-600 font-semibold">{fmtMoney(Number(o.commissionAmount || 0))}</td>
+                      <td className="py-3 px-3 text-end text-[var(--color-status-green)] font-semibold">{fmtMoney(Number(o.commissionAmount || 0))}</td>
                       <td className="py-3 px-3"><StatusBadge status={String(o.status || "PENDING")} /></td>
-                      <td className="py-3 ps-3 text-slate-500">{fmtDate(String(o.createdAt || ""), true)}</td>
+                      <td className="py-3 ps-3 text-[var(--color-text-muted)]">{fmtDate(String(o.createdAt || ""), true)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -299,10 +299,10 @@ export default function AdminMarketplacePage() {
           ) : (
             <div className="space-y-3 text-xs">
               {disputes.map((d) => (
-                <div key={String(d.id)} className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-white/5">
+                <div key={String(d.id)} className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--color-canvas)] dark:bg-white/5">
                   <div>
                     <div className="font-bold">{String(d.category || "DISPUTE")} · Order {String(d.orderId || "")}</div>
-                    <p className="text-slate-600 dark:text-slate-300 mt-0.5">{String(d.description || "")}</p>
+                    <p className="text-[var(--color-text-secondary)] mt-0.5">{String(d.description || "")}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={String(d.status || "OPEN")} />
@@ -317,7 +317,7 @@ export default function AdminMarketplacePage() {
                         setActionStatus("RESOLVED");
                         setActionNotes("");
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-500"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]"
                     >
                       {tr("Resolve", "معالجة")}
                     </button>
@@ -338,7 +338,7 @@ export default function AdminMarketplacePage() {
                   step="0.1"
                   value={Number(config.defaultCommissionRate ?? 3)}
                   onChange={(e) => setConfig({ ...config, defaultCommissionRate: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
                 />
               </div>
               <div>
@@ -348,7 +348,7 @@ export default function AdminMarketplacePage() {
                   step="0.1"
                   value={Number(config.defaultVatRate ?? 14)}
                   onChange={(e) => setConfig({ ...config, defaultVatRate: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2"
+                  className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2"
                 />
               </div>
             </div>
@@ -368,7 +368,7 @@ export default function AdminMarketplacePage() {
               />
               {tr("Require supplier business verification to publish offers", "اشتراط توثيق المورد قبل نشر العروض")}
             </label>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500">
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]">
               <Save className="w-3.5 h-3.5" /> {tr("Save Marketplace Config", "حفظ الإعدادات")}
             </button>
           </form>
@@ -380,7 +380,7 @@ export default function AdminMarketplacePage() {
           {actionModal?.type === "resolve_dispute" ? (
             <div>
               <label className="block font-semibold mb-1">{tr("Resolution Status", "حالة الحل")}</label>
-              <select value={actionStatus} onChange={(e) => setActionStatus(e.target.value)} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2">
+              <select value={actionStatus} onChange={(e) => setActionStatus(e.target.value)} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2">
                 <option value="RESOLVED">RESOLVED</option>
                 <option value="UNDER_REVIEW">UNDER_REVIEW</option>
                 <option value="REJECTED">REJECTED</option>
@@ -389,11 +389,11 @@ export default function AdminMarketplacePage() {
           ) : null}
           <div>
             <label className="block font-semibold mb-1">{tr("Notes / Reason", "الملاحظات / السبب")} *</label>
-            <textarea required rows={3} value={actionNotes} onChange={(e) => setActionNotes(e.target.value)} className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-black/40 px-3 py-2" />
+            <textarea required rows={3} value={actionNotes} onChange={(e) => setActionNotes(e.target.value)} className="w-full rounded-xl border border-[var(--color-border)] dark:border-white/10 bg-[var(--color-canvas)] dark:bg-black/40 px-3 py-2" />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setActionModal(null)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
-            <button type="submit" className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-500">{tr("Confirm", "تأكيد")}</button>
+            <button type="button" onClick={() => setActionModal(null)} className="px-4 py-2 rounded-xl border border-[var(--color-border)] dark:border-white/10 font-semibold">{tr("Cancel", "إلغاء")}</button>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-semibold hover:bg-[var(--color-primary)]">{tr("Confirm", "تأكيد")}</button>
           </div>
         </form>
       </AdminModal>

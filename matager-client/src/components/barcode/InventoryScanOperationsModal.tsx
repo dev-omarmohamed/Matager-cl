@@ -188,23 +188,23 @@ export function InventoryScanOperationsModal({
       className="fixed inset-0 z-[85] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
       dir={isAr ? "rtl" : "ltr"}
     >
-      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-white/15 bg-slate-950 text-white shadow-2xl overflow-hidden">
+      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-white/15 bg-[var(--color-surface-elevated)] text-white shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]">
               <PackageCheck className="h-5 w-5" />
             </div>
             <div>
               <h3 className="text-sm font-semibold">
                 {tr("Scan-Driven Inventory & Receiving", "عمليات المخزون والاستلام بالباركود")}
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[var(--color-text-muted)]">
                 {tr("Supports USB/Bluetooth scanner, camera, smartphone & manual entry", "يدعم قارئ USB/Bluetooth والكاميرا والهاتف والإدخال اليدوي")}
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10">
+          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-[var(--color-text-muted)] hover:bg-white/10">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -229,7 +229,7 @@ export function InventoryScanOperationsModal({
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   operation === op
                     ? "border-indigo-500 bg-indigo-500/20 text-indigo-200"
-                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/10"
+                    : "border-white/10 bg-white/[0.03] text-[var(--color-text-dim)] hover:bg-white/10"
                 }`}
               >
                 {label}
@@ -241,13 +241,13 @@ export function InventoryScanOperationsModal({
           {branches.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">
+                <label className="block text-[11px] text-[var(--color-text-muted)] mb-1">
                   {operation === "TRANSFER" ? tr("Source Branch", "الفرع المصدر") : tr("Branch (Optional)", "الفرع (اختياري)")}
                 </label>
                 <select
                   value={branchId}
                   onChange={(e) => setBranchId(e.target.value)}
-                  className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"
+                  className="w-full rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white"
                 >
                   <option value="">{tr("Main Warehouse", "المخزن الرئيسي")}</option>
                   {branches.map((b) => (
@@ -259,13 +259,13 @@ export function InventoryScanOperationsModal({
               </div>
               {operation === "TRANSFER" && (
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">
+                  <label className="block text-[11px] text-[var(--color-text-muted)] mb-1">
                     {tr("Destination Branch", "الفرع المستلم")}
                   </label>
                   <select
                     value={destinationBranchId}
                     onChange={(e) => setDestinationBranchId(e.target.value)}
-                    className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"
+                    className="w-full rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white"
                   >
                     <option value="">{tr("Select destination...", "اختر الفرع المستلم...")}</option>
                     {branches.map((b) => (
@@ -294,8 +294,8 @@ export function InventoryScanOperationsModal({
               onClick={() => setPhoneModalOpen(true)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
                 phoneScanner.isPaired
-                  ? "border-emerald-500/40 bg-emerald-500/20 text-emerald-200"
-                  : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+                  ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                  : "border-white/15 bg-white/5 text-[var(--color-text-dim)] hover:bg-white/10"
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
@@ -319,7 +319,7 @@ export function InventoryScanOperationsModal({
                 value={manualCode}
                 onChange={(e) => setManualCode(e.target.value)}
                 placeholder={tr("Scan or type barcode / SKU...", "امسح أو أدخل الباركود...")}
-                className="flex-1 rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"
+                className="flex-1 rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white"
               />
               <button
                 type="submit"
@@ -335,8 +335,8 @@ export function InventoryScanOperationsModal({
             <div
               className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
                 feedback.ok
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                  : "border-rose-500/30 bg-rose-500/10 text-rose-200"
+                  ? "border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                  : "border-[var(--color-status-red-border)] bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
               }`}
             >
               {feedback.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
@@ -346,7 +346,7 @@ export function InventoryScanOperationsModal({
 
           {/* Scanned Items Table */}
           {lines.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/15 py-10 text-center text-xs text-slate-400">
+            <div className="rounded-xl border border-dashed border-white/15 py-10 text-center text-xs text-[var(--color-text-muted)]">
               {tr(
                 "Scan items using a USB scanner, camera, or paired smartphone to build your batch.",
                 "امسح المنتجات باستخدام قارئ USB أو الكاميرا أو الهاتف المقترن لإضافتها هنا.",
@@ -361,14 +361,14 @@ export function InventoryScanOperationsModal({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-semibold truncate">{line.name}</div>
-                    <div className="text-[11px] text-slate-400 font-mono">
+                    <div className="text-[11px] text-[var(--color-text-muted)] font-mono">
                       {line.barcode || line.sku} · {tr("Current Stock:", "المخزون الحالي:")}{" "}
-                      <strong className="text-slate-200">{line.currentStock}</strong>
+                      <strong className="text-[var(--color-text-dim)]">{line.currentStock}</strong>
                     </div>
                   </div>
 
                   {operation === "RECEIVING" && (
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--color-text-muted)]">
                       <span>{tr("Expected:", "المتوقع:")}</span>
                       <input
                         type="number"
@@ -380,7 +380,7 @@ export function InventoryScanOperationsModal({
                             prev.map((l) => (l.key === line.key ? { ...l, expectedQuantity: val } : l)),
                           );
                         }}
-                        className="w-16 rounded border border-white/15 bg-slate-900 px-2 py-1 text-xs text-white text-center"
+                        className="w-16 rounded border border-white/15 bg-[var(--color-surface-elevated)] px-2 py-1 text-xs text-white text-center"
                       />
                     </div>
                   )}
@@ -410,7 +410,7 @@ export function InventoryScanOperationsModal({
                           prev.map((l) => (l.key === line.key ? { ...l, quantity: val } : l)),
                         );
                       }}
-                      className="w-14 rounded-lg border border-white/15 bg-slate-900 py-1 text-center text-xs font-bold text-white"
+                      className="w-14 rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] py-1 text-center text-xs font-bold text-white"
                     />
                     <button
                       type="button"
@@ -426,7 +426,7 @@ export function InventoryScanOperationsModal({
                     <button
                       type="button"
                       onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))}
-                      className="p-1.5 text-rose-400 hover:text-rose-300"
+                      className="p-1.5 text-[var(--color-status-red)] hover:text-[var(--color-status-red)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -439,7 +439,7 @@ export function InventoryScanOperationsModal({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder={tr("Optional reference / supplier note / reason...", "ملاحظة اختيارية / رقم فاتورة المورد / السبب...")}
-                className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-white/15 bg-[var(--color-surface-elevated)] px-3 py-2 text-xs text-white"
               />
             </div>
           )}
@@ -447,14 +447,14 @@ export function InventoryScanOperationsModal({
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 bg-white/[0.02]">
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[var(--color-text-muted)]">
             {tr(`${lines.length} product(s) scanned`, `تم مسح ${lines.length} منتج`)}
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/15 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/10"
+              className="rounded-lg border border-white/15 px-3.5 py-2 text-xs font-medium text-[var(--color-text-dim)] hover:bg-white/10"
             >
               {tr("Close", "إغلاق")}
             </button>
@@ -462,7 +462,7 @@ export function InventoryScanOperationsModal({
               type="button"
               disabled={submitting || lines.length === 0}
               onClick={() => void handleCommit()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-status-green-solid)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-status-green-solid)] disabled:opacity-40"
             >
               <PackageCheck className="h-4 w-4" />
               {submitting ? tr("Saving...", "جارٍ الحفظ...") : tr("Commit Stock Update", "تأكيد تحديث المخزون")}

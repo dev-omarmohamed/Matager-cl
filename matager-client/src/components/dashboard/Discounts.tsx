@@ -87,11 +87,11 @@ export const Discounts: React.FC<{ externalFilter?: string }> = ({
     });
 
   return (
-    <section className="rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)] shadow-sm overflow-hidden">
+    <section className="rounded-[var(--radius-cards)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-glass-card)] overflow-hidden">
       {/* Header */}
       <header className="px-4 sm:px-5 py-4 border-b border-[var(--color-border-subtle)] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center bg-[var(--color-primary-light)]/10 text-[var(--color-primary-light)]">
+          <span className="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)]">
             <i className="bi bi-percent text-base" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -140,7 +140,7 @@ export const Discounts: React.FC<{ externalFilter?: string }> = ({
       {/* Body */}
       {list.length === 0 ? (
         <div className="px-6 py-10 flex flex-col items-center justify-center text-center gap-2">
-          <span className="w-11 h-11 rounded-2xl flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
+          <span className="w-11 h-11 rounded-[var(--radius-cards)] flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
             <i className="bi bi-percent text-lg" aria-hidden="true" />
           </span>
           <p className="text-sm font-bold text-[var(--color-text-primary)]">
@@ -155,7 +155,7 @@ export const Discounts: React.FC<{ externalFilter?: string }> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-start border-collapse">
               <thead>
-                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]/50 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                <tr className="border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_50%,transparent)] text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
                   <th className="py-2.5 px-4 text-start font-semibold">{tr("Promo Code", "كود الخصم")}</th>
                   <th className="py-2.5 px-4 text-start font-semibold">{tr("Benefit", "قيمة الخصم")}</th>
                   <th className="py-2.5 px-4 text-start font-semibold">{tr("Redemptions", "الاستخدام")}</th>
@@ -172,7 +172,7 @@ export const Discounts: React.FC<{ externalFilter?: string }> = ({
                   const active = String(d.status).toLowerCase() === "active";
 
                   return (
-                    <tr key={d.id} className="hover:bg-[var(--color-surface-elevated)]/40 transition-colors">
+                    <tr key={d.id} className="hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_40%,transparent)] transition-colors">
                       <td className="py-3 px-4 align-middle whitespace-nowrap">
                         <span
                           dir="ltr"
