@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useLanguage, LanguageSwitcher } from "@/i18n";
 import { ThemeToggle } from "@/theme";
 import { LandingHeader } from "@/components/landing/LandingHeader";
@@ -22,6 +23,8 @@ import { WholesaleContactModal } from "@/components/modals/WholesaleContactModal
 import { useDownloadApp } from "@/hooks/useDownloadApp";
 import { LiveRegion } from "@/components/common/LiveRegion";
 import { LanguageTransitionOverlay } from "@/components/common/LanguageTransitionOverlay";
+import { useAuth } from "@/context/AuthContext";
+import { buildDashboardUrl, APP_ROUTES } from "@/config/routes";
 import { GsapScrollManager } from "@/components/layout/GsapScrollManager";
 import {
   ArrowRight,
@@ -35,6 +38,8 @@ import {
 } from "lucide-react";
 
 export default function LandingPage() {
+  const router = useRouter();
+  const { isAuthenticated, isLoading, user, activeStoreId } = useAuth();
   const { t, locale } = useLanguage();
   const isAr = locale === "ar";
 
@@ -67,6 +72,10 @@ export default function LandingPage() {
       role: "owner" | "employee" | "wholesaler" = "owner",
       options?: InitialPlanOptions,
     ) => {
+      if (isAuthenticated) {
+        router.replace(user?.role === "WHOLESALER" ? APP_ROUTES.wholesaler : buildDashboardUrl(activeStoreId || user?.storeId || undefined));
+        return;
+      }
       setAuthMode(mode);
       setAuthRole(role);
       setInitialPlanOptions(options);
@@ -77,7 +86,7 @@ export default function LandingPage() {
           : "Opening Matager sign in portal.",
       );
     },
-    [],
+    [activeStoreId, isAuthenticated, router, user?.role, user?.storeId],
   );
 
   const handleOpenEnterpriseContact = useCallback(() => {
@@ -100,6 +109,7 @@ export default function LandingPage() {
   // Detect query param ?auth=signin, ?auth=signup, ?reset=1, or Firebase ?mode=resetPassword&oobCode=...
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (isLoading) return;
     const searchParams = new URLSearchParams(window.location.search);
     const modeParam = searchParams.get("mode");
     const oobCode = searchParams.get("oobCode");
@@ -111,12 +121,16 @@ export default function LandingPage() {
     }
     const authQuery = searchParams.get("auth");
     const resetDone = searchParams.get("reset");
+    if ((authQuery === "signin" || authQuery === "signup" || resetDone === "1") && isAuthenticated) {
+      router.replace(user?.role === "WHOLESALER" ? APP_ROUTES.wholesaler : buildDashboardUrl(activeStoreId || user?.storeId || undefined));
+      return;
+    }
     if (authQuery === "signin" || resetDone === "1") {
       handleOpenAuth("signin", "owner");
     } else if (authQuery === "signup") {
       handleOpenAuth("signup", "owner");
     }
-  }, [handleOpenAuth]);
+  }, [activeStoreId, handleOpenAuth, isAuthenticated, isLoading, router, user?.role, user?.storeId]);
 
   const executiveHighlights = [
     {
@@ -183,7 +197,7 @@ export default function LandingPage() {
         <LanguageTransitionOverlay />
 
         {/* Persistent Business Navigation Header */}
-        <LandingHeader onOpenAuth={handleOpenAuth} />
+        <LandingHeader onOpenAuth={handleOpenAuth} isAuthenticated={isAuthenticated} isAuthLoading={isLoading} dashboardHref={user?.role === "WHOLESALER" ? APP_ROUTES.wholesaler : buildDashboardUrl(activeStoreId || user?.storeId || undefined)} />
 
         <main id="top" className="relative pt-24 sm:pt-28">
           {/* ══════════════════════════════════════════════════════════════════════
@@ -251,10 +265,10 @@ export default function LandingPage() {
                   <div className="flex flex-wrap items-center gap-2.5 mt-8">
                     <button
                       type="button"
-                      onClick={() => handleOpenAuth("signup", "owner")}
+                      onClick={() => isAuthenticated ? router.push(user?.role === "WHOLESALER" ? APP_ROUTES.wholesaler : buildDashboardUrl(activeStoreId || user?.storeId || undefined)) : handleOpenAuth("signup", "owner")}
                       className="btn-primary-pill text-[13.5px] py-2.5 px-4"
                     >
-                      <span>{t.hero.primaryCta}</span>
+                      <span>{isAuthenticated ? t.nav.workspace : t.hero.primaryCta}</span>
                       <ArrowRight
                         className="w-4 h-4 rtl-flip"
                         aria-hidden="true"

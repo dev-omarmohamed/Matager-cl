@@ -9,9 +9,12 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 
 interface LandingHeaderProps {
   onOpenAuth: (mode?: "signin" | "signup", role?: "owner" | "employee" | "wholesaler") => void;
+  isAuthenticated: boolean;
+  isAuthLoading: boolean;
+  dashboardHref: string;
 }
 
-export const LandingHeader: React.FC<LandingHeaderProps> = memo(({ onOpenAuth }) => {
+export const LandingHeader: React.FC<LandingHeaderProps> = memo(({ onOpenAuth, isAuthenticated, isAuthLoading, dashboardHref }) => {
   const { t, locale } = useLanguage();
   const isAr = locale === "ar";
   const { scrollTo } = useSmoothScroll();
@@ -112,22 +115,24 @@ export const LandingHeader: React.FC<LandingHeaderProps> = memo(({ onOpenAuth })
             <ThemeToggle />
           </div>
 
-          <button
+          {!isAuthenticated && !isAuthLoading && <button
             type="button"
             onClick={() => onOpenAuth("signin", "owner")}
             className="btn-ghost-action text-[12.5px] py-1.5 px-2.5 hidden sm:inline-flex"
           >
             {t.nav.signIn}
-          </button>
+          </button>}
 
-          <button
-            type="button"
-            onClick={() => onOpenAuth("signup", "owner")}
+          <a
+            href={isAuthenticated ? dashboardHref : undefined}
+            onClick={(event) => {
+              if (!isAuthenticated) { event.preventDefault(); onOpenAuth("signup", "owner"); }
+            }}
             className="btn-primary-pill text-[12.5px] py-1.5 px-3 sm:px-3.5"
           >
-            <span>{t.nav.getStarted}</span>
+            <span>{isAuthenticated ? t.nav.workspace : t.nav.getStarted}</span>
             <ArrowUpRight className="w-3.5 h-3.5 rtl-flip opacity-80" aria-hidden="true" />
-          </button>
+          </a>
 
           <button
             type="button"
@@ -166,7 +171,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = memo(({ onOpenAuth })
                 <LanguageSwitcher />
                 <ThemeToggle />
               </div>
-              <button
+              {isAuthenticated ? <a href={dashboardHref} className="btn-primary-pill text-[12px] py-1.5 px-2.5">{t.nav.workspace}</a> : <button
                 type="button"
                 onClick={() => {
                   setMobileOpen(false);
@@ -175,7 +180,7 @@ export const LandingHeader: React.FC<LandingHeaderProps> = memo(({ onOpenAuth })
                 className="btn-ghost-action text-[12px] py-1.5 px-2.5"
               >
                 {t.nav.signIn}
-              </button>
+              </button>}
             </div>
           </nav>
         </div>

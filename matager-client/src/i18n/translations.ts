@@ -64,6 +64,7 @@ export interface TranslationDictionary {
     integrations: string;
     signIn: string;
     getStarted: string;
+    workspace: string;
     customerStore: string;
     langToggle: string;
   };
@@ -459,6 +460,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       integrations: "Connectors",
       signIn: "Log in",
       getStarted: "Create your account",
+      workspace: "Workspace",
       customerStore: "Storefront Demo",
       langToggle: "العربية",
     },
@@ -873,6 +875,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       integrations: "الربط التقني",
       signIn: "تسجيل الدخول",
       getStarted: "إنشاء حساب",
+      workspace: "لوحة التحكم",
       customerStore: "متجر العملاء",
       langToggle: "English",
     },
