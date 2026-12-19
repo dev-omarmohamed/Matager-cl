@@ -15,7 +15,11 @@ export interface InitialPlanOptions {
 }
 
 interface Props {
-  onOpenAuth: (mode?: "signin" | "signup", role?: "owner" | "employee", options?: InitialPlanOptions) => void;
+  onOpenAuth: (
+    mode?: "signin" | "signup",
+    role?: "owner" | "employee",
+    options?: InitialPlanOptions,
+  ) => void;
   onOpenEnterpriseContact?: () => void;
 }
 
@@ -39,7 +43,10 @@ interface Quote {
   yearlyNetTotal: number;
 }
 
-export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpriseContact }) => {
+export const PricingCalculator: React.FC<Props> = ({
+  onOpenAuth,
+  onOpenEnterpriseContact,
+}) => {
   const { locale, dir } = useLanguage();
   const isAr = locale === "ar";
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -62,9 +69,14 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
   useEffect(() => {
     const controller = new AbortController();
     apiClient
-      .get<Plan[]>("/subscriptions/plans", { skipAuth: true, signal: controller.signal })
+      .get<Plan[]>("/subscriptions/plans", {
+        skipAuth: true,
+        signal: controller.signal,
+      })
       .then((result) => {
-        const valid = Array.isArray(result) ? result.filter((p) => p?.code && p?.name) : [];
+        const valid = Array.isArray(result)
+          ? result.filter((p) => p?.code && p?.name)
+          : [];
         setPlans(valid);
         setError(valid.length === 0);
       })
@@ -105,12 +117,15 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
     return () => controller.abort();
   }, [loadingPlans, plan?.code, mode, billing, posCount]);
 
-  const amount = billing === "yearly" ? quote?.yearlyNetTotal : quote?.netMonthlyTotal;
+  const amount =
+    billing === "yearly" ? quote?.yearlyNetTotal : quote?.netMonthlyTotal;
   const formattedAmount = useMemo(
     () =>
       amount == null
         ? "—"
-        : new Intl.NumberFormat(isAr ? "ar-EG" : "en-EG", { maximumFractionDigits: 0 }).format(amount),
+        : new Intl.NumberFormat(isAr ? "ar-EG" : "en-EG", {
+            maximumFractionDigits: 0,
+          }).format(amount),
     [amount, isAr],
   );
 
@@ -121,29 +136,35 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
       planId: mode === "pos_only" ? "pos_only" : plan.code,
       posCount: mode === "pos_only" ? Math.max(1, posCount) : posCount,
       billing,
-      expectedVolume: mode === "pos_only" ? `${Math.max(1, posCount)} POS stations` : plan.productRange,
+      expectedVolume:
+        mode === "pos_only"
+          ? `${Math.max(1, posCount)} POS stations`
+          : plan.productRange,
       tierPrice: quote.netMonthlyTotal,
     });
   };
 
   const minPos = mode === "pos_only" ? 1 : 0;
   const maxPos = mode === "pos_only" ? 50 : 20;
-  const effectivePosCount = mode === "pos_only" ? Math.max(1, posCount) : posCount;
+  const effectivePosCount =
+    mode === "pos_only" ? Math.max(1, posCount) : posCount;
 
   return (
     <section
       id="pricing"
       dir={dir}
-      className="relative overflow-hidden px-4 py-20 text-[var(--color-text-primary)] sm:px-6 sm:py-28"
+      className="relative overflow-hidden px-4 text-[var(--color-text-primary)] sm:px-6 py-12 sm:py-16 max-w-[1320px] mx-auto" //  relative overflow-hidden px-4 py-20 text-[var(--color-text-primary)] sm:px-6 sm:py-28
     >
-      <div className="mx-auto max-w-[1200px]">
+      <div className="">
         <div className="grid gap-6 border-b border-[var(--color-border)] pb-8 md:grid-cols-[1fr_0.82fr] md:items-end">
           <div>
             <p className="eyebrow mb-3 !text-[var(--color-primary-light)]">
               {isAr ? "الخطط والأسعار" : "Plans & pricing"}
             </p>
             <h2 className="max-w-[16ch] font-heading text-3xl font-bold leading-[1.1] tracking-[-0.03em] sm:text-5xl">
-              {isAr ? "سعر واضح، محسوب حسب احتياجك." : "A clear price, calculated for your setup."}
+              {isAr
+                ? "سعر واضح، محسوب حسب احتياجك."
+                : "A clear price, calculated for your setup."}
             </h2>
           </div>
           <p className="max-w-[46ch] text-sm leading-relaxed text-[var(--color-text-secondary)]">
@@ -212,11 +233,17 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
 
         {/* Plan Tier Selector Matrix */}
         {mode === "catalog" && (
-          <div className="mt-6" aria-label={isAr ? "اختر الخطة" : "Choose a plan"}>
+          <div
+            className="mt-6"
+            aria-label={isAr ? "اختر الخطة" : "Choose a plan"}
+          >
             {loadingPlans ? (
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="skeleton h-[68px] rounded-[var(--radius-md)]" />
+                  <div
+                    key={i}
+                    className="skeleton h-[68px] rounded-[var(--radius-md)]"
+                  />
                 ))}
               </div>
             ) : (
@@ -236,9 +263,14 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
                       }`}
                     >
                       <span className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[var(--color-text-primary)]">{item.name}</span>
+                        <span className="text-xs font-semibold text-[var(--color-text-primary)]">
+                          {item.name}
+                        </span>
                         {selected && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary-light)] shrink-0" aria-hidden="true" />
+                          <span
+                            className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary-light)] shrink-0"
+                            aria-hidden="true"
+                          />
                         )}
                       </span>
                       <span className="mt-1 block font-mono text-[11px] tabular-nums text-[var(--color-text-muted)]">
@@ -265,7 +297,8 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
                     ? isAr
                       ? "نقاط البيع المستقلة"
                       : "Standalone POS"
-                    : plan?.name ?? (isAr ? "الخطة المختارة" : "Selected plan")}
+                    : (plan?.name ??
+                      (isAr ? "الخطة المختارة" : "Selected plan"))}
               </p>
               <h3 className="mt-2 font-heading text-2xl font-semibold sm:text-3xl text-[var(--color-text-primary)]">
                 {mode === "pos_only"
@@ -301,7 +334,9 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
                 </span>
                 <button
                   type="button"
-                  onClick={() => setPosCount((n) => Math.min(maxPos, effectivePosCount + 1))}
+                  onClick={() =>
+                    setPosCount((n) => Math.min(maxPos, effectivePosCount + 1))
+                  }
                   disabled={effectivePosCount >= maxPos}
                   aria-label={isAr ? "زيادة العدد" : "Increase quantity"}
                   className="grid h-9 w-9 place-items-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] disabled:opacity-35 transition-colors"
@@ -332,7 +367,10 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
                     ? "الإجمالي الشهري · جنيه مصري"
                     : "Monthly total · EGP"}
               </p>
-              <p aria-live="polite" className="mt-2.5 numeric text-4xl font-semibold text-[var(--color-text-primary)]">
+              <p
+                aria-live="polite"
+                className="mt-2.5 numeric text-4xl font-semibold text-[var(--color-text-primary)]"
+              >
                 {loadingQuote ? "…" : formattedAmount}
               </p>
               <p className="mt-2 min-h-5 text-xs text-[var(--color-text-muted)]">
@@ -345,13 +383,17 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
                 ) : quote && billing === "yearly" ? (
                   <span className="text-[var(--color-status-green)] font-medium">
                     {isAr ? "التوفير السنوي" : "Annual savings"}:{" "}
-                    {new Intl.NumberFormat(isAr ? "ar-EG" : "en-EG", { maximumFractionDigits: 0 }).format(
-                      quote.yearlySavings,
-                    )}{" "}
+                    {new Intl.NumberFormat(isAr ? "ar-EG" : "en-EG", {
+                      maximumFractionDigits: 0,
+                    }).format(quote.yearlySavings)}{" "}
                     EGP
                   </span>
                 ) : (
-                  <span>{isAr ? "شامل المزامنة الفورية والتحديثات" : "Includes real-time sync & updates"}</span>
+                  <span>
+                    {isAr
+                      ? "شامل المزامنة الفورية والتحديثات"
+                      : "Includes real-time sync & updates"}
+                  </span>
                 )}
               </p>
             </div>
@@ -363,7 +405,9 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
                 className="btn-outline-action mt-5 w-full py-2.5 text-xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{isAr ? "إعادة تحميل الخطط" : "Retry loading plans"}</span>
+                <span>
+                  {isAr ? "إعادة تحميل الخطط" : "Retry loading plans"}
+                </span>
               </button>
             ) : (
               <button
@@ -373,7 +417,11 @@ export const PricingCalculator: React.FC<Props> = ({ onOpenAuth, onOpenEnterpris
                 className="btn-primary-pill mt-5 w-full py-2.5 text-[13.5px]"
               >
                 <span>{isAr ? "المتابعة بالخطة" : "Continue with plan"}</span>
-                <ArrowRight size={15} className="rtl:rotate-180" aria-hidden="true" />
+                <ArrowRight
+                  size={15}
+                  className="rtl:rotate-180"
+                  aria-hidden="true"
+                />
               </button>
             )}
           </div>

@@ -13,7 +13,7 @@ export const WholesalerCTABanner: React.FC<WholesalerCTABannerProps> = ({ onOpen
   const isAr = locale === "ar";
 
   return (
-    <section className="relative px-4 sm:px-6 py-12 sm:py-16 max-w-[1240px] mx-auto" dir={dir}>
+    <section className="relative px-4 sm:px-6 py-12 sm:py-16 max-w-[1320px] mx-auto" dir={dir}>
       <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 sm:p-12 transition-colors duration-200 hover:border-[var(--color-border-hover)]">
         {/* Hairline grid texture — clipped to the panel, fading from the ae corner */}
         <div

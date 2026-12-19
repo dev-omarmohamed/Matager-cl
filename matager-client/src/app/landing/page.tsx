@@ -10,7 +10,10 @@ import { ValuePillars } from "@/components/landing/ValuePillars";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { EcosystemGrid } from "@/components/landing/EcosystemGrid";
 import { IntegrationsGrid } from "@/components/landing/IntegrationsGrid";
-import { PricingCalculator, InitialPlanOptions } from "@/components/landing/PricingCalculator";
+import {
+  PricingCalculator,
+  InitialPlanOptions,
+} from "@/components/landing/PricingCalculator";
 import { WholesalerCTABanner } from "@/components/landing/WholesalerCTABanner";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { AuthModal } from "@/components/auth/AuthModal";
@@ -20,7 +23,16 @@ import { useDownloadApp } from "@/hooks/useDownloadApp";
 import { LiveRegion } from "@/components/common/LiveRegion";
 import { LanguageTransitionOverlay } from "@/components/common/LanguageTransitionOverlay";
 import { GsapScrollManager } from "@/components/layout/GsapScrollManager";
-import { ArrowRight, Building2, CheckCircle2, Download, ShieldCheck, Zap, Globe2, CircleDot } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Download,
+  ShieldCheck,
+  Zap,
+  Globe2,
+  CircleDot,
+} from "lucide-react";
 
 export default function LandingPage() {
   const { t, locale } = useLanguage();
@@ -29,19 +41,22 @@ export default function LandingPage() {
   // Auth modal management
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signup");
-  const [authRole, setAuthRole] = useState<"owner" | "employee" | "wholesaler">("owner");
-  const [initialPlanOptions, setInitialPlanOptions] = useState<InitialPlanOptions | undefined>(
-    undefined
+  const [authRole, setAuthRole] = useState<"owner" | "employee" | "wholesaler">(
+    "owner",
   );
+  const [initialPlanOptions, setInitialPlanOptions] = useState<
+    InitialPlanOptions | undefined
+  >(undefined);
 
   // Contact requests modal (wholesaler or storeowner enterprise > 550)
   const [contactModalOpen, setContactModalOpen] = useState(false);
-  const [contactModalMode, setContactModalMode] = useState<"wholesaler" | "storeowners">(
-    "wholesaler"
-  );
+  const [contactModalMode, setContactModalMode] = useState<
+    "wholesaler" | "storeowners"
+  >("wholesaler");
 
   // App download modal & OS redirect hook
-  const { isDownloadModalOpen, handleDownload, closeDownloadModal } = useDownloadApp();
+  const { isDownloadModalOpen, handleDownload, closeDownloadModal } =
+    useDownloadApp();
 
   // Screen-reader live region announcement
   const [announcement, setAnnouncement] = useState("");
@@ -50,7 +65,7 @@ export default function LandingPage() {
     (
       mode: "signin" | "signup" = "signin",
       role: "owner" | "employee" | "wholesaler" = "owner",
-      options?: InitialPlanOptions
+      options?: InitialPlanOptions,
     ) => {
       setAuthMode(mode);
       setAuthRole(role);
@@ -59,10 +74,10 @@ export default function LandingPage() {
       setAnnouncement(
         mode === "signup"
           ? "Opening Matager merchant signup portal."
-          : "Opening Matager sign in portal."
+          : "Opening Matager sign in portal.",
       );
     },
-    []
+    [],
   );
 
   const handleOpenEnterpriseContact = useCallback(() => {
@@ -77,7 +92,10 @@ export default function LandingPage() {
 
   const handleCloseAuth = useCallback(() => setAuthModalOpen(false), []);
   const handleCloseContact = useCallback(() => setContactModalOpen(false), []);
-  const handleOpenDownload = useCallback(() => handleDownload(), [handleDownload]);
+  const handleOpenDownload = useCallback(
+    () => handleDownload(),
+    [handleDownload],
+  );
 
   // Detect query param ?auth=signin, ?auth=signup, ?reset=1, or Firebase ?mode=resetPassword&oobCode=...
   useEffect(() => {
@@ -86,7 +104,9 @@ export default function LandingPage() {
     const modeParam = searchParams.get("mode");
     const oobCode = searchParams.get("oobCode");
     if (modeParam === "resetPassword" && oobCode) {
-      window.location.replace(`/reset-password?oobCode=${encodeURIComponent(oobCode)}`);
+      window.location.replace(
+        `/reset-password?oobCode=${encodeURIComponent(oobCode)}`,
+      );
       return;
     }
     const authQuery = searchParams.get("auth");
@@ -102,22 +122,30 @@ export default function LandingPage() {
     {
       icon: Zap,
       value: isAr ? "نقاط البيع" : "Point of sale",
-      label: isAr ? "إدارة المبيعات والورديات والمرتجعات" : "Manage sales, shifts and returns",
+      label: isAr
+        ? "إدارة المبيعات والورديات والمرتجعات"
+        : "Manage sales, shifts and returns",
     },
     {
       icon: Building2,
       value: isAr ? "المتجر الإلكتروني" : "Online store",
-      label: isAr ? "عرض المنتجات وإدارة طلبات العملاء" : "Publish products and manage customer orders",
+      label: isAr
+        ? "عرض المنتجات وإدارة طلبات العملاء"
+        : "Publish products and manage customer orders",
     },
     {
       icon: ShieldCheck,
       value: isAr ? "سوق الجملة" : "Wholesale",
-      label: isAr ? "تصفح المنتجات وإرسال طلبات عروض الأسعار" : "Browse products and request quotes",
+      label: isAr
+        ? "تصفح المنتجات وإرسال طلبات عروض الأسعار"
+        : "Browse products and request quotes",
     },
     {
       icon: Globe2,
       value: isAr ? "مساحة التاجر" : "Merchant workspace",
-      label: isAr ? "المنتجات والمخزون والطلبات والتقارير" : "Products, inventory, orders and reports",
+      label: isAr
+        ? "المنتجات والمخزون والطلبات والتقارير"
+        : "Products, inventory, orders and reports",
     },
   ];
 
@@ -161,7 +189,7 @@ export default function LandingPage() {
           {/* ══════════════════════════════════════════════════════════════════════
               SECTION 1: EDITORIAL EXECUTIVE HERO
               ══════════════════════════════════════════════════════════════════════ */}
-          <section className="relative px-4 sm:px-6 pb-16 sm:pb-24">
+          <section className="relative px-4 sm:px-6 py-12 sm:py-16 max-w-[1320px] mx-auto">
             {/* Atmospheric accent */}
             <div
               className="pointer-events-none absolute inset-x-0 -top-24 h-[520px] opacity-90"
@@ -169,7 +197,7 @@ export default function LandingPage() {
               aria-hidden="true"
             />
 
-            <div className="relative max-w-[1320px] mx-auto">
+            <div className="">
               {/* Mobile-only quick locale/theme controls */}
               <div className="sm:hidden inline-flex items-center gap-1.5 p-1 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)] mb-6">
                 <LanguageSwitcher />
@@ -181,7 +209,10 @@ export default function LandingPage() {
                 {/* ── Editorial column ── */}
                 <div className="min-w-0">
                   <div className="flex items-center gap-3 mb-6">
-                    <span className="h-px w-8 bg-[var(--color-primary-light)]" aria-hidden="true" />
+                    <span
+                      className="h-px w-8 bg-[var(--color-primary-light)]"
+                      aria-hidden="true"
+                    />
                     <span className="eyebrow !text-[var(--color-primary-light)]">
                       {isAr
                         ? "منصة التجارة الموحدة"
@@ -205,7 +236,9 @@ export default function LandingPage() {
                       <>
                         Commerce,
                         <br />
-                        <span className="text-[var(--color-text-secondary)] font-medium">run like a ledger.</span>
+                        <span className="text-[var(--color-text-secondary)] font-medium">
+                          run like a ledger.
+                        </span>
                       </>
                     )}
                   </h1>
@@ -222,7 +255,10 @@ export default function LandingPage() {
                       className="btn-primary-pill text-[13.5px] py-2.5 px-4"
                     >
                       <span>{t.hero.primaryCta}</span>
-                      <ArrowRight className="w-4 h-4 rtl-flip" aria-hidden="true" />
+                      <ArrowRight
+                        className="w-4 h-4 rtl-flip"
+                        aria-hidden="true"
+                      />
                     </button>
 
                     <button
@@ -230,14 +266,20 @@ export default function LandingPage() {
                       onClick={(e) => handleDownload(e.currentTarget)}
                       className="btn-outline-action text-[13.5px] py-2.5 px-4"
                     >
-                      <Download className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+                      <Download
+                        className="w-3.5 h-3.5 opacity-70"
+                        aria-hidden="true"
+                      />
                       <span>{t.hero.secondaryCta}</span>
                     </button>
                   </div>
 
                   {/* Trust Line */}
                   <div className="mt-6 flex items-center gap-2 text-[11.5px] text-[var(--color-text-muted)]">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[var(--color-status-green)] shrink-0" aria-hidden="true" />
+                    <CheckCircle2
+                      className="w-3.5 h-3.5 text-[var(--color-status-green)] shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>{t.hero.trustLine}</span>
                   </div>
                 </div>
@@ -261,16 +303,20 @@ export default function LandingPage() {
                       </div>
                       <span className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.09em] text-[var(--color-status-green)]">
                         <span className="mint-live-dot" />
-                      {isAr ? "معاينة توضيحية" : "Illustrative preview"}
+                        {isAr ? "معاينة توضيحية" : "Illustrative preview"}
                       </span>
                     </div>
 
                     {/* store header */}
                     <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="eyebrow">{isAr ? "دفتر التشغيل" : "Operating ledger"}</p>
+                        <p className="eyebrow">
+                          {isAr ? "دفتر التشغيل" : "Operating ledger"}
+                        </p>
                         <p className="text-[15px] font-heading font-semibold tracking-[-0.02em] mt-1 truncate">
-                          {isAr ? "متجر تجريبي — القاهرة" : "Sample Store — Cairo"}
+                          {isAr
+                            ? "متجر تجريبي — القاهرة"
+                            : "Sample Store — Cairo"}
                         </p>
                       </div>
                       <span className="shrink-0 rounded-[4px] border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-1.5 py-0.5 text-[9px] font-mono font-semibold text-[var(--color-status-green)]">
@@ -281,8 +327,13 @@ export default function LandingPage() {
                     <div className="px-4">
                       <div className="divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)]">
                         {ledgerRows.map((row) => (
-                          <div key={row.label} className="flex items-center justify-between gap-3 py-2.5">
-                            <span className="text-[11.5px] text-[var(--color-text-secondary)]">{row.label}</span>
+                          <div
+                            key={row.label}
+                            className="flex items-center justify-between gap-3 py-2.5"
+                          >
+                            <span className="text-[11.5px] text-[var(--color-text-secondary)]">
+                              {row.label}
+                            </span>
                             <span className="flex items-baseline gap-2">
                               <span className="numeric text-[13px] font-medium text-[var(--color-text-primary)]">
                                 {row.value}
@@ -304,17 +355,22 @@ export default function LandingPage() {
 
                     {/* chart bars */}
                     <div className="px-4 py-4">
-                      <div className="flex items-end justify-between gap-1.5 h-20" aria-hidden="true">
-                        {[42, 58, 36, 72, 54, 88, 64, 92, 70, 96, 78, 84].map((h, i) => (
-                          <span
-                            key={i}
-                            className="flex-1 rounded-[2px] bg-[var(--color-primary-light)] transition-opacity"
-                            style={{
-                              height: `${h}%`,
-                              opacity: i > 8 ? 0.9 : 0.28 + i * 0.04,
-                            }}
-                          />
-                        ))}
+                      <div
+                        className="flex items-end justify-between gap-1.5 h-20"
+                        aria-hidden="true"
+                      >
+                        {[42, 58, 36, 72, 54, 88, 64, 92, 70, 96, 78, 84].map(
+                          (h, i) => (
+                            <span
+                              key={i}
+                              className="flex-1 rounded-[2px] bg-[var(--color-primary-light)] transition-opacity"
+                              style={{
+                                height: `${h}%`,
+                                opacity: i > 8 ? 0.9 : 0.28 + i * 0.04,
+                              }}
+                            />
+                          ),
+                        )}
                       </div>
                       <div className="mt-3 flex items-center justify-between text-[9px] font-mono uppercase tracking-[0.08em] text-[var(--color-text-dim)]">
                         <span>{isAr ? "السبت" : "Sat"}</span>
@@ -336,7 +392,9 @@ export default function LandingPage() {
                   <div className="absolute -bottom-3 start-6 hidden sm:flex items-center gap-2 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-canvas)] px-2.5 py-1.5 shadow-[var(--shadow-pop)]">
                     <span className="w-1 h-1 rounded-full bg-[var(--color-accent-brass)]" />
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.09em] text-[var(--color-text-secondary)]">
-                      {isAr ? "دفتر واحد لكل قناة" : "one ledger, every channel"}
+                      {isAr
+                        ? "دفتر واحد لكل قناة"
+                        : "one ledger, every channel"}
                     </span>
                   </div>
                 </div>
@@ -352,7 +410,10 @@ export default function LandingPage() {
                         key={idx}
                         className="group px-4 sm:px-6 py-4 sm:py-5 flex items-start gap-3 transition-colors hover:bg-[color-mix(in_srgb,var(--color-surface)_50%,transparent)]"
                       >
-                        <Icon className="w-4 h-4 mt-0.5 shrink-0 text-[var(--color-text-muted)] group-hover:text-[var(--color-primary-light)] transition-colors" aria-hidden="true" />
+                        <Icon
+                          className="w-4 h-4 mt-0.5 shrink-0 text-[var(--color-text-muted)] group-hover:text-[var(--color-primary-light)] transition-colors"
+                          aria-hidden="true"
+                        />
                         <div className="min-w-0">
                           <div className="text-[13px] sm:text-[14px] font-heading font-semibold text-[var(--color-text-primary)] tabular-nums truncate">
                             {item.value}
@@ -398,7 +459,10 @@ export default function LandingPage() {
         </main>
 
         {/* FOOTER */}
-        <LandingFooter onOpenAuth={handleOpenAuth} onOpenDownload={handleOpenDownload} />
+        <LandingFooter
+          onOpenAuth={handleOpenAuth}
+          onOpenDownload={handleOpenDownload}
+        />
 
         {/* MODALS (Mounted only when open to eliminate idle reconciliation cost) */}
         {authModalOpen && (
