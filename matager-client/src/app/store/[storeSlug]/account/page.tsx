@@ -62,7 +62,7 @@ export default function StoreCustomerAccountPage() {
     setSubmitting(true);
     try {
       if (authMode === "login") {
-        await login(email.trim(), password, { surface: "storefront", rememberDevice: true });
+        await login(email.trim(), password, { surface: "storefront", rememberDevice: false });
       } else {
         await registerStorefrontCustomer({
           name: name.trim(),
@@ -96,7 +96,7 @@ export default function StoreCustomerAccountPage() {
     } catch {}
   };
 
-  const inputCls = `w-full h-10 px-3 rounded-xl text-xs border focus:outline-none focus:border-[var(--store-accent,#2f5bff)] ${
+  const inputCls = `w-full h-10 px-3 rounded-xl text-xs border focus:outline-none focus:border-[var(--store-accent,#0877da)] ${
     isDark ? "bg-white/[0.04] border-white/10 text-white" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
   }`;
 
@@ -104,14 +104,14 @@ export default function StoreCustomerAccountPage() {
     <div
       dir={isAr ? "rtl" : "ltr"}
       className={`min-h-screen py-10 px-4 ${
-        isDark ? "bg-[#040507] text-white" : "bg-[var(--color-canvas)] text-[var(--color-text-primary)]"
+        isDark ? "bg-[var(--color-canvas)] text-white" : "bg-[var(--color-canvas)] text-[var(--color-text-primary)]"
       }`}
     >
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <Link
             href={`/store/${encodeURIComponent(storeSlug)}`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--store-accent,#2f5bff)] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--store-accent,#0877da)] hover:underline"
           >
             <ArrowLeft className={`w-3.5 h-3.5 ${isAr ? "rotate-180" : ""}`} />
             <span>{dict.cart.continueShopping}</span>
@@ -131,7 +131,7 @@ export default function StoreCustomerAccountPage() {
         {!isAuthenticated ? (
           <div
             className={`max-w-md mx-auto rounded-3xl border p-6 space-y-4 ${
-              isDark ? "bg-[#0a0d14] border-white/10" : "bg-white border-[var(--color-border)]"
+              isDark ? "bg-[var(--color-surface)] border-white/10" : "bg-white border-[var(--color-border)]"
             }`}
           >
             <div className="flex gap-2">
@@ -139,7 +139,7 @@ export default function StoreCustomerAccountPage() {
                 type="button"
                 onClick={() => setAuthMode("login")}
                 className={`flex-1 h-9 rounded-xl text-xs font-bold ${
-                  authMode === "login" ? "bg-[var(--store-accent,#2f5bff)] text-white" : "bg-white/5 opacity-70"
+                  authMode === "login" ? "bg-[var(--store-accent,#0877da)] text-white" : "bg-white/5 opacity-70"
                 }`}
               >
                 {dict.account.signIn}
@@ -148,7 +148,7 @@ export default function StoreCustomerAccountPage() {
                 type="button"
                 onClick={() => setAuthMode("register")}
                 className={`flex-1 h-9 rounded-xl text-xs font-bold ${
-                  authMode === "register" ? "bg-[var(--store-accent,#2f5bff)] text-white" : "bg-white/5 opacity-70"
+                  authMode === "register" ? "bg-[var(--store-accent,#0877da)] text-white" : "bg-white/5 opacity-70"
                 }`}
               >
                 {dict.account.register}
@@ -201,7 +201,7 @@ export default function StoreCustomerAccountPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-10 rounded-xl bg-[var(--store-accent,#2f5bff)] text-white text-xs font-black disabled:opacity-50"
+                className="w-full h-10 rounded-xl bg-[var(--store-accent,#0877da)] text-white text-xs font-black disabled:opacity-50"
               >
                 {authMode === "login" ? dict.account.signIn : dict.account.register}
               </button>
@@ -213,10 +213,10 @@ export default function StoreCustomerAccountPage() {
             <div className="space-y-5">
               <div
                 className={`rounded-3xl border p-5 flex items-center gap-3 ${
-                  isDark ? "bg-[#0a0d14] border-white/10" : "bg-white border-[var(--color-border)]"
+                  isDark ? "bg-[var(--color-surface)] border-white/10" : "bg-white border-[var(--color-border)]"
                 }`}
               >
-                <div className="w-11 h-11 rounded-2xl bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_20%,transparent)] text-[var(--store-accent,#2f5bff)] flex items-center justify-center">
+                <div className="w-11 h-11 rounded-2xl bg-[color-mix(in_srgb,var(--store-accent,#0877da)_20%,transparent)] text-[var(--store-accent,#0877da)] flex items-center justify-center">
                   <User className="w-5 h-5" />
                 </div>
                 <div>
@@ -227,11 +227,11 @@ export default function StoreCustomerAccountPage() {
 
               <div
                 className={`rounded-3xl border p-5 space-y-3 ${
-                  isDark ? "bg-[#0a0d14] border-white/10" : "bg-white border-[var(--color-border)]"
+                  isDark ? "bg-[var(--color-surface)] border-white/10" : "bg-white border-[var(--color-border)]"
                 }`}
               >
                 <h2 className="text-sm font-black flex items-center gap-2">
-                  <Package className="w-4 h-4 text-[var(--store-accent,#2f5bff)]" />
+                  <Package className="w-4 h-4 text-[var(--store-accent,#0877da)]" />
                   <span>{dict.account.orderHistory}</span>
                 </h2>
                 {orders.length === 0 ? (
@@ -244,7 +244,7 @@ export default function StoreCustomerAccountPage() {
                         className="p-3 rounded-2xl border border-white/10 flex items-center justify-between text-xs"
                       >
                         <div>
-                          <p className="font-black text-[var(--store-accent,#2f5bff)]">{o.orderNumber}</p>
+                          <p className="font-black text-[var(--store-accent,#0877da)]">{o.orderNumber}</p>
                           <p className="opacity-60">{o.status}</p>
                         </div>
                         <p className="font-black">
@@ -260,11 +260,11 @@ export default function StoreCustomerAccountPage() {
             {/* Saved Egyptian Addresses */}
             <div
               className={`rounded-3xl border p-5 space-y-4 ${
-                isDark ? "bg-[#0a0d14] border-white/10" : "bg-white border-[var(--color-border)]"
+                isDark ? "bg-[var(--color-surface)] border-white/10" : "bg-white border-[var(--color-border)]"
               }`}
             >
               <h2 className="text-sm font-black flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[var(--store-accent,#2f5bff)]" />
+                <MapPin className="w-4 h-4 text-[var(--store-accent,#0877da)]" />
                 <span>{dict.account.addresses}</span>
               </h2>
               <div className="space-y-2">
@@ -351,7 +351,7 @@ export default function StoreCustomerAccountPage() {
                 />
                 <button
                   type="submit"
-                  className="w-full h-9 rounded-xl bg-[var(--store-accent,#2f5bff)] text-white text-xs font-bold"
+                  className="w-full h-9 rounded-xl bg-[var(--store-accent,#0877da)] text-white text-xs font-bold"
                 >
                   {dict.account.saveChanges}
                 </button>

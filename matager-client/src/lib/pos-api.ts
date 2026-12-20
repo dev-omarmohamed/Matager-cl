@@ -325,6 +325,11 @@ export interface PosReceiptPayload {
   };
   receiptSettings: {
     paperWidth: "58mm" | "80mm" | "A4";
+    showLogo?: boolean;
+    showStoreAddress?: boolean;
+    showCashierName?: boolean;
+    showTerminalCode?: boolean;
+    showBarcode?: boolean;
     showTaxOnReceipt: boolean;
     showQrOnReceipt: boolean;
     header: string;

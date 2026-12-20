@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useLanguage } from "@/i18n";
@@ -35,7 +36,12 @@ import {
   Plus,
   Minus,
 } from "lucide-react";
-import { APP_ROUTES, buildCashierUrl } from "@/config/routes";
+import {
+  buildDashboardUrl,
+  buildWholesalerUrl,
+  resolveDefaultWorkspaceUrl,
+  resolveSafeNextUrl,
+} from "@/config/routes";
 import { useAuth } from "@/context/AuthContext";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { isValidEmail, isValidPhone } from "@/lib/validation";
@@ -56,11 +62,11 @@ import {
 } from "@/lib/arab-countries";
 import {
   PRICING_PLANS,
-  POS_ONLY_PLAN,
   calculatePlanTotal,
+  POS_TERMINAL_PRICE,
   POS_ONLY_TERMINAL_PRICE,
-  YEARLY_DISCOUNT,
   type PlanDefinition,
+  type PlanId,
 } from "@/lib/pricing-calculator";
 
 export { ARAB_COUNTRIES, type ArabCountry, type ArabCity };
@@ -95,6 +101,7 @@ interface AuthModalProps {
   isOpen: boolean;
   initialMode?: "signin" | "signup";
   initialRole?: "owner" | "employee" | "wholesaler";
+  nextUrl?: string | null;
   initialPlanOptions?: InitialPlanOptions;
   onOpenEnterpriseContact?: () => void;
   onClose: () => void;
@@ -107,10 +114,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   initialMode = "signup",
   initialRole = "owner",
+  nextUrl = null,
   initialPlanOptions,
   onOpenEnterpriseContact,
   onClose,
 }) => {
+  const router = useRouter();
   const { dir, locale } = useLanguage();
   const { t } = useDashboardLanguage();
   const isAr = locale === "ar";
@@ -175,6 +184,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [isLaunching, setIsLaunching] = useState(false);
   const [signupError, setSignupError] = useState<string | null>(null);
   const {
+    user: authUser,
+    activeStoreId: authActiveStoreId,
+    wholesalerId: authWholesalerId,
+    isAuthenticated: authIsAuthenticated,
     login: authLogin,
     registerStoreOwner: authRegisterStoreOwner,
     logout: authLogout,
@@ -201,7 +214,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberDevice, setRememberDevice] = useState(true);
+  const [rememberDevice, setRememberDevice] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) setRememberDevice(false);
+  }, [isOpen]);
 
   // Measure dynamic body height smoothly with ResizeObserver
   useEffect(() => {
@@ -259,22 +276,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     return () => clearTimeout(timer);
   }, [isHeightAnimating, contentHeight]);
 
-  // Dynamic Pricing Calculation
+  // Dynamic Pricing Calculation (aligned with pricing-calculator.ts & backend SubscriptionsService)
   const calculateCurrentPrice = () => {
-    const isYearly = modalBilling === "yearly";
-    if (modalPricingMode === "pos_only") {
-      return isYearly
-        ? Math.round(posOnlyPosCount * POS_ONLY_TERMINAL_PRICE * 0.9)
-        : posOnlyPosCount * POS_ONLY_TERMINAL_PRICE;
-    } else {
-      const plan = PRICING_PLANS[activeSliderIndex] || PRICING_PLANS[2];
-      const base = isYearly ? Math.round(plan.monthlyBasePrice * 0.9) : plan.monthlyBasePrice;
-      const billablePosCount = plan.id === "tier_5" ? Math.max(0, catalogPosCount - 2) : catalogPosCount;
-      const pos = isYearly
-        ? Math.round(billablePosCount * POS_ONLY_TERMINAL_PRICE * 0.9)
-        : billablePosCount * POS_ONLY_TERMINAL_PRICE;
-      return base + pos;
-    }
+    const plan = PRICING_PLANS[activeSliderIndex] || PRICING_PLANS[2];
+    const result = calculatePlanTotal({
+      mode: modalPricingMode,
+      planId: modalPricingMode === "pos_only" ? "pos_only" : (plan.id as PlanId),
+      billing: modalBilling,
+      posCount: modalPricingMode === "pos_only" ? posOnlyPosCount : catalogPosCount,
+    });
+    return Math.round(result.netMonthlyTotal);
   };
 
   useEffect(() => {
@@ -505,13 +516,36 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   const generateStrongPassword = () => {
-    const emailUser = (email.split("@")[0] || "owner").replace(/[^a-zA-Z0-9]/g, "");
-    const halfEmailLen = Math.max(2, Math.ceil(emailUser.length / 2));
-    const emailPart = (emailUser.slice(0, halfEmailLen) || "adm").toLowerCase();
-    const cleanPhoneDigits = phone.replace(/\D/g, "");
-    const phonePart = cleanPhoneDigits.length >= 5 ? cleanPhoneDigits.slice(-5) : cleanPhoneDigits || "12345";
-    const generated = `m${emailPart}${phonePart}@matager`;
-    setSignupPassword(generated);
+    const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    const lower = "abcdefghijkmnopqrstuvwxyz";
+    const digits = "23456789";
+    const symbols = "@#$%&*!";
+    const all = upper + lower + digits + symbols;
+    const pick = (charset: string, byte: number) => charset[byte % charset.length];
+
+    const bytes = new Uint8Array(14);
+    if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = Math.floor(Math.random() * 256);
+      }
+    }
+
+    const chars = [
+      pick(upper, bytes[0]),
+      pick(lower, bytes[1]),
+      pick(digits, bytes[2]),
+      pick(symbols, bytes[3]),
+      ...Array.from(bytes.slice(4), (b) => pick(all, b)),
+    ];
+    // Deterministic Fisher-Yates shuffle using remaining entropy
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = bytes[i % bytes.length] % (i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+
+    setSignupPassword(chars.join(""));
     setShowSignupPassword(true);
     setPasswordNotice(isAr ? "✓ تم توليد كلمة مرور قوية وتطبيقها بنجاح!" : "✓ Strong password generated and applied!");
     setTimeout(() => setPasswordNotice(null), 4000);
@@ -595,18 +629,47 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   }, [isOpen]);
 
+  // If the user is already authenticated (e.g. via another tab) while the modal is open, redirect immediately
+  useEffect(() => {
+    if (!isOpen || !authIsAuthenticated || !authUser || isSignupSuccess || isLaunching || isSigningIn) {
+      return;
+    }
+    const safeNext = resolveSafeNextUrl(nextUrl);
+    const target =
+      safeNext ||
+      resolveDefaultWorkspaceUrl(authUser, {
+        activeStoreId: authActiveStoreId,
+        wholesalerId: authWholesalerId,
+      });
+    onClose();
+    router.replace(target);
+  }, [
+    authActiveStoreId,
+    authIsAuthenticated,
+    authUser,
+    authWholesalerId,
+    isLaunching,
+    isOpen,
+    isSigningIn,
+    isSignupSuccess,
+    nextUrl,
+    onClose,
+    router,
+  ]);
+
   useEffect(() => {
     if (!isSignupSuccess) return;
     if (redirectCountdown <= 0) {
-      const sId = signupSuccessData?.storeId || `store_${Date.now()}`;
-      window.location.href = `/dashboard?storeId=${sId}`;
+      const sId = signupSuccessData?.storeId || "";
+      onClose();
+      router.replace(buildDashboardUrl(sId || undefined));
       return;
     }
     const timer = setTimeout(() => {
       setRedirectCountdown((prev) => prev - 1);
     }, 1000);
     return () => clearTimeout(timer);
-  }, [isSignupSuccess, redirectCountdown, signupSuccessData]);
+  }, [isSignupSuccess, redirectCountdown, signupSuccessData, onClose, router]);
 
   const switchMode = (newMode: "signin" | "signup") => {
     setMode(newMode);
@@ -708,7 +771,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
       const cleanPhoneDigits = phone.replace(/\D/g, "");
       const fullPhone = `${phoneCountryCode}${cleanPhoneDigits}`;
-      const posCount = modalPricingMode === "pos_only" ? posOnlyPosCount : Math.max(1, catalogPosCount);
+      const posCount = modalPricingMode === "pos_only" ? posOnlyPosCount : catalogPosCount;
+      const planCode = modalPricingMode === "pos_only" ? "pos_only" : selectedVolumeTier;
 
       authRegisterStoreOwner({
         ownerName: legalName.trim() || storeName.trim(),
@@ -720,7 +784,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         category,
         salesChannel: finalSalesChannel,
         expectedVolume,
-        selectedPlan,
+        selectedPlan: planCode,
+        pricingMode: modalPricingMode,
+        billingCycle: modalBilling,
         posCount,
         currency: activeCountryObj.currency,
         country,
@@ -731,7 +797,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           const sId = session.store?.id || session.user.storeId || "";
           const subdomain =
             (session.store?.subdomain as string | undefined) ||
-            `${storeName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store"}.matager.com`;
+            `${storeName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store"}.matager.eg`;
 
           setIsLaunching(false);
           setSignupSuccessData({
@@ -795,24 +861,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         rememberDevice,
         surface: "dashboard",
       });
-      const role = session.user.role;
 
-      if (role === "WHOLESALER") {
-        await authLogout();
-        setRoleError(t.auth.wholesalerSignup.wrongRoleError);
-        setIsSigningIn(false);
-        return;
-      }
+      const safeNext = resolveSafeNextUrl(nextUrl);
+      const targetUrl =
+        safeNext ||
+        resolveDefaultWorkspaceUrl(session.user, {
+          activeStoreId: session.store?.id || session.user.storeId || undefined,
+          wholesalerId: session.user.wholesalerId || undefined,
+        });
 
       handleClose();
-      if (role === "SUPER_ADMIN") {
-        window.location.href = "/admin";
-      } else if (role === "CASHIER" && session.user.storeId) {
-        window.location.href = buildCashierUrl(session.user.storeId);
-      } else {
-        const sId = session.user.storeId || session.store?.id || "";
-        window.location.href = sId ? `/dashboard?storeId=${encodeURIComponent(sId)}` : "/dashboard";
-      }
+      router.replace(targetUrl);
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : null;
       if (apiErr?.code === "NETWORK_ERROR") {
@@ -877,7 +936,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  const handleWholesalerSignIn = async () => {
+  const handleWholesalerSignIn = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setRoleError(null);
     setSigninError(null);
     const cleanEmail = identifier.trim().toLowerCase();
@@ -904,9 +964,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       }
       const wid = session.user.wholesalerId || "";
       handleClose();
-      window.location.href = wid
-        ? `/wholesaler?wholesalerId=${encodeURIComponent(wid)}`
-        : "/wholesaler";
+      router.replace(
+        session.user.role === "SUPER_ADMIN"
+          ? resolveDefaultWorkspaceUrl(session.user)
+          : buildWholesalerUrl(wid || undefined),
+      );
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : null;
       setSigninError(
@@ -921,7 +983,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   if (!isOpen && !resetPopupEmail) return null;
 
   const capabilitiesCount = (isAr ? currentSelectedPlan.capabilitiesAr : currentSelectedPlan.capabilities).length;
-  const posTerminalPrice = modalBilling === "yearly" ? 180 : POS_ONLY_TERMINAL_PRICE;
+  const catalogPosTerminalPrice = modalBilling === "yearly" ? Math.round(POS_TERMINAL_PRICE * 0.9) : POS_TERMINAL_PRICE;
+  const posOnlyTerminalPrice = modalBilling === "yearly" ? Math.round(POS_ONLY_TERMINAL_PRICE * 0.9) : POS_ONLY_TERMINAL_PRICE;
   const viewKey = `${screen}-${selectedRole}-${mode}-${signupStep}-${modalPricingMode}-${signinForgotMode}-${isSignupSuccess}`;
 
   return (
@@ -1055,6 +1118,44 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
                 )}
 
+                {/* Account Type Switcher during Sign Up */}
+                {screen === "auth" && mode === "signup" && !isSignupSuccess && (
+                  <div className="mb-3 grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedRole("merchant");
+                        setRoleError(null);
+                        setSignupError(null);
+                      }}
+                      className={`py-1.5 px-2.5 rounded-[8px] font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                        selectedRole === "merchant"
+                          ? "bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-sm border border-[var(--color-border)]"
+                          : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                      }`}
+                    >
+                      <Store className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{isAr ? "تاجر / متجر" : "Merchant Store"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedRole("wholesaler");
+                        setRoleError(null);
+                        setSignupError(null);
+                      }}
+                      className={`py-1.5 px-2.5 rounded-[8px] font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                        selectedRole === "wholesaler"
+                          ? "bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-sm border border-[var(--color-border)]"
+                          : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                      }`}
+                    >
+                      <Building className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{isAr ? "مورد جملة B2B" : "B2B Wholesaler"}</span>
+                    </button>
+                  </div>
+                )}
+
                 {/* Wholesaler flows */}
                 {screen === "auth" && selectedRole === "wholesaler" && (
                   <div className="space-y-4">
@@ -1064,7 +1165,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onClose={handleClose}
                           onSuccess={(wid) => {
                             handleClose();
-                            window.location.href = `/wholesaler?wholesalerId=${wid}`;
+                            router.replace(buildWholesalerUrl(wid));
                           }}
                         />
                         <div className="pt-3 text-center border-t border-[var(--color-border-subtle)]">
@@ -1077,7 +1178,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         </div>
                       </>
                     ) : (
-                      <div className="space-y-3">
+                      <form onSubmit={handleWholesalerSignIn} noValidate className="space-y-3">
                         <div>
                           <span className="text-[11px] font-ui text-[var(--color-text-muted)] tracking-wider font-bold block mb-1">
                             WHOLESALER ACCESS PORTAL
@@ -1091,6 +1192,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               : "Sign in to manage your wholesale catalog, volume tiers, and merchant inquiries."}
                           </p>
                         </div>
+
+                        {signinError && (
+                          <div className="p-2.5 rounded-xl bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-xs text-[var(--color-status-red)]">
+                            {signinError}
+                          </div>
+                        )}
 
                         <div>
                           <label className="block text-xs font-medium text-[var(--color-text-secondary)] mb-1.5">
@@ -1157,12 +1264,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                         <div className="pt-1">
                           <button
-                            type="button"
-                            onClick={handleWholesalerSignIn}
-                            disabled={!identifier.trim()}
+                            type="submit"
+                            disabled={!identifier.trim() || isSigningIn}
                             className="msm-next w-full py-2.5"
                           >
-                            <span>{t.auth.wholesalerSignup.signinTab}</span>
+                            <span>
+                              {isSigningIn
+                                ? isAr
+                                  ? "جاري الدخول..."
+                                  : "Signing in..."
+                                : t.auth.wholesalerSignup.signinTab}
+                            </span>
                             <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                           </button>
                         </div>
@@ -1175,7 +1287,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             </button>
                           </p>
                         </div>
-                      </div>
+                      </form>
                     )}
                   </div>
                 )}
@@ -1209,12 +1321,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <div className="flex items-center justify-between text-[11px] pb-1.5 border-b border-[var(--color-border-subtle)]">
                         <span className="text-[var(--color-text-secondary)]">{isAr ? "رابط المتجر:" : "Store URL:"}</span>
                         <a
-                          href={`https://${signupSuccessData.subdomain}`}
+                          href={`https://${signupSuccessData.subdomain.replace(/^https?:\/\//, "")}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-[var(--color-primary-light)] font-mono font-medium hover:underline flex items-center gap-1"
                         >
-                          <span>www.{signupSuccessData.subdomain.replace(/^www\./, "")}</span>
+                          <span dir="ltr">{signupSuccessData.subdomain.replace(/^https?:\/\//, "")}</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
@@ -1291,7 +1403,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         type="button"
                         onClick={() => {
                           const sId = signupSuccessData.storeId;
-                          window.location.href = `/dashboard?storeId=${sId}`;
+                          onClose();
+                          router.replace(buildDashboardUrl(sId || undefined));
                         }}
                         className="msm-next w-full py-3 text-xs font-semibold shadow-lg shadow-[var(--color-primary-dark)]/25"
                       >
@@ -1470,11 +1583,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                   <p className="text-[9px] text-[var(--color-text-muted)] mt-0.5">
                                     {currentSelectedPlan.id === "tier_5"
                                       ? isAr
-                                        ? `تتضمن الباقة 2 مجاناً. ${posTerminalPrice} ج.م لكل محطة إضافية`
-                                        : `Includes 2 free. ${posTerminalPrice} EGP / extra terminal`
+                                        ? `تتضمن الباقة 2 مجاناً. ${catalogPosTerminalPrice} ج.م لكل محطة إضافية`
+                                        : `Includes 2 free. ${catalogPosTerminalPrice} EGP / extra terminal`
                                       : isAr
-                                        ? `${posTerminalPrice} ج.م لكل محطة`
-                                        : `${posTerminalPrice} EGP / terminal`}
+                                        ? `${catalogPosTerminalPrice} ج.م لكل محطة`
+                                        : `${catalogPosTerminalPrice} EGP / terminal`}
                                   </p>
                                 </div>
                                 <div className="inline-flex items-center gap-1">
@@ -1565,8 +1678,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 </label>
                                 <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">
                                   {isAr
-                                    ? `${posTerminalPrice} ج.م لكل نقطة بيع شهرياً ${modalBilling === "yearly" ? "(خصم 10%)" : ""}`
-                                    : `${posTerminalPrice} EGP / register / mo ${modalBilling === "yearly" ? "(10% discount)" : ""}`}
+                                    ? `${posOnlyTerminalPrice} ج.م لكل نقطة بيع شهرياً ${modalBilling === "yearly" ? "(خصم 10%)" : ""}`
+                                    : `${posOnlyTerminalPrice} EGP / register / mo ${modalBilling === "yearly" ? "(10% discount)" : ""}`}
                                 </p>
                               </div>
 
@@ -1603,11 +1716,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 <div className="text-[9px] text-[var(--color-text-muted)]">
                                   {modalBilling === "yearly"
                                     ? isAr
-                                      ? `سعر سنوي مخفض (${posTerminalPrice} ج.م × عدد الأجهزة)`
-                                      : `Yearly rate (${posTerminalPrice} EGP × registers)`
+                                      ? `سعر سنوي مخفض (${posOnlyTerminalPrice} ج.م × عدد الأجهزة)`
+                                      : `Yearly rate (${posOnlyTerminalPrice} EGP × registers)`
                                     : isAr
-                                      ? `سعر شهري اعتيادي (${posTerminalPrice} ج.م × عدد الأجهزة)`
-                                      : `Standard monthly rate (${posTerminalPrice} EGP × registers)`}
+                                      ? `سعر شهري اعتيادي (${posOnlyTerminalPrice} ج.م × عدد الأجهزة)`
+                                      : `Standard monthly rate (${posOnlyTerminalPrice} EGP × registers)`}
                                 </div>
                               </div>
                               <div className="text-right rtl:text-left">
@@ -1669,7 +1782,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 {isAr ? "رابط المتجر المقترح:" : "Suggested store URL:"}
                               </span>
                               <span className="font-semibold text-[var(--color-primary-light)]" dir="ltr">
-                                www.{formatStoreSlug(storeName)}.com
+                                {formatStoreSlug(storeName)}.matager.eg
                               </span>
                             </div>
                           </div>
@@ -1922,7 +2035,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                           <div>
                             <label className="block text-[11px] font-medium text-[var(--color-text-secondary)] mb-1">
-                              {isAr ? "رقم الهاتف المحمول)" : "Mobile Phone"}
+                              {isAr ? "رقم الهاتف المحمول" : "Mobile Phone"}
                             </label>
                             <div className="flex gap-2">
                               <div className="w-24 sm:w-28 shrink-0">
@@ -1988,7 +2101,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 required
                                 value={signupPassword}
                                 onChange={(e) => setSignupPassword(e.target.value)}
-                                placeholder={isAr ? "أدخل كلمة مرور تتجاوز 10 خانات" : "Enter password exceeding 10 characters"}
+                                placeholder={isAr ? "أدخل كلمة مرور من 8 أحرف على الأقل" : "Enter at least 8 characters"}
                                 dir="ltr"
                                 className="input-theme-gradient w-full ps-3 pe-10 py-2 rounded-[10px] text-sm font-ui"
                               />
@@ -2127,8 +2240,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             <span>
                               {signupStep === 6
                                 ? isAr
-                                  ? "ادفع وأطلق مساحة عملك"
-                                  : "Pay & Launch your workspace"
+                                  ? "أطلق مساحة عملك"
+                                  : "Launch your workspace"
                                 : isAr
                                   ? "المتابعة"
                                   : "Continue"}
@@ -2255,15 +2368,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <form onSubmit={handleSingleStepSignIn} noValidate className="space-y-3">
                         <div>
                           <span className="text-[10px] font-ui text-[var(--color-text-muted)] tracking-wider font-bold block mb-0.5">
-                            STORE OWNER ACCESS
+                            MATAGER ACCESS
                           </span>
                           <h2 className="font-heading text-xl sm:text-2xl font-normal text-[var(--color-text-primary)]">
                             {isAr ? "تسجيل الدخول إلى متاجر" : "Sign In to Matager"}
                           </h2>
                           <p className="msm-sub text-xs text-[var(--color-text-secondary)] mt-1">
                             {isAr
-                              ? "تسجيل دخول صاحب المتجر إلى مساحة العمل."
-                              : "Store Owner sign in to your store workspace."}
+                              ? "سجّل الدخول للوصول إلى مساحة عملك على متاجر."
+                              : "Sign in to access your Matager workspace."}
                           </p>
                         </div>
 

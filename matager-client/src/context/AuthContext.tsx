@@ -292,8 +292,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const data = event.data as { type?: string; payload?: AuthSessionMeta } | null;
           if (data?.type === "LOGOUT") {
             clearLocalSessionState();
-          } else if (data?.type === "SESSION_UPDATED" && data.payload) {
-            setSessionMeta(data.payload);
+          } else if (data?.type === "SESSION_UPDATED") {
+            if (data.payload) {
+              setSessionMeta(data.payload);
+            }
+            void refreshSession();
           }
         };
       } catch {
@@ -311,7 +314,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       authChannelRef.current = null;
     };
-  }, [clearLocalSessionState, broadcastAuthEvent]);
+  }, [clearLocalSessionState, broadcastAuthEvent, refreshSession]);
 
   useEffect(() => {
     let active = true;

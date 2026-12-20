@@ -457,11 +457,34 @@ export class FirestoreService {
     }
   }
 
-  private stripUndefined<T extends Record<string, any>>(obj: T): T {
-    const out: Record<string, any> = {};
-    for (const [k, v] of Object.entries(obj)) {
-      if (v !== undefined) out[k] = v;
+  private stripUndefinedValue(val: unknown): unknown {
+    if (val === null || val === undefined || typeof val !== 'object') {
+      return val;
     }
-    return out as T;
+    if (
+      val instanceof Date ||
+      Buffer.isBuffer(val) ||
+      val instanceof Uint8Array ||
+      typeof (val as Record<string, unknown>).toMillis === 'function' ||
+      typeof (val as Record<string, unknown>).isEqual === 'function'
+    ) {
+      return val;
+    }
+    if (Array.isArray(val)) {
+      return val
+        .filter((item) => item !== undefined)
+        .map((item) => this.stripUndefinedValue(item));
+    }
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+      if (v !== undefined) {
+        out[k] = this.stripUndefinedValue(v);
+      }
+    }
+    return out;
+  }
+
+  private stripUndefined<T extends Record<string, any>>(obj: T): T {
+    return this.stripUndefinedValue(obj) as T;
   }
 }

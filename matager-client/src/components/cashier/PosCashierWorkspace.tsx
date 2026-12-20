@@ -30,6 +30,7 @@ import {
   Wifi,
   WifiOff,
   X,
+  Zap,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboardLanguage } from "@/lib/i18n";
@@ -52,6 +53,7 @@ import {
   QueuedOfflineTransaction,
 } from "@/lib/pos-api";
 import { apiClient } from "@/lib/api-client";
+import { studioApi, type StudioPosConfig, type StudioPosQuickTile } from "@/lib/studio-api";
 import { fetchCashierStoreProducts } from "@/lib/cashier-service";
 import { PosCheckoutModal } from "./PosCheckoutModal";
 import { PosCustomerModal } from "./PosCustomerModal";
@@ -142,6 +144,72 @@ const DEFAULT_SETTINGS: PosSettings = {
   },
 };
 
+function mergeStudioConfigIntoPosSettings(
+  base: PosSettings,
+  studioCfg: StudioPosConfig | null,
+): PosSettings {
+  if (!studioCfg) return base;
+  const methods = new Set(
+    Array.isArray(studioCfg.enabledPaymentMethods) && studioCfg.enabledPaymentMethods.length > 0
+      ? studioCfg.enabledPaymentMethods
+      : ["CASH"],
+  );
+  const actions = studioCfg.enabledActions;
+  const receipt = studioCfg.receipt;
+  return {
+    ...base,
+    autoPrintReceipt: Boolean(studioCfg.autoPrintReceipt),
+    maxCashierDiscountPercent: Number(
+      studioCfg.maxCashierDiscountPercent ?? base.maxCashierDiscountPercent,
+    ),
+    allowCashierDiscounts: actions ? actions.applyDiscount !== false : base.allowCashierDiscounts,
+    allowSplitPayments: actions
+      ? actions.splitPayment !== false && (methods.has("SPLIT") || methods.size > 1)
+      : base.allowSplitPayments,
+    allowSuspendedSales: actions ? actions.holdCart !== false : base.allowSuspendedSales,
+    allowPriceOverride: actions ? Boolean(actions.customPriceOverride) : base.allowPriceOverride,
+    receiptPaperWidth: receipt?.paperWidth || base.receiptPaperWidth,
+    showTaxOnReceipt: receipt ? receipt.showTaxBreakdown !== false : base.showTaxOnReceipt,
+    showQrOnReceipt: receipt ? receipt.showQrCode !== false : base.showQrOnReceipt,
+    receiptHeader: receipt?.headerEn ?? base.receiptHeader,
+    receiptHeaderAr: receipt?.headerAr ?? base.receiptHeaderAr,
+    receiptFooter: receipt?.footerEn ?? base.receiptFooter,
+    receiptFooterAr: receipt?.footerAr ?? base.receiptFooterAr,
+    returnPolicy: receipt?.legalNoticeEn ?? base.returnPolicy,
+    returnPolicyAr: receipt?.legalNoticeAr ?? base.returnPolicyAr,
+    tenders: {
+      ...base.tenders,
+      cash: methods.has("CASH"),
+      card: methods.has("CARD"),
+      kashier: methods.has("CARD") || methods.has("WALLET"),
+      wallet: methods.has("WALLET"),
+      instapay: methods.has("INSTAPAY"),
+    },
+  };
+}
+
+function playPosBeep() {
+  if (typeof window === "undefined") return;
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.085);
+    setTimeout(() => void ctx.close().catch(() => null), 150);
+  } catch {
+    // ignore audio errors
+  }
+}
+
 const createBlankCart = (idx: number): ActiveCart => ({
   id: `cart_${Date.now()}_${idx}`,
   label: `#${idx}`,
@@ -185,6 +253,7 @@ export const PosCashierWorkspace: React.FC = () => {
 
   // Operational Context State
   const [settings, setSettings] = useState<PosSettings>(DEFAULT_SETTINGS);
+  const [studioPosConfig, setStudioPosConfig] = useState<StudioPosConfig | null>(null);
   const [terminals, setTerminals] = useState<PosTerminal[]>([]);
   const [branches, setBranches] = useState<Array<{ id: string; name: string }>>([]);
   const [selectedBranchId, setSelectedBranchId] = useState<string>("");
@@ -301,9 +370,10 @@ export const PosCashierWorkspace: React.FC = () => {
       const matchedStore =
         ownedStores.find((s) => s.id === storeId || s.legacyId === storeId) || ownedStores[0];
 
-      const [storeRecord, cfg, terms, brs, rawBackendProds, held] = await Promise.all([
+      const [storeRecord, cfg, studioCfg, terms, brs, rawBackendProds, held] = await Promise.all([
         apiClient.get<Record<string, any>>(`/stores/${encodeURIComponent(storeId)}`).catch(() => null),
         posApi.getSettings(storeId).catch(() => DEFAULT_SETTINGS),
+        studioApi.getPosConfig(storeId).catch(() => null),
         posApi.listTerminals(storeId).catch(() => []),
         posApi.listBranches(storeId).catch(() => []),
         posApi.listProducts(storeId, { limit: 1000 }).catch(() => []),
@@ -325,7 +395,8 @@ export const PosCashierWorkspace: React.FC = () => {
         allProducts: [],
       }));
 
-      setSettings(cfg);
+      setStudioPosConfig(studioCfg);
+      setSettings(mergeStudioConfigIntoPosSettings(cfg, studioCfg));
       setTerminals(Array.isArray(terms) ? terms : []);
       setBranches(Array.isArray(brs) ? brs : []);
       setHeldCarts(Array.isArray(held) ? held : []);
@@ -392,6 +463,86 @@ export const PosCashierWorkspace: React.FC = () => {
   useEffect(() => {
     void bootstrapStore();
   }, [bootstrapStore]);
+
+  // Live propagation of Studio POS Designer changes via BroadcastChannel, localStorage, and window focus
+  useEffect(() => {
+    if (!storeId || !hasValidPosRole || typeof window === "undefined") return;
+
+    const applyIncoming = (nextCfg: StudioPosConfig, notify = false) => {
+      setStudioPosConfig(nextCfg);
+      setSettings((prev) => mergeStudioConfigIntoPosSettings(prev, nextCfg));
+      if (notify) {
+        showToast(
+          "info",
+          isAr ? "تم تحديث إعدادات نقطة البيع من الاستوديو" : "POS configuration updated from Studio",
+        );
+      }
+    };
+
+    const refreshPosConfigFromServer = async () => {
+      try {
+        const [freshSettings, freshStudio] = await Promise.all([
+          posApi.getSettings(storeId).catch(() => null),
+          studioApi.getPosConfig(storeId).catch(() => null),
+        ]);
+        if (freshStudio) {
+          setStudioPosConfig(freshStudio);
+        }
+        if (freshSettings || freshStudio) {
+          setSettings((prev) =>
+            mergeStudioConfigIntoPosSettings(freshSettings || prev, freshStudio),
+          );
+        }
+      } catch {
+        // ignore transient refresh errors
+      }
+    };
+
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        channel = new BroadcastChannel("matager_pos_config_sync");
+        channel.onmessage = (event) => {
+          const data = event.data as { type?: string; storeId?: string; config?: StudioPosConfig } | null;
+          if (data?.type === "POS_CONFIG_UPDATED" && data.storeId === storeId && data.config) {
+            applyIncoming(data.config, true);
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
+
+    const storageKey = `matager_pos_studio_cfg_${storeId}`;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== storageKey || !e.newValue) return;
+      try {
+        const parsed = JSON.parse(e.newValue) as { config?: StudioPosConfig };
+        if (parsed?.config) {
+          applyIncoming(parsed.config, true);
+        }
+      } catch {
+        // ignore malformed storage payloads
+      }
+    };
+
+    const onFocus = () => {
+      void refreshPosConfigFromServer();
+    };
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onFocus);
+      try {
+        channel?.close();
+      } catch {
+        // ignore
+      }
+    };
+  }, [storeId, hasValidPosRole, isAr, showToast]);
 
   // Sync offline queue automatically when returning online
   const handleSyncOfflineQueue = useCallback(async () => {
@@ -500,8 +651,14 @@ export const PosCashierWorkspace: React.FC = () => {
       });
 
       setRecentIds((prev) => [product.id, ...prev.filter((id) => id !== product.id)].slice(0, 12));
+      if (studioPosConfig?.enableSoundFeedback) {
+        playPosBeep();
+      }
+      if (studioPosConfig?.enableBarcodeFocusLock) {
+        requestAnimationFrame(() => searchInputRef.current?.focus());
+      }
     },
-    [updateActiveCart],
+    [updateActiveCart, studioPosConfig?.enableSoundFeedback, studioPosConfig?.enableBarcodeFocusLock],
   );
 
   const handleProductClick = (product: PosProduct) => {
@@ -697,10 +854,18 @@ export const PosCashierWorkspace: React.FC = () => {
 
     const manualDisc = itemDiscounts + cartDisc;
     const manualDiscPct = subtotal > 0 ? (manualDisc / subtotal) * 100 : 0;
+    const pinThreshold =
+      studioPosConfig?.requireManagerPinAboveDiscountPercent !== undefined
+        ? Number(studioPosConfig.requireManagerPinAboveDiscountPercent)
+        : Number(settings.maxCashierDiscountPercent);
+    const effectiveApprovalLimit = Math.min(
+      Number(settings.maxCashierDiscountPercent),
+      pinThreshold,
+    );
     const requiresApproval =
       manualDisc > 0 &&
       !isManagerOrAbove &&
-      (!settings.allowCashierDiscounts || manualDiscPct > settings.maxCashierDiscountPercent);
+      (!settings.allowCashierDiscounts || manualDiscPct > effectiveApprovalLimit);
 
     return {
       subtotal,
@@ -713,7 +878,76 @@ export const PosCashierWorkspace: React.FC = () => {
       requiresApproval,
       approvalReasons: requiresApproval ? ["DISCOUNT_LIMIT_EXCEEDED"] : [],
     };
-  }, [activeCart, settings, isManagerOrAbove]);
+  }, [activeCart, settings, isManagerOrAbove, studioPosConfig?.requireManagerPinAboveDiscountPercent]);
+
+  const handleQuickTileClick = useCallback(
+    (tile: StudioPosQuickTile) => {
+      const label = isAr ? tile.labelAr || tile.labelEn : tile.labelEn || tile.labelAr;
+      if (tile.actionType === "discount") {
+        if (!settings.allowCashierDiscounts) {
+          showToast("error", isAr ? "الخصومات معطلة في إعدادات نقطة البيع" : "Discounts are disabled in POS settings");
+          return;
+        }
+        const pct = Math.max(0, Math.min(100, Number(tile.value || 0)));
+        updateActiveCart((c) => ({ ...c, cartDiscountPercent: pct }));
+        showToast("success", `${label} (${pct}%)`);
+      } else if (tile.actionType === "note") {
+        const noteText = (tile.value || label || "").trim();
+        if (!noteText) return;
+        updateActiveCart((c) => ({
+          ...c,
+          notes: c.notes ? `${c.notes} | ${noteText}` : noteText,
+        }));
+        showToast("info", `${isAr ? "تمت إضافة ملاحظة:" : "Note added:"} ${noteText}`);
+      } else if (tile.actionType === "category") {
+        const target = (tile.categoryId || tile.value || "All").trim();
+        setActiveCategory(target || "All");
+        setCatalogTab("all");
+      } else if (tile.actionType === "product") {
+        const target = (tile.productId || tile.value || "").trim().toLowerCase();
+        const found = products.find(
+          (p) =>
+            p.id.toLowerCase() === target ||
+            String(p.sku || "").toLowerCase() === target ||
+            String(p.barcode || "").toLowerCase() === target,
+        );
+        if (found) {
+          addLineToCart(found, null, found.unitOfMeasure || "piece");
+          showToast("success", `${isAr ? "تمت الإضافة:" : "Added:"} ${isAr ? found.nameAr || found.name : found.name}`);
+        } else {
+          showToast("error", isAr ? "لم يتم العثور على المنتج المرتبط" : "Linked product not found");
+        }
+      }
+    },
+    [addLineToCart, isAr, products, settings.allowCashierDiscounts, showToast, updateActiveCart],
+  );
+
+  // Derived Studio layout & visibility controls
+  const posLayoutMode = studioPosConfig?.layoutMode || "grid_left";
+  const posGridCols = Math.max(2, Math.min(6, Number(studioPosConfig?.gridColumns || 4)));
+  const posTileSize = studioPosConfig?.tileSize || "comfortable";
+  const posShowImages = studioPosConfig?.showProductImages !== false;
+  const posShowStock = studioPosConfig?.showStockBadges !== false;
+  const posQuickTiles = Array.isArray(studioPosConfig?.quickTiles) ? studioPosConfig.quickTiles : [];
+  const posActions = studioPosConfig?.enabledActions;
+  const canHoldCart = posActions ? posActions.holdCart !== false : settings.allowSuspendedSales;
+  const canLookupCustomer = posActions ? posActions.customerLookup !== false : true;
+  const canReturnsExchange = posActions ? posActions.returnsExchange !== false : true;
+  const canShiftSummary = posActions ? posActions.shiftSummary !== false : true;
+  const gridColsClass =
+    posGridCols === 2
+      ? "grid-cols-2"
+      : posGridCols === 3
+        ? "grid-cols-2 sm:grid-cols-3"
+        : posGridCols === 5
+          ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+          : posGridCols === 6
+            ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
+            : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
+  const tilePaddingClass =
+    posTileSize === "compact" ? "p-2" : posTileSize === "touch_xl" ? "p-3.5" : "p-2.5";
+  const tileImageAspectClass =
+    posTileSize === "compact" ? "aspect-[16/10]" : posTileSize === "touch_xl" ? "aspect-square" : "aspect-[4/3]";
 
   const categories = useMemo(() => {
     const set = new Set<string>(["All"]);
@@ -1250,16 +1484,18 @@ export const PosCashierWorkspace: React.FC = () => {
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowTransactionsModal(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-surface-hover)] text-xs font-medium shrink-0"
-          >
-            <History className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">{pt.transactions}</span>
-          </button>
+          {canReturnsExchange && (
+            <button
+              type="button"
+              onClick={() => setShowTransactionsModal(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-surface-hover)] text-xs font-medium shrink-0"
+            >
+              <History className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">{pt.transactions}</span>
+            </button>
+          )}
 
-          {activeShift && (
+          {activeShift && canShiftSummary && (
             <button
               type="button"
               onClick={() => setShowShiftModal(true)}
@@ -1327,9 +1563,19 @@ export const PosCashierWorkspace: React.FC = () => {
       </header>
 
       {/* Main Two-Column Retail Layout */}
-      <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+      <div
+        className={`flex-1 min-h-0 flex flex-col overflow-hidden ${
+          posLayoutMode === "cart_left" ? "md:flex-row-reverse" : "md:flex-row"
+        }`}
+      >
         {/* Product Discovery Area */}
-        <section className="flex-1 min-w-0 flex flex-col overflow-hidden border-e border-[var(--color-border)]">
+        <section
+          className={`flex-1 min-w-0 flex flex-col overflow-hidden ${
+            posLayoutMode === "cart_left"
+              ? "border-s border-[var(--color-border)]"
+              : "border-e border-[var(--color-border)]"
+          }`}
+        >
           {/* Search + Barcode + Quick Tabs */}
           <div className="p-3 border-b border-[var(--color-border)] bg-[var(--color-surface)] space-y-2.5">
             <div className="flex gap-2">
@@ -1400,6 +1646,23 @@ export const PosCashierWorkspace: React.FC = () => {
                 ))}
               </div>
             </div>
+            {/* Studio Quick Hotkey Tiles Strip */}
+            {posQuickTiles.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pt-0.5">
+                <Zap className="w-3.5 h-3.5 text-[var(--color-primary-light)] shrink-0" aria-hidden="true" />
+                {posQuickTiles.map((qt) => (
+                  <button
+                    key={qt.id}
+                    type="button"
+                    onClick={() => handleQuickTileClick(qt)}
+                    style={{ backgroundColor: qt.color || "#2563eb" }}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white shrink-0 shadow-xs hover:brightness-110 active:scale-95 transition"
+                  >
+                    {isAr ? qt.labelAr || qt.labelEn : qt.labelEn || qt.labelAr}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Product Grid OR Held Carts View */}
@@ -1451,7 +1714,7 @@ export const PosCashierWorkspace: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5">
+              <div className={`grid ${gridColsClass} gap-2.5`}>
                 {filteredProducts.map((p) => {
                   const low = p.stockQty <= (p.lowStockThreshold ?? 5);
                   const out = p.stockQty <= 0;
@@ -1464,7 +1727,7 @@ export const PosCashierWorkspace: React.FC = () => {
                     <div
                       key={p.id}
                       onClick={() => (!out || settings.allowNegativeStock) && handleProductClick(p)}
-                      className={`group relative rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5 flex flex-col justify-between transition cursor-pointer ${
+                      className={`group relative rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] ${tilePaddingClass} flex flex-col justify-between transition cursor-pointer ${
                         out && !settings.allowNegativeStock
                           ? "opacity-50 cursor-not-allowed"
                           : "hover:border-[var(--color-primary-light)] hover:shadow-md active:scale-[0.98]"
@@ -1483,17 +1746,23 @@ export const PosCashierWorkspace: React.FC = () => {
                         <Star className={`w-3 h-3 ${isFav ? "fill-[var(--color-status-amber)] text-[var(--color-status-amber)]" : ""}`} />
                       </button>
 
-                      <div className="aspect-[4/3] rounded-lg bg-[var(--color-canvas)] mb-2 overflow-hidden flex items-center justify-center">
-                        {p.primaryImage ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={p.primaryImage} alt={p.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <ShoppingCart className="w-6 h-6 text-[var(--color-text-muted)] opacity-40" />
-                        )}
-                      </div>
+                      {posShowImages && (
+                        <div className={`${tileImageAspectClass} rounded-lg bg-[var(--color-canvas)] mb-2 overflow-hidden flex items-center justify-center`}>
+                          {p.primaryImage ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={p.primaryImage} alt={p.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <ShoppingCart className="w-6 h-6 text-[var(--color-text-muted)] opacity-40" />
+                          )}
+                        </div>
+                      )}
 
                       <div>
-                        <div className="font-semibold text-xs leading-snug line-clamp-2">
+                        <div
+                          className={`font-semibold leading-snug line-clamp-2 ${
+                            posTileSize === "touch_xl" ? "text-sm" : "text-xs"
+                          }`}
+                        >
                           {isAr ? p.nameAr || p.name : p.name}
                         </div>
                         <div className="text-[10px] text-[var(--color-text-muted)] truncate mt-0.5">
@@ -1503,18 +1772,26 @@ export const PosCashierWorkspace: React.FC = () => {
                       </div>
 
                       <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[var(--color-border)]">
-                        <span className="font-bold text-xs text-[var(--color-primary-light)]">{fmt(displayPrice)}</span>
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
-                            out
-                              ? "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
-                              : low
-                                ? "bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
-                                : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                          className={`font-bold text-[var(--color-primary-light)] ${
+                            posTileSize === "touch_xl" ? "text-sm" : "text-xs"
                           }`}
                         >
-                          {out ? pt.outOfStock : p.stockQty}
+                          {fmt(displayPrice)}
                         </span>
+                        {posShowStock && (
+                          <span
+                            className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${
+                              out
+                                ? "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
+                                : low
+                                  ? "bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
+                                  : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                            }`}
+                          >
+                            {out ? pt.outOfStock : p.stockQty}
+                          </span>
+                        )}
                       </div>
                     </div>
                   );
@@ -1530,7 +1807,11 @@ export const PosCashierWorkspace: React.FC = () => {
         </section>
 
         {/* Shopping Cart & Checkout Rail */}
-        <aside className="w-full md:w-[380px] lg:w-[420px] shrink-0 flex flex-col bg-[var(--color-surface)] overflow-hidden">
+        <aside
+          className={`w-full shrink-0 flex flex-col bg-[var(--color-surface)] overflow-hidden ${
+            posLayoutMode === "compact_kiosk" ? "md:w-[320px] lg:w-[350px]" : "md:w-[380px] lg:w-[420px]"
+          }`}
+        >
           {/* Multi-Cart Tabs + Customer */}
           <div className="p-3 border-b border-[var(--color-border)] space-y-2">
             <div className="flex items-center justify-between gap-1.5">
@@ -1566,14 +1847,16 @@ export const PosCashierWorkspace: React.FC = () => {
 
               {activeCart.items.length > 0 && (
                 <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={handleHoldCurrentCart}
-                    className="p-1.5 rounded-lg border border-[var(--color-border)] text-[var(--color-status-amber)] hover:bg-[var(--color-status-amber-bg)]"
-                    title={pt.holdCart}
-                  >
-                    <PauseCircle className="w-4 h-4" />
-                  </button>
+                  {canHoldCart && (
+                    <button
+                      type="button"
+                      onClick={handleHoldCurrentCart}
+                      className="p-1.5 rounded-lg border border-[var(--color-border)] text-[var(--color-status-amber)] hover:bg-[var(--color-status-amber-bg)]"
+                      title={pt.holdCart}
+                    >
+                      <PauseCircle className="w-4 h-4" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -1591,19 +1874,21 @@ export const PosCashierWorkspace: React.FC = () => {
             </div>
 
             {/* Customer Pill */}
-            <button
-              type="button"
-              onClick={() => setShowCustomerModal(true)}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] hover:border-[var(--color-primary-light)] text-xs"
-            >
-              <span className="inline-flex items-center gap-2 font-medium">
-                <User className="w-3.5 h-3.5 text-[var(--color-primary-light)]" />
-                {activeCart.customer ? activeCart.customer.name : pt.walkInGuest}
-              </span>
-              <span className="text-[11px] text-[var(--color-primary-light)] font-semibold">
-                {activeCart.customer ? `${activeCart.customer.loyaltyPoints} pts` : pt.attachCustomer}
-              </span>
-            </button>
+            {canLookupCustomer && (
+              <button
+                type="button"
+                onClick={() => setShowCustomerModal(true)}
+                className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] hover:border-[var(--color-primary-light)] text-xs"
+              >
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <User className="w-3.5 h-3.5 text-[var(--color-primary-light)]" />
+                  {activeCart.customer ? activeCart.customer.name : pt.walkInGuest}
+                </span>
+                <span className="text-[11px] text-[var(--color-primary-light)] font-semibold">
+                  {activeCart.customer ? `${activeCart.customer.loyaltyPoints} pts` : pt.attachCustomer}
+                </span>
+              </button>
+            )}
           </div>
 
           {/* Cart Items */}
@@ -1883,6 +2168,7 @@ export const PosCashierWorkspace: React.FC = () => {
           totalAmount={cartSummary.totalAmount}
           currency={currency}
           settings={settings}
+          quickCashDenominations={studioPosConfig?.quickCashDenominations}
           customer={activeCart.customer}
           requiresManagerApproval={cartSummary.requiresApproval}
           approvalReasons={cartSummary.approvalReasons}
@@ -1898,6 +2184,7 @@ export const PosCashierWorkspace: React.FC = () => {
         <PosReceiptModal
           storeId={storeId}
           receipt={receiptModal}
+          autoPrint={Boolean(studioPosConfig?.autoPrintReceipt || settings.autoPrintReceipt)}
           onClose={() => setReceiptModal(null)}
           onNewSale={() => setReceiptModal(null)}
         />
@@ -1908,6 +2195,7 @@ export const PosCashierWorkspace: React.FC = () => {
           storeId={storeId}
           shift={activeShift}
           currency={currency}
+          blindShiftClose={Boolean(studioPosConfig?.blindShiftClose)}
           onShiftClosed={() => {
             setShowShiftModal(false);
             setActiveShift(null);

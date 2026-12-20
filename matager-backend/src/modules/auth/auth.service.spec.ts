@@ -640,6 +640,19 @@ describe('AuthService (Remember Device & Active Sessions)', () => {
     expect(tempHours).toBeLessThanOrEqual(12.1);
   });
 
+  it('defaults omitted rememberDevice to a temporary 12-hour session', async () => {
+    const { service } = createLoginFixture();
+    const session = await service.login(
+      { email: 'merchant@example.com', password: 'Password123!' },
+      { userAgent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/131.0' },
+    );
+
+    const remainingHours = (new Date(session.session.expiresAt).getTime() - Date.now()) / 3_600_000;
+    expect(session.session.rememberDevice).toBe(false);
+    expect(remainingHours).toBeGreaterThan(11.5);
+    expect(remainingHours).toBeLessThanOrEqual(12.1);
+  });
+
   it('preserves rememberDevice=false and absoluteExpiresAt across refresh token rotation', async () => {
     const { service } = createLoginFixture();
 

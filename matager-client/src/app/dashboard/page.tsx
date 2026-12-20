@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo, Suspense } from "reac
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { StoreOwnerDataProvider } from "@/context/StoreOwnerDataContext";
-import { buildCashierUrl, buildStorefrontUrl } from "@/config/routes";
+import { buildCashierUrl, buildStorefrontUrl, buildStudioUrl } from "@/config/routes";
 import { DashboardLanguageProvider } from "@/lib/i18n";
 import { useDash } from "@/lib/useDash";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
@@ -25,6 +25,9 @@ import { FinancePanel } from "@/components/dashboard/FinancePanel";
 import { CustomersPanel } from "@/components/dashboard/CustomersPanel";
 import { StoreCashierSettingsHub } from "@/components/dashboard/settings/StoreCashierSettingsHub";
 import { FeatureConfigPanel } from "@/components/dashboard/FeatureConfigPanel";
+import { BuilderDashboardHub } from "@/components/dashboard/BuilderDashboardHub";
+import { MarketingHub } from "@/components/dashboard/MarketingHub";
+import { AppMarketplaceHub } from "@/components/dashboard/AppMarketplaceHub";
 import { ReportStudio } from "@/components/reports/ReportStudio";
 import { FeatureConfigProvider, useFeatureConfig } from "@/context/FeatureConfigContext";
 import { ReportCenterProvider, useReportCenter } from "@/context/ReportCenterContext";
@@ -39,6 +42,9 @@ type SectionId =
   | "catalog"
   | "finance"
   | "customers"
+  | "marketing"
+  | "apps"
+  | "builder"
   | "store"
   | "reports"
   | "features";
@@ -48,6 +54,9 @@ const SECTION_IDS: SectionId[] = [
   "catalog",
   "finance",
   "customers",
+  "marketing",
+  "apps",
+  "builder",
   "store",
   "reports",
   "features",
@@ -59,6 +68,9 @@ const SECTION_FEATURE_KEY: Record<SectionId, string> = {
   catalog: "dashboard.catalog",
   finance: "dashboard.finance",
   customers: "dashboard.customers",
+  marketing: "dashboard.overview",
+  apps: "dashboard.overview",
+  builder: "dashboard.builder",
   store: "dashboard.store",
   reports: "dashboard.reports",
   features: "dashboard.feature_config",
@@ -82,7 +94,7 @@ interface NavItem {
   id: SectionId;
   label: string;
   icon: string;
-  group: "operations" | "growth" | "settings";
+  group: "operations" | "growth" | "builder" | "settings";
   badge?: number;
 }
 
@@ -148,7 +160,10 @@ function DashboardWorkspaceInner({
           { id: "catalog", label: tr("Catalog & Stock", "الكتالوج والمخزون"), icon: "bi-box-seam", group: "operations" },
           { id: "finance", label: tr("Finance", "المالية والتسويات"), icon: "bi-cash-stack", group: "growth" },
           { id: "customers", label: tr("Customers", "العملاء"), icon: "bi-people", group: "growth" },
+          { id: "marketing", label: tr("Marketing", "التسويق والحملات"), icon: "bi-megaphone", group: "growth" },
+          { id: "apps", label: tr("Apps & Integrations", "التطبيقات والتكاملات"), icon: "bi-grid-1x2", group: "growth" },
           { id: "reports", label: tr("Reports & Print", "التقارير والطباعة"), icon: "bi-printer", group: "growth" },
+          { id: "builder", label: tr("Builder", "الباني وإدارة البيانات"), icon: "bi-layers-half", group: "builder" },
           { id: "store", label: tr("Store & Cashier", "إعدادات المتجر والكاشير"), icon: "bi-sliders2", group: "settings" },
           { id: "features", label: tr("Feature Config", "إعدادات الصلاحيات"), icon: "bi-shield-lock", group: "settings" },
         ] as NavItem[]
@@ -246,6 +261,7 @@ function DashboardWorkspaceInner({
               [
                 { key: "operations", label: tr("Operations", "العمليات") },
                 { key: "growth", label: tr("Finance & CRM", "المالية والعملاء") },
+                { key: "builder", label: tr("Builder", "الباني والبيانات") },
                 { key: "settings", label: tr("Channels & Team", "القنوات والفريق") },
               ] as const
             ).map((grp) => (
@@ -290,6 +306,19 @@ function DashboardWorkspaceInner({
 
           {/* Quick Channel Launchers */}
           <div className="mt-auto space-y-1.5 border-t border-[var(--color-border-subtle)] pt-3">
+            <a
+              href={buildStudioUrl(resolvedStoreId)}
+              target="_blank"
+              rel="noreferrer"
+              title={tr("Matager Studio", "استوديو متاجر")}
+              className={`w-full flex items-center justify-between rounded-lg py-2 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)] ${navigationCollapsed ? "justify-center px-1.5 [&>span>span]:hidden [&>i]:hidden" : "px-2.5"}`}
+            >
+              <span className="flex items-center gap-2">
+                <i className="bi bi-layers text-[var(--color-status-purple)]" aria-hidden="true" />
+                <span>{tr("Fullscreen Studio", "استوديو بملء الشاشة")}</span>
+              </span>
+              <i className="bi bi-box-arrow-up-right text-[10px] opacity-60" aria-hidden="true" />
+            </a>
             <a
               href={buildCashierUrl(resolvedStoreId)}
               target="_blank"
@@ -423,6 +452,18 @@ function DashboardWorkspaceInner({
 
             {section === "customers" && can("dashboard.customers") && (
               <CustomersPanel externalFilter={globalSearch} />
+            )}
+
+            {section === "marketing" && (
+              <MarketingHub storeId={resolvedStoreId} />
+            )}
+
+            {section === "apps" && (
+              <AppMarketplaceHub storeId={resolvedStoreId} />
+            )}
+
+            {section === "builder" && can("dashboard.builder") && (
+              <BuilderDashboardHub storeId={resolvedStoreId} />
             )}
 
             {section === "store" && can("dashboard.store") && <StoreCashierSettingsHub />}

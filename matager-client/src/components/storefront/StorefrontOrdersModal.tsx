@@ -222,12 +222,12 @@ export function StorefrontOrdersModal({
           {trackedLive && (
             <div
               className={`rounded-2xl border p-4 space-y-3 ${
-                isDark ? "bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_10%,transparent)] border-[color-mix(in_srgb,var(--store-accent,#2f5bff)_30%,transparent)]" : "bg-[var(--color-status-blue-bg)] border-[var(--color-primary-light)]"
+                isDark ? "bg-[color-mix(in_srgb,var(--store-accent,#0877da)_10%,transparent)] border-[color-mix(in_srgb,var(--store-accent,#0877da)_30%,transparent)]" : "bg-[var(--color-status-blue-bg)] border-[var(--color-primary-light)]"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-black text-[var(--store-accent,#2f5bff)]">{trackedLive.orderNumber}</p>
+                  <p className="text-xs font-black text-[var(--store-accent,#0877da)]">{trackedLive.orderNumber}</p>
                   <p className="text-[11px] opacity-70">
                     {trackedLive.paymentMethod} · {trackedLive.paymentStatus}
                     {trackedLive.estimatedDelivery ? ` · ${trackedLive.estimatedDelivery}` : ""}
@@ -247,7 +247,7 @@ export function StorefrontOrdersModal({
                   href={trackedLive.trackingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-[var(--store-accent,#2f5bff)] underline"
+                  className="text-xs font-bold text-[var(--store-accent,#0877da)] underline"
                 >
                   {isAr ? "تتبع الشحنة عبر شركة الشحن" : "Open Courier Tracking"}
                 </a>
@@ -277,7 +277,7 @@ export function StorefrontOrdersModal({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="text-xs font-black text-[var(--store-accent,#2f5bff)]">{ord.orderNumber}</p>
+                      <p className="text-xs font-black text-[var(--store-accent,#0877da)]">{ord.orderNumber}</p>
                       <p className="text-[11px] opacity-60">
                         {ord.storeName} · {new Date(ord.date).toLocaleDateString()}
                       </p>
@@ -328,7 +328,7 @@ export function StorefrontOrdersModal({
                             <div
                               className={`w-7 h-7 rounded-full flex items-center justify-center border ${
                                 reached
-                                  ? "bg-[var(--store-accent,#2f5bff)] border-[var(--store-accent,#2f5bff)] text-white"
+                                  ? "bg-[var(--store-accent,#0877da)] border-[var(--store-accent,#0877da)] text-white"
                                   : isDark
                                     ? "bg-white/[0.04] border-white/10 text-white/35"
                                     : "bg-white border-[var(--color-border)] text-[var(--color-text-muted)]"

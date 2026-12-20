@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Printer, RefreshCw, X, CheckCircle2 } from "lucide-react";
 import { BarcodeQrPreview } from "@/components/barcode/BarcodeQrPreview";
 import { useDashboardLanguage } from "@/lib/i18n";
@@ -9,6 +9,7 @@ import { PosReceiptPayload, posApi } from "@/lib/pos-api";
 interface PosReceiptModalProps {
   storeId: string;
   receipt: PosReceiptPayload;
+  autoPrint?: boolean;
   onClose: () => void;
   onNewSale?: () => void;
 }
@@ -16,6 +17,7 @@ interface PosReceiptModalProps {
 export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
   storeId,
   receipt,
+  autoPrint = false,
   onClose,
   onNewSale,
 }) => {
@@ -28,6 +30,16 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
   const [reprintCount, setReprintCount] = useState<number>(
     Number(receipt.transaction?.receiptReprintCount || 0),
   );
+  const autoPrintedRef = useRef(false);
+
+  useEffect(() => {
+    if (!autoPrint || autoPrintedRef.current || typeof window === "undefined") return;
+    autoPrintedRef.current = true;
+    const timer = setTimeout(() => {
+      window.print();
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [autoPrint]);
 
   const tx = receipt.transaction;
   const store = receipt.store;
@@ -120,7 +132,7 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
           >
             {/* Header */}
             <div className="text-center border-b border-dashed border-[var(--color-border-hover)] pb-3 mb-3">
-              {store.logoUrl && (
+              {cfg.showLogo !== false && store.logoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={store.logoUrl}
@@ -136,7 +148,9 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
                   {isAr ? store.name : store.nameAr}
                 </div>
               )}
-              {store.address && <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">{store.address}</div>}
+              {cfg.showStoreAddress !== false && store.address && (
+                <div className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">{store.address}</div>
+              )}
               {store.phone && <div className="text-[11px] text-[var(--color-text-secondary)]">{store.phone}</div>}
               {store.taxRegistrationNumber && (
                 <div className="text-[11px] font-medium mt-0.5">
@@ -159,14 +173,18 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
               <div className="text-end">
                 {new Date(tx.createdAt || Date.now()).toLocaleString(isAr ? "ar-EG" : "en-US")}
               </div>
-              <div>
-                <span className="text-[var(--color-text-muted)]">{pt.cashier}: </span>
-                <span>{tx.cashierName || "—"}</span>
-              </div>
-              <div className="text-end">
-                <span className="text-[var(--color-text-muted)]">{pt.terminal}: </span>
-                <span>{tx.terminalName || tx.terminalId || "—"}</span>
-              </div>
+              {cfg.showCashierName !== false && (
+                <div>
+                  <span className="text-[var(--color-text-muted)]">{pt.cashier}: </span>
+                  <span>{tx.cashierName || "—"}</span>
+                </div>
+              )}
+              {cfg.showTerminalCode !== false && (
+                <div className="text-end">
+                  <span className="text-[var(--color-text-muted)]">{pt.terminal}: </span>
+                  <span>{tx.terminalName || tx.terminalId || "—"}</span>
+                </div>
+              )}
               {tx.customerName && (
                 <div className="col-span-2">
                   <span className="text-[var(--color-text-muted)]">{pt.customers}: </span>
@@ -277,6 +295,14 @@ export const PosReceiptModal: React.FC<PosReceiptModalProps> = ({
               <p className="font-semibold text-[var(--color-text-primary)]">
                 {isAr ? cfg.footerAr || cfg.footer : cfg.footer || cfg.footerAr}
               </p>
+              {cfg.showBarcode !== false && (
+                <div className="pt-1.5 flex flex-col items-center">
+                  <BarcodeQrPreview
+                    code={String(tx.orderNumber || tx.receiptNumber || tx.id)}
+                    format="CODE128"
+                  />
+                </div>
+              )}
               {cfg.showQrOnReceipt && (
                 <div className="pt-2 flex flex-col items-center gap-1">
                   <BarcodeQrPreview

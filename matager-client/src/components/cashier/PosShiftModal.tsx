@@ -15,6 +15,7 @@ interface PosShiftModalProps {
   storeId: string;
   shift: PosShift;
   currency: string;
+  blindShiftClose?: boolean;
   onShiftClosed: () => void;
   onClose: () => void;
 }
@@ -28,6 +29,7 @@ export const PosShiftModal: React.FC<PosShiftModalProps> = ({
   storeId,
   shift,
   currency,
+  blindShiftClose = false,
   onShiftClosed,
   onClose,
 }) => {
@@ -63,7 +65,7 @@ export const PosShiftModal: React.FC<PosShiftModalProps> = ({
       ]);
       setSummary(sum);
       setMovements(movs);
-      if (!closingFloat) {
+      if (!closingFloat && !blindShiftClose) {
         setClosingFloat(String(sum.expectedCash));
       }
     } catch (err: any) {
@@ -409,12 +411,20 @@ export const PosShiftModal: React.FC<PosShiftModalProps> = ({
           {tab === "close" && summary && (
             <form onSubmit={handleCloseShift} className="space-y-4">
               <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-4">
-                <div className="flex items-baseline justify-between gap-3 text-xs">
-                  <span className="text-[var(--color-text-muted)]">{pt.expectedCash}</span>
-                  <span className="numeric font-semibold text-[var(--color-primary-light)]">
-                    {fmt(summary.expectedCash)}
-                  </span>
-                </div>
+                {blindShiftClose ? (
+                  <div className="rounded-[var(--radius-sm)] border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] px-3 py-2 text-[11px] font-medium text-[var(--color-status-amber)]">
+                    {isAr
+                      ? "وضع الإغلاق الأعمى مفعل — يرجى عد النقدية الفعلية بالدرج وإدخالها بدقة دون عرض الرصيد المتوقع."
+                      : "Blind shift close enabled — count the physical drawer cash and enter the exact amount."}
+                  </div>
+                ) : (
+                  <div className="flex items-baseline justify-between gap-3 text-xs">
+                    <span className="text-[var(--color-text-muted)]">{pt.expectedCash}</span>
+                    <span className="numeric font-semibold text-[var(--color-primary-light)]">
+                      {fmt(summary.expectedCash)}
+                    </span>
+                  </div>
+                )}
 
                 <div>
                   <label htmlFor="closing-float" className={monoLabel}>
@@ -432,21 +442,23 @@ export const PosShiftModal: React.FC<PosShiftModalProps> = ({
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2.5 text-xs">
-                  <span className="text-[var(--color-text-secondary)]">{pt.variance}</span>
-                  <span
-                    className={`numeric text-sm font-semibold ${
-                      Math.abs(liveVariance) < 0.01
-                        ? "text-[var(--color-status-green)]"
-                        : liveVariance < 0
-                          ? "text-[var(--color-status-red)]"
-                          : "text-[var(--color-status-amber)]"
-                    }`}
-                  >
-                    {liveVariance > 0 ? "+" : ""}
-                    {fmt(liveVariance)}
-                  </span>
-                </div>
+                {!blindShiftClose && (
+                  <div className="flex items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2.5 text-xs">
+                    <span className="text-[var(--color-text-secondary)]">{pt.variance}</span>
+                    <span
+                      className={`numeric text-sm font-semibold ${
+                        Math.abs(liveVariance) < 0.01
+                          ? "text-[var(--color-status-green)]"
+                          : liveVariance < 0
+                            ? "text-[var(--color-status-red)]"
+                            : "text-[var(--color-status-amber)]"
+                      }`}
+                    >
+                      {liveVariance > 0 ? "+" : ""}
+                      {fmt(liveVariance)}
+                    </span>
+                  </div>
+                )}
 
                 <div>
                   <label htmlFor="closing-notes" className={monoLabel}>

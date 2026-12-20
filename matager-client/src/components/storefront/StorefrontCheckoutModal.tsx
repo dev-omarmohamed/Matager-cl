@@ -362,7 +362,7 @@ export function StorefrontCheckoutModal({
             </div>
             <div>
               <p className="text-xs opacity-60">{dict.checkout.orderRef}</p>
-              <p className="text-lg font-black text-[var(--store-accent,#2f5bff)]">{confirmedOrder.orderNumber}</p>
+              <p className="text-lg font-black text-[var(--store-accent,#0877da)]">{confirmedOrder.orderNumber}</p>
             </div>
             <p className="text-xs opacity-75 max-w-sm mx-auto">
               {formatStorefrontPrice(confirmedOrder.totalAmount, confirmedOrder.currency, locale)} ·{" "}
@@ -474,7 +474,7 @@ export function StorefrontCheckoutModal({
                     onClick={() => setDeliveryMethod(mode)}
                     className={`h-10 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 ${
                       deliveryMethod === mode
-                        ? "bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_15%,transparent)] border-[var(--store-accent,#2f5bff)] text-[var(--store-accent,#2f5bff)]"
+                        ? "bg-[color-mix(in_srgb,var(--store-accent,#0877da)_15%,transparent)] border-[var(--store-accent,#0877da)] text-[var(--store-accent,#0877da)]"
                         : isDark
                           ? "border-white/10 bg-white/[0.03]"
                           : "border-[var(--color-border)] bg-[var(--color-canvas)]"
@@ -649,7 +649,7 @@ export function StorefrontCheckoutModal({
                       onClick={() => setPaymentMethod(m.id)}
                       className={`p-3 rounded-xl border text-center flex flex-col items-center gap-1.5 transition-all ${
                         active
-                          ? "bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_15%,transparent)] border-[var(--store-accent,#2f5bff)] text-[var(--store-accent,#2f5bff)]"
+                          ? "bg-[color-mix(in_srgb,var(--store-accent,#0877da)_15%,transparent)] border-[var(--store-accent,#0877da)] text-[var(--store-accent,#0877da)]"
                           : isDark
                             ? "bg-white/[0.03] border-white/[0.08] opacity-80 hover:opacity-100"
                             : "bg-[var(--color-canvas)] border-[var(--color-border)] text-[var(--color-text-secondary)]"
@@ -688,7 +688,7 @@ export function StorefrontCheckoutModal({
               }`}
             >
               {loadingQuote && (
-                <p className="text-[11px] text-[var(--store-accent,#2f5bff)] flex items-center gap-1.5 pb-1">
+                <p className="text-[11px] text-[var(--store-accent,#0877da)] flex items-center gap-1.5 pb-1">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   <span>{dict.checkout.calculatingQuote}</span>
                 </p>
@@ -738,7 +738,7 @@ export function StorefrontCheckoutModal({
               )}
               <div className="flex justify-between text-sm font-black pt-2 border-t border-white/10">
                 <span>{dict.checkout.totalDue}</span>
-                <span className="text-[var(--store-accent,#2f5bff)] tabular-nums">
+                <span className="text-[var(--store-accent,#0877da)] tabular-nums">
                   {formatStorefrontPrice(grandTotal, store.currency, locale)}
                 </span>
               </div>

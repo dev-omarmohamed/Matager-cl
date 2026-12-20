@@ -12,6 +12,7 @@ export type DashboardSectionId =
   | "catalog"
   | "finance"
   | "customers"
+  | "builder"
   | "store"
   | "reports"
   | "features";

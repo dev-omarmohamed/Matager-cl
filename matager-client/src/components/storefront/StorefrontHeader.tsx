@@ -106,7 +106,7 @@ export function StorefrontHeader({
           .slice(0, 4)
       : [];
 
-  const accent = store.storefrontConfig?.brandColor || "#2f5bff";
+  const accent = store.storefrontConfig?.brandColor || "var(--color-primary)";
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-canvas)_90%,transparent)] backdrop-blur-xl">

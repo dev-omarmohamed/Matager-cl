@@ -1,8 +1,13 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { StorefrontWorkspace } from "@/components/storefront/StorefrontWorkspace";
 import { SkeletonBlock } from "@/components/ui/Skeleton";
+import { API_BASE_URL } from "@/lib/api-client";
+import type { StudioPublicPageResponse } from "@/lib/studio-api";
+import { StudioBlockRenderer } from "@/components/studio/StudioBlockRenderer";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 function StorefrontSkeleton() {
   return (
@@ -37,10 +42,80 @@ function StorefrontSkeleton() {
   );
 }
 
+function StorefrontResolver() {
+  const searchParams = useSearchParams();
+  const { locale } = useLanguage();
+  const storeKey = searchParams.get("storeId") || searchParams.get("store") || "";
+  const pageSlug = searchParams.get("page") || "home";
+  const [studioPage, setStudioPage] = useState<StudioPublicPageResponse | null>(null);
+  const [checked, setChecked] = useState(!storeKey);
+
+  useEffect(() => {
+    if (!storeKey) {
+      setStudioPage(null);
+      setChecked(true);
+      return;
+    }
+    let cancelled = false;
+    setChecked(false);
+    fetch(
+      `${API_BASE_URL}/studio/public/${encodeURIComponent(storeKey)}/pages/${encodeURIComponent(pageSlug)}`,
+      { cache: "no-store" },
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled) return;
+        const data = (json?.data ?? json) as StudioPublicPageResponse | null;
+        if (data && data.hasMerchantPublish && Array.isArray(data.blocks) && data.blocks.length > 0) {
+          setStudioPage(data);
+        } else {
+          setStudioPage(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setStudioPage(null);
+      })
+      .finally(() => {
+        if (!cancelled) setChecked(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [storeKey, pageSlug]);
+
+  if (!checked) return <StorefrontSkeleton />;
+
+  if (studioPage) {
+    const schemas = Object.values(studioPage.boundCollections || {}).map((c) => c.schema);
+    const schemaRecordsMap = Object.fromEntries(
+      Object.entries(studioPage.boundCollections || {}).map(([slug, val]) => [slug, val.records]),
+    );
+    return (
+      <div className="min-h-screen">
+        <StudioBlockRenderer
+          blocks={studioPage.blocks}
+          themeTokens={studioPage.themeTokens}
+          locale={locale === "ar" ? "ar" : "en"}
+          storeName={studioPage.storeName}
+          storeSlug={studioPage.storeSubdomain || storeKey}
+          currency={studioPage.currency}
+          schemas={schemas}
+          liveProducts={studioPage.liveProducts}
+          liveCategories={studioPage.liveCategories}
+          schemaRecordsMap={schemaRecordsMap}
+          editable={false}
+        />
+      </div>
+    );
+  }
+
+  return <StorefrontWorkspace />;
+}
+
 export default function StorefrontPage() {
   return (
     <Suspense fallback={<StorefrontSkeleton />}>
-      <StorefrontWorkspace />
+      <StorefrontResolver />
     </Suspense>
   );
 }

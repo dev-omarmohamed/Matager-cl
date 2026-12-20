@@ -185,7 +185,7 @@ export function StorefrontCartDrawer({
                         </p>
                       )}
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-xs font-black text-[var(--store-accent,#2f5bff)] tabular-nums">
+                        <span className="text-xs font-black text-[var(--store-accent,#0877da)] tabular-nums">
                           {formatStorefrontPrice(item.price * item.qty, item.currency, locale)}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -239,7 +239,7 @@ export function StorefrontCartDrawer({
                   onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                   placeholder={dict.cart.promoPlaceholder}
                   aria-label={dict.cart.promoPlaceholder}
-                  className={`w-full h-9 ps-8 pe-3 rounded-xl text-xs border focus:outline-none focus:border-[var(--store-accent,#2f5bff)] ${
+                  className={`w-full h-9 ps-8 pe-3 rounded-xl text-xs border focus:outline-none focus:border-[var(--store-accent,#0877da)] ${
                     isDark
                       ? "bg-white/[0.04] border-white/10 text-white"
                       : "bg-white border-[var(--color-border)] text-[var(--color-text-primary)]"
@@ -261,7 +261,7 @@ export function StorefrontCartDrawer({
                 <button
                   type="submit"
                   disabled={applyingPromo || !promoInput.trim()}
-                  className="h-9 px-4 rounded-xl bg-[var(--store-accent,#2f5bff)] text-white text-xs font-bold disabled:opacity-50"
+                  className="h-9 px-4 rounded-xl bg-[var(--store-accent,#0877da)] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {dict.cart.applyPromo}
                 </button>
@@ -299,7 +299,7 @@ export function StorefrontCartDrawer({
               </div>
               <div className="flex justify-between text-sm font-black pt-2 border-t border-white/10">
                 <span>{dict.cart.total}</span>
-                <span className="text-[var(--store-accent,#2f5bff)] tabular-nums">
+                <span className="text-[var(--store-accent,#0877da)] tabular-nums">
                   {formatStorefrontPrice(grandTotal, currency, locale)}
                 </span>
               </div>

@@ -62,7 +62,7 @@ export class AuthController {
       this.config.get<string>('COOKIE_SECURE') === 'true' ||
       this.config.get<string>('NODE_ENV') === 'production';
     const domain = this.config.get<string>('COOKIE_DOMAIN') || undefined;
-    const rememberDevice = options?.rememberDevice !== false;
+    const rememberDevice = options?.rememberDevice === true;
 
     const cookieOptions: {
       httpOnly: boolean;

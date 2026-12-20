@@ -24,6 +24,7 @@ interface PosCheckoutModalProps {
   totalAmount: number;
   currency: string;
   settings: PosSettings;
+  quickCashDenominations?: number[];
   customer: PosCustomer | null;
   requiresManagerApproval: boolean;
   approvalReasons: string[];
@@ -44,6 +45,7 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
   totalAmount,
   currency,
   settings,
+  quickCashDenominations,
   customer,
   requiresManagerApproval,
   approvalReasons,
@@ -254,7 +256,10 @@ export const PosCheckoutModal: React.FC<PosCheckoutModalProps> = ({
                     >
                       {isAr ? "المبلغ بالضبط" : "Exact"}
                     </button>
-                    {EGYPT_QUICK_BILLS.map((bill) => (
+                    {(Array.isArray(quickCashDenominations) && quickCashDenominations.length > 0
+                      ? quickCashDenominations
+                      : EGYPT_QUICK_BILLS
+                    ).map((bill) => (
                       <button
                         key={bill}
                         type="button"

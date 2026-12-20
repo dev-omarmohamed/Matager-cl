@@ -101,7 +101,7 @@ export function StorefrontSwitcherModal({
                     </p>
                   </div>
                 </div>
-                {isCurrent && <CheckCircle2 className="w-4 h-4 text-[var(--store-accent,#2f5bff)] shrink-0" />}
+                {isCurrent && <CheckCircle2 className="w-4 h-4 text-[var(--store-accent,#0877da)] shrink-0" />}
               </button>
             );
           })}

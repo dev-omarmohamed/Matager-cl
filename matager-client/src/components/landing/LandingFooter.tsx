@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { useLanguage } from "@/i18n";
 import { MatagerLogo } from "@/components/brand/MatagerLogo";
 import { ShieldCheck, Download, ArrowRight } from "lucide-react";
@@ -8,11 +9,21 @@ import { ShieldCheck, Download, ArrowRight } from "lucide-react";
 interface LandingFooterProps {
   onOpenAuth: (mode?: "signin" | "signup", role?: "owner" | "employee") => void;
   onOpenDownload?: () => void;
+  isAuthenticated?: boolean;
+  dashboardHref?: string;
+  workspaceLabel?: string;
 }
 
-export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenAuth, onOpenDownload }) => {
+export const LandingFooter: React.FC<LandingFooterProps> = ({
+  onOpenAuth,
+  onOpenDownload,
+  isAuthenticated = false,
+  dashboardHref = "/dashboard",
+  workspaceLabel,
+}) => {
   const { t, locale } = useLanguage();
   const isAr = locale === "ar";
+  const resolvedWorkspaceLabel = workspaceLabel || t.nav.workspace;
 
   return (
     <footer className="w-full relative border-t border-[var(--color-border)] bg-[var(--color-surface)]/40">
@@ -36,14 +47,24 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenAuth, onOpen
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenAuth("signup", "owner")}
-              className="btn-primary-pill text-sm py-3 px-5"
-            >
-              <span>{t.finalCta.primaryButton}</span>
-              <ArrowRight className="w-4 h-4 rtl-flip" aria-hidden="true" />
-            </button>
+            {isAuthenticated ? (
+              <Link
+                href={dashboardHref}
+                className="btn-primary-pill text-sm py-3 px-5"
+              >
+                <span>{resolvedWorkspaceLabel}</span>
+                <ArrowRight className="w-4 h-4 rtl-flip" aria-hidden="true" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onOpenAuth("signup", "owner")}
+                className="btn-primary-pill text-sm py-3 px-5"
+              >
+                <span>{t.finalCta.primaryButton}</span>
+                <ArrowRight className="w-4 h-4 rtl-flip" aria-hidden="true" />
+              </button>
+            )}
 
             <button
               type="button"

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage, LanguageSwitcher } from "@/i18n";
 import { ThemeToggle } from "@/theme";
@@ -24,7 +25,11 @@ import { useDownloadApp } from "@/hooks/useDownloadApp";
 import { LiveRegion } from "@/components/common/LiveRegion";
 import { LanguageTransitionOverlay } from "@/components/common/LanguageTransitionOverlay";
 import { useAuth } from "@/context/AuthContext";
-import { buildDashboardUrl, APP_ROUTES } from "@/config/routes";
+import {
+  getWorkspaceKind,
+  resolveDefaultWorkspaceUrl,
+  resolveSafeNextUrl,
+} from "@/config/routes";
 import { GsapScrollManager } from "@/components/layout/GsapScrollManager";
 import {
   ArrowRight,
@@ -35,13 +40,36 @@ import {
   Zap,
   Globe2,
   CircleDot,
+  LayoutDashboard,
+  LogIn,
 } from "lucide-react";
 
 export default function LandingPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading, user, activeStoreId } = useAuth();
+  const { isAuthenticated, isLoading, user, activeStoreId, wholesalerId, logout } = useAuth();
   const { t, locale } = useLanguage();
   const isAr = locale === "ar";
+
+  const workspaceHref = useMemo(
+    () => resolveDefaultWorkspaceUrl(user, { activeStoreId, wholesalerId }),
+    [user, activeStoreId, wholesalerId],
+  );
+
+  const workspaceLabel = useMemo(() => {
+    switch (getWorkspaceKind(user?.role)) {
+      case "admin":
+        return t.nav.adminConsole;
+      case "wholesaler":
+        return t.nav.wholesalerPortal;
+      case "cashier":
+        return t.nav.posTerminal;
+      case "storefront":
+        return t.nav.openStorefront;
+      case "dashboard":
+      default:
+        return t.nav.goToDashboard;
+    }
+  }, [user?.role, t.nav]);
 
   // Auth modal management
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -49,6 +77,7 @@ export default function LandingPage() {
   const [authRole, setAuthRole] = useState<"owner" | "employee" | "wholesaler">(
     "owner",
   );
+  const [authNextUrl, setAuthNextUrl] = useState<string | null>(null);
   const [initialPlanOptions, setInitialPlanOptions] = useState<
     InitialPlanOptions | undefined
   >(undefined);
@@ -73,7 +102,7 @@ export default function LandingPage() {
       options?: InitialPlanOptions,
     ) => {
       if (isAuthenticated) {
-        router.replace(user?.role === "WHOLESALER" ? APP_ROUTES.wholesaler : buildDashboardUrl(activeStoreId || user?.storeId || undefined));
+        router.replace(workspaceHref);
         return;
       }
       setAuthMode(mode);
@@ -86,7 +115,7 @@ export default function LandingPage() {
           : "Opening Matager sign in portal.",
       );
     },
-    [activeStoreId, isAuthenticated, router, user?.role, user?.storeId],
+    [isAuthenticated, router, workspaceHref],
   );
 
   const handleOpenEnterpriseContact = useCallback(() => {
@@ -121,16 +150,26 @@ export default function LandingPage() {
     }
     const authQuery = searchParams.get("auth");
     const resetDone = searchParams.get("reset");
+    const safeNext = resolveSafeNextUrl(searchParams.get("next"));
+    const roleParam = searchParams.get("role");
+    const resolvedRole: "owner" | "employee" | "wholesaler" =
+      roleParam === "wholesaler"
+        ? "wholesaler"
+        : roleParam === "employee"
+          ? "employee"
+          : "owner";
+
     if ((authQuery === "signin" || authQuery === "signup" || resetDone === "1") && isAuthenticated) {
-      router.replace(user?.role === "WHOLESALER" ? APP_ROUTES.wholesaler : buildDashboardUrl(activeStoreId || user?.storeId || undefined));
+      router.replace(safeNext || workspaceHref);
       return;
     }
+    setAuthNextUrl(safeNext);
     if (authQuery === "signin" || resetDone === "1") {
-      handleOpenAuth("signin", "owner");
+      handleOpenAuth("signin", resolvedRole);
     } else if (authQuery === "signup") {
-      handleOpenAuth("signup", "owner");
+      handleOpenAuth("signup", resolvedRole);
     }
-  }, [activeStoreId, handleOpenAuth, isAuthenticated, isLoading, router, user?.role, user?.storeId]);
+  }, [handleOpenAuth, isAuthenticated, isLoading, router, workspaceHref]);
 
   const executiveHighlights = [
     {
@@ -197,7 +236,16 @@ export default function LandingPage() {
         <LanguageTransitionOverlay />
 
         {/* Persistent Business Navigation Header */}
-        <LandingHeader onOpenAuth={handleOpenAuth} isAuthenticated={isAuthenticated} isAuthLoading={isLoading} dashboardHref={user?.role === "WHOLESALER" ? APP_ROUTES.wholesaler : buildDashboardUrl(activeStoreId || user?.storeId || undefined)} />
+        <LandingHeader
+          onOpenAuth={handleOpenAuth}
+          isAuthenticated={isAuthenticated}
+          isAuthLoading={isLoading}
+          dashboardHref={workspaceHref}
+          workspaceLabel={workspaceLabel}
+          userName={user?.name}
+          userEmail={user?.email}
+          onLogout={logout}
+        />
 
         <main id="top" className="relative pt-24 sm:pt-28">
           {/* ══════════════════════════════════════════════════════════════════════
@@ -262,30 +310,77 @@ export default function LandingPage() {
                   </p>
 
                   {/* Primary & Secondary Business CTAs */}
-                  <div className="flex flex-wrap items-center gap-2.5 mt-8">
-                    <button
-                      type="button"
-                      onClick={() => isAuthenticated ? router.push(user?.role === "WHOLESALER" ? APP_ROUTES.wholesaler : buildDashboardUrl(activeStoreId || user?.storeId || undefined)) : handleOpenAuth("signup", "owner")}
-                      className="btn-primary-pill text-[13.5px] py-2.5 px-4"
-                    >
-                      <span>{isAuthenticated ? t.nav.workspace : t.hero.primaryCta}</span>
-                      <ArrowRight
-                        className="w-4 h-4 rtl-flip"
-                        aria-hidden="true"
-                      />
-                    </button>
+                  <div className="mt-8 space-y-3">
+                    {!isLoading && isAuthenticated && user && (
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-status-green-border)] bg-[var(--color-status-green-bg)] px-3 py-1 text-[11px] font-medium text-[var(--color-status-green)]">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-status-green-solid)]" aria-hidden="true" />
+                        <span>
+                          {t.nav.signedInAs}{" "}
+                          <strong className="font-semibold text-[var(--color-text-primary)]">
+                            {user.name || user.email}
+                          </strong>
+                        </span>
+                      </div>
+                    )}
 
-                    <button
-                      type="button"
-                      onClick={(e) => handleDownload(e.currentTarget)}
-                      className="btn-outline-action text-[13.5px] py-2.5 px-4"
-                    >
-                      <Download
-                        className="w-3.5 h-3.5 opacity-70"
-                        aria-hidden="true"
-                      />
-                      <span>{t.hero.secondaryCta}</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {isLoading ? (
+                        <div
+                          className="h-[42px] w-44 rounded-md bg-[var(--color-surface-elevated)] border border-[var(--color-border)] animate-pulse"
+                          aria-hidden="true"
+                        />
+                      ) : isAuthenticated ? (
+                        <Link
+                          href={workspaceHref}
+                          className="btn-primary-pill text-[13.5px] py-2.5 px-4"
+                        >
+                          <LayoutDashboard className="w-4 h-4 opacity-85" aria-hidden="true" />
+                          <span>{workspaceLabel}</span>
+                          <ArrowRight
+                            className="w-4 h-4 rtl-flip"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenAuth("signup", "owner")}
+                            className="btn-primary-pill text-[13.5px] py-2.5 px-4"
+                          >
+                            <span>{t.hero.primaryCta}</span>
+                            <ArrowRight
+                              className="w-4 h-4 rtl-flip"
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleOpenAuth("signin", "owner")}
+                            className="btn-outline-action text-[13.5px] py-2.5 px-4"
+                          >
+                            <LogIn
+                              className="w-3.5 h-3.5 opacity-75 rtl-flip"
+                              aria-hidden="true"
+                            />
+                            <span>{t.nav.signIn}</span>
+                          </button>
+                        </>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={(e) => handleDownload(e.currentTarget)}
+                        className="btn-ghost-action text-[13px] py-2.5 px-3.5"
+                      >
+                        <Download
+                          className="w-3.5 h-3.5 opacity-70"
+                          aria-hidden="true"
+                        />
+                        <span>{t.hero.secondaryCta}</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Trust Line */}
@@ -476,6 +571,9 @@ export default function LandingPage() {
         <LandingFooter
           onOpenAuth={handleOpenAuth}
           onOpenDownload={handleOpenDownload}
+          isAuthenticated={isAuthenticated}
+          dashboardHref={workspaceHref}
+          workspaceLabel={workspaceLabel}
         />
 
         {/* MODALS (Mounted only when open to eliminate idle reconciliation cost) */}
@@ -484,6 +582,7 @@ export default function LandingPage() {
             isOpen={authModalOpen}
             initialMode={authMode}
             initialRole={authRole}
+            nextUrl={authNextUrl}
             initialPlanOptions={initialPlanOptions}
             onOpenEnterpriseContact={handleOpenEnterpriseContact}
             onClose={handleCloseAuth}

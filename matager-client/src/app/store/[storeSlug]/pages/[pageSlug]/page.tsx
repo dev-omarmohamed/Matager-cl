@@ -1,8 +1,13 @@
 import React from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { fetchStorefrontServer } from "@/lib/storefront-server";
 import { normalizeStorefrontPayload } from "@/components/storefront/storefront-service";
+import { fetchPublicStudioPageServer } from "@/lib/studio-api";
+import { StudioBlockRenderer } from "@/components/studio/StudioBlockRenderer";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: { storeSlug: string; pageSlug: string };
@@ -20,6 +25,17 @@ const PAGE_TITLES: Record<string, { en: string; ar: string }> = {
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const studioPage = await fetchPublicStudioPageServer(params.storeSlug, params.pageSlug);
+  if (studioPage) {
+    const title = studioPage.seo?.metaTitleEn || `${studioPage.titleEn} | ${studioPage.storeName}`;
+    return {
+      title,
+      description: studioPage.seo?.metaDescriptionEn || undefined,
+      openGraph: studioPage.seo?.ogImage ? { title, images: [studioPage.seo.ogImage] } : undefined,
+      robots: studioPage.seo?.noIndex ? { index: false, follow: false } : undefined,
+    };
+  }
+
   const store = await fetchStorefrontServer(params.storeSlug);
   const titleObj = PAGE_TITLES[params.pageSlug] || { en: params.pageSlug, ar: params.pageSlug };
   return {
@@ -28,6 +44,36 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function StoreInfoPage({ params }: PageProps) {
+  const cookieLocale = cookies().get("matager-locale")?.value === "ar" ? "ar" : "en";
+
+  // 1. Check if the merchant published a live Matager Studio Builder page for this slug
+  const studioPage = await fetchPublicStudioPageServer(params.storeSlug, params.pageSlug);
+  if (studioPage) {
+    const schemas = Object.values(studioPage.boundCollections || {}).map((c) => c.schema);
+    const schemaRecordsMap = Object.fromEntries(
+      Object.entries(studioPage.boundCollections || {}).map(([slug, val]) => [slug, val.records]),
+    );
+
+    return (
+      <div className="min-h-screen">
+        <StudioBlockRenderer
+          blocks={studioPage.blocks}
+          themeTokens={studioPage.themeTokens}
+          locale={cookieLocale}
+          storeName={studioPage.storeName}
+          storeSlug={params.storeSlug}
+          currency={studioPage.currency}
+          schemas={schemas}
+          liveProducts={studioPage.liveProducts}
+          liveCategories={studioPage.liveCategories}
+          schemaRecordsMap={schemaRecordsMap}
+          editable={false}
+        />
+      </div>
+    );
+  }
+
+  // 2. Fallback to built-in store policy & informational pages
   const raw = await fetchStorefrontServer(params.storeSlug);
   const store = raw && raw.id ? normalizeStorefrontPayload(raw) : null;
   const slug = params.pageSlug;
@@ -80,7 +126,7 @@ export default async function StoreInfoPage({ params }: PageProps) {
               <p className="text-sm font-bold">{b.name}</p>
               {b.address && <p className="opacity-75">{b.address}</p>}
               {b.city && <p className="opacity-65">{b.city}</p>}
-              {b.phone && <p className="text-[var(--store-accent,#2f5bff)] font-semibold">{b.phone}</p>}
+              {b.phone && <p className="text-[var(--store-accent,#0877da)] font-semibold">{b.phone}</p>}
             </div>
           ))}
         </div>
@@ -136,7 +182,7 @@ export default async function StoreInfoPage({ params }: PageProps) {
           <strong>How can I track my order?</strong> Use your Order Number on the{" "}
           <Link
             href={`/store/${encodeURIComponent(params.storeSlug)}/track`}
-            className="text-[var(--store-accent,#2f5bff)] underline"
+            className="text-[var(--store-accent,#0877da)] underline"
           >
             Order Tracking page
           </Link>
@@ -151,15 +197,15 @@ export default async function StoreInfoPage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#040507] text-white py-12 px-4">
+    <div className="min-h-screen bg-[var(--color-canvas)] text-white py-12 px-4">
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           href={`/store/${encodeURIComponent(params.storeSlug)}`}
-          className="text-xs font-bold text-[var(--store-accent,#2f5bff)] hover:underline"
+          className="text-xs font-bold text-[var(--store-accent,#0877da)] hover:underline"
         >
           ← Back to {store?.name || "Store"}
         </Link>
-        <article className="rounded-3xl border border-white/10 bg-[#0a0d14] p-6 sm:p-8 space-y-4">
+        <article className="rounded-3xl border border-white/10 bg-[var(--color-surface)] p-6 sm:p-8 space-y-4">
           <h1 className="text-2xl font-black">
             {heading.en} <span className="text-base font-bold opacity-60">· {heading.ar}</span>
           </h1>

@@ -1,20 +1,20 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    MATAGER — "CAIRO LEDGER" DESIGN SYSTEM
    Swiss-grid precision for MENA commerce operations.
-   Dual theme: Obsidian Teal (dark) / Limestone Paper (light)
+   Dual theme: Logo Blue Slate (dark) / Cloud Paper (light)
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
   /* ─── BRAND CANONICAL PALETTE ─── */
-  --color-void-black: #060a09;
-  --color-carbon-card: #101917;
+  --color-void-black: #080b12;
+  --color-carbon-card: #121827;
   --color-ghost-white: #ffffff;
   --color-bone-white: #f4f3ee;
-  --color-ash-gray: #b0c3ba;
-  --color-steel-gray: #7b9187;
-  --color-graphite: #233530;
-  --color-lavender-pulse: #5cc4ae;
-  --color-mint-signal: #49d19f;
+  --color-ash-gray: #b8c4d8;
+  --color-steel-gray: #8491aa;
+  --color-graphite: #29344b;
+  --color-lavender-pulse: #53a7ff;
+  --color-mint-signal: #53a7ff;
 
   /* ─── SPACING SCALE (Base unit: 4px) ─── */
   --spacing-4: 4px;
@@ -124,47 +124,47 @@
   --duration-cinematic: 900ms;
   --hero-height: 100vh;
 
-  /* ─── DEFAULT THEME: OBSIDIAN TEAL (DARK) ─── */
+  /* ─── DEFAULT THEME: LOGO BLUE SLATE (DARK) ─── */
   color-scheme: dark;
-  --color-canvas: #0a100f;
-  --color-surface: #101917;
-  --color-surface-elevated: #16221f;
-  --color-surface-hover: #1d2d29;
-  --color-surface-active: #253934;
-  --color-text-primary: #edf4f0;
-  --color-text-secondary: #b0c3ba;
-  --color-text-muted: #7b9187;
-  --color-text-dim: #53685f;
-  --color-border: #233530;
-  --color-border-subtle: rgba(226, 243, 233, 0.075);
-  --color-border-hover: #355048;
-  --color-border-strong: #3f5e55;
-  --color-border-prominent: rgba(226, 243, 233, 0.16);
+  --color-canvas: #0b0f1a;
+  --color-surface: #121827;
+  --color-surface-elevated: #192238;
+  --color-surface-hover: #222e48;
+  --color-surface-active: #2b3a58;
+  --color-text-primary: #f0f4fb;
+  --color-text-secondary: #b8c4d8;
+  --color-text-muted: #8996ae;
+  --color-text-dim: #63718b;
+  --color-border: #29344b;
+  --color-border-subtle: rgba(220, 231, 250, 0.08);
+  --color-border-hover: #3b4b69;
+  --color-border-strong: #4b5d7d;
+  --color-border-prominent: rgba(220, 231, 250, 0.17);
 
   /* Signal & Brand Accent */
-  --color-primary: #12786a;
-  --color-primary-dark: #0e6156;
-  --color-primary-light: #5cc4ae;
-  --color-accent-blue: #5cc4ae;
-  --color-accent-blue-dark: #12786a;
-  --color-accent-blue-light: #82d7c4;
-  --color-accent-violet: #5cc4ae;
-  --color-accent-mint: #49d19f;
+  --color-primary: #0877da;
+  --color-primary-dark: #075eb4;
+  --color-primary-light: #53a7ff;
+  --color-accent-blue: #53a7ff;
+  --color-accent-blue-dark: #0877da;
+  --color-accent-blue-light: #8bc5ff;
+  --color-accent-violet: #8b9cff;
+  --color-accent-mint: #53a7ff;
   --color-accent-brass: #df9f7a;
   --color-accent-brass-bg: rgba(223, 159, 122, 0.1);
   --color-accent-brass-border: rgba(223, 159, 122, 0.26);
-  --color-grid-line: rgba(163, 214, 198, 0.055);
-  --gradient-primary: linear-gradient(180deg, #168a7a 0%, #0e6156 100%);
+  --color-grid-line: rgba(151, 184, 238, 0.07);
+  --gradient-primary: linear-gradient(180deg, #1688f2 0%, #075eb4 100%);
   --gradient-atmospheric: radial-gradient(
     ellipse 70% 55% at 50% 0%,
-    rgba(18, 120, 106, 0.22) 0%,
+    rgba(8, 119, 218, 0.24) 0%,
     rgba(223, 159, 122, 0.045) 46%,
     transparent 78%
   );
-  --gradient-glow-mint: radial-gradient(circle at 50% 50%, rgba(73, 209, 159, 0.14) 0%, transparent 70%);
+  --gradient-glow-mint: radial-gradient(circle at 50% 50%, rgba(83, 167, 255, 0.15) 0%, transparent 70%);
   --gradient-hairline: linear-gradient(90deg, transparent 0%, var(--color-border) 50%, transparent 100%);
-  --input-bg-gradient: linear-gradient(180deg, #16221f 0%, #101917 100%);
-  --input-border-color: rgba(92, 196, 174, 0.32);
+  --input-bg-gradient: linear-gradient(180deg, #192238 0%, #121827 100%);
+  --input-border-color: rgba(83, 167, 255, 0.36);
 
   /* Semantic Aliases */
   --color-elevated: var(--color-surface-elevated);
@@ -173,32 +173,32 @@
   --accent-contrast: #ffffff;
 
   /* Interactive Elements */
-  --color-btn-primary-bg: #12786a;
+  --color-btn-primary-bg: #0877da;
   --color-btn-primary-text: #ffffff;
-  --color-btn-ghost-text: #d7e4de;
-  --color-btn-ghost-hover: rgba(226, 243, 233, 0.06);
-  --color-btn-outline-border: #2c433c;
-  --color-badge-bg: rgba(92, 196, 174, 0.1);
-  --color-badge-border: rgba(92, 196, 174, 0.24);
-  --color-badge-text: #9ee0d0;
+  --color-btn-ghost-text: #dce6f5;
+  --color-btn-ghost-hover: rgba(220, 231, 250, 0.07);
+  --color-btn-outline-border: #34425d;
+  --color-badge-bg: rgba(83, 167, 255, 0.11);
+  --color-badge-border: rgba(83, 167, 255, 0.26);
+  --color-badge-text: #a8d2ff;
 
   /* Terminal & Card Surfaces */
-  --color-terminal-bar: #16221f;
-  --color-terminal-code: #e7f0eb;
-  --color-card-border: #233530;
-  --color-overlay-wash: rgba(8, 13, 12, 0.84);
-  --color-glass-card-bg: #101917;
-  --color-glass-card-border: #233530;
+  --color-terminal-bar: #192238;
+  --color-terminal-code: #e7eefb;
+  --color-card-border: #29344b;
+  --color-overlay-wash: rgba(8, 11, 18, 0.86);
+  --color-glass-card-bg: #121827;
+  --color-glass-card-border: #29344b;
 
   /* Elevation */
-  --shadow-glass-card: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(226, 243, 233, 0.03);
+  --shadow-glass-card: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(220, 231, 250, 0.035);
   --shadow-card-hover: 0 18px 40px -24px rgba(0, 0, 0, 0.82), 0 0 0 1px var(--color-border-hover);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-pop: 0 24px 60px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--color-border);
   --shadow-panel: 0 12px 38px -28px rgba(0, 0, 0, 0.72), 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-floating: 0 22px 60px -28px rgba(0, 0, 0, 0.88), 0 0 0 1px var(--color-border);
-  --shadow-focus: 0 0 0 3px rgba(92, 196, 174, 0.26);
-  --shadow-inset: inset 0 1px 0 rgba(226, 243, 233, 0.04);
+  --shadow-focus: 0 0 0 3px rgba(83, 167, 255, 0.3);
+  --shadow-inset: inset 0 1px 0 rgba(220, 231, 250, 0.045);
 
   /* Status Colors */
   --color-status-amber: #f0bc69;
@@ -207,9 +207,9 @@
   --color-status-green: #49d19f;
   --color-status-green-bg: rgba(73, 209, 159, 0.1);
   --color-status-green-border: rgba(73, 209, 159, 0.24);
-  --color-status-blue: #6fbde0;
-  --color-status-blue-bg: rgba(111, 189, 224, 0.1);
-  --color-status-blue-border: rgba(111, 189, 224, 0.24);
+  --color-status-blue: #53a7ff;
+  --color-status-blue-bg: rgba(83, 167, 255, 0.11);
+  --color-status-blue-border: rgba(83, 167, 255, 0.28);
   --color-status-purple: #b09af5;
   --color-status-purple-bg: rgba(176, 154, 245, 0.1);
   --color-status-purple-border: rgba(176, 154, 245, 0.24);
@@ -259,73 +259,73 @@
   --tracking-display-lg: 0px;
 }
 
-/* ─── LIGHT THEME: LIMESTONE PAPER ─── */
+/* ─── LIGHT THEME: CLOUD PAPER ─── */
 [data-theme="light"] {
   color-scheme: light;
-  --color-canvas: #f4f3ee;
-  --color-surface: #fafbf8;
+  --color-canvas: #f3f6fb;
+  --color-surface: #f9fbff;
   --color-surface-elevated: #ffffff;
-  --color-surface-hover: #eaeee9;
-  --color-surface-active: #dfe6e0;
-  --color-text-primary: #14221f;
-  --color-text-secondary: #485953;
-  --color-text-muted: #687972;
-  --color-text-dim: #92a09a;
-  --color-border: #d7deda;
-  --color-border-subtle: rgba(20, 34, 31, 0.08);
-  --color-border-hover: #b8c9c0;
-  --color-border-strong: #9fb4a9;
-  --color-border-prominent: rgba(20, 34, 31, 0.17);
+  --color-surface-hover: #edf2fa;
+  --color-surface-active: #e1e9f5;
+  --color-text-primary: #172033;
+  --color-text-secondary: #46536b;
+  --color-text-muted: #68758d;
+  --color-text-dim: #8995a9;
+  --color-border: #d6deeb;
+  --color-border-subtle: rgba(23, 32, 51, 0.08);
+  --color-border-hover: #b9c7dc;
+  --color-border-strong: #9cacc4;
+  --color-border-prominent: rgba(23, 32, 51, 0.17);
 
-  --color-primary: #0c6158;
-  --color-primary-dark: #084a43;
-  --color-primary-light: #137d70;
-  --color-accent-blue: #137d70;
-  --color-accent-blue-dark: #084a43;
-  --color-accent-blue-light: #2b9989;
-  --color-accent-violet: #137d70;
-  --color-accent-mint: #0e8662;
+  --color-primary: #075eb4;
+  --color-primary-dark: #084a86;
+  --color-primary-light: #0877da;
+  --color-accent-blue: #0877da;
+  --color-accent-blue-dark: #075eb4;
+  --color-accent-blue-light: #176fc0;
+  --color-accent-violet: #526fd1;
+  --color-accent-mint: #0877da;
   --color-accent-brass: #a85f3e;
   --color-accent-brass-bg: rgba(168, 95, 62, 0.08);
   --color-accent-brass-border: rgba(168, 95, 62, 0.24);
-  --color-grid-line: rgba(20, 34, 31, 0.048);
-  --gradient-primary: linear-gradient(180deg, #107368 0%, #084a43 100%);
+  --color-grid-line: rgba(23, 32, 51, 0.055);
+  --gradient-primary: linear-gradient(180deg, #0877da 0%, #084a86 100%);
   --gradient-atmospheric: radial-gradient(
     ellipse 70% 55% at 50% 0%,
-    rgba(19, 125, 112, 0.11) 0%,
+    rgba(8, 119, 218, 0.12) 0%,
     rgba(168, 95, 62, 0.04) 48%,
     transparent 78%
   );
-  --input-bg-gradient: linear-gradient(180deg, #ffffff 0%, #f9faf8 100%);
-  --input-border-color: rgba(19, 125, 112, 0.28);
+  --input-bg-gradient: linear-gradient(180deg, #ffffff 0%, #f5f8fd 100%);
+  --input-border-color: rgba(8, 119, 218, 0.3);
 
   --color-elevated: var(--color-surface-elevated);
   --color-border-hairline: var(--color-border-subtle);
   --accent: var(--color-primary-dark);
 
-  --color-btn-primary-bg: #0c6158;
+  --color-btn-primary-bg: #075eb4;
   --color-btn-primary-text: #ffffff;
-  --color-btn-ghost-text: #22322e;
-  --color-btn-ghost-hover: rgba(20, 34, 31, 0.05);
-  --color-btn-outline-border: #c9d6ce;
-  --color-badge-bg: #e7f0ec;
-  --color-badge-border: #c7dcd1;
-  --color-badge-text: #14594e;
+  --color-btn-ghost-text: #26344d;
+  --color-btn-ghost-hover: rgba(23, 32, 51, 0.055);
+  --color-btn-outline-border: #c5d0e0;
+  --color-badge-bg: #e8f2ff;
+  --color-badge-border: #c5dcfb;
+  --color-badge-text: #124d87;
 
-  --color-terminal-bar: #eaeee9;
-  --color-terminal-code: #14221f;
-  --color-card-border: #d7deda;
-  --color-overlay-wash: rgba(244, 243, 238, 0.88);
-  --color-glass-card-bg: #fafbf8;
-  --color-glass-card-border: #d7deda;
+  --color-terminal-bar: #edf2fa;
+  --color-terminal-code: #172033;
+  --color-card-border: #d6deeb;
+  --color-overlay-wash: rgba(243, 246, 251, 0.9);
+  --color-glass-card-bg: #f9fbff;
+  --color-glass-card-border: #d6deeb;
 
-  --shadow-glass-card: 0 1px 2px rgba(20, 34, 31, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --shadow-card-hover: 0 16px 38px -26px rgba(20, 48, 40, 0.28), 0 0 0 1px var(--color-border-hover);
-  --shadow-xs: 0 1px 2px rgba(20, 34, 31, 0.06);
-  --shadow-pop: 0 24px 60px -22px rgba(18, 38, 32, 0.26), 0 0 0 1px var(--color-border);
-  --shadow-panel: 0 12px 38px -28px rgba(23, 52, 46, 0.28), 0 1px 2px rgba(23, 52, 46, 0.05);
-  --shadow-floating: 0 22px 60px -28px rgba(12, 38, 34, 0.3), 0 0 0 1px var(--color-border);
-  --shadow-focus: 0 0 0 3px rgba(19, 125, 112, 0.2);
+  --shadow-glass-card: 0 1px 2px rgba(23, 32, 51, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-card-hover: 0 16px 38px -26px rgba(23, 43, 76, 0.25), 0 0 0 1px var(--color-border-hover);
+  --shadow-xs: 0 1px 2px rgba(23, 32, 51, 0.06);
+  --shadow-pop: 0 24px 60px -22px rgba(20, 36, 66, 0.23), 0 0 0 1px var(--color-border);
+  --shadow-panel: 0 12px 38px -28px rgba(23, 43, 76, 0.24), 0 1px 2px rgba(23, 32, 51, 0.05);
+  --shadow-floating: 0 22px 60px -28px rgba(20, 36, 66, 0.25), 0 0 0 1px var(--color-border);
+  --shadow-focus: 0 0 0 3px rgba(8, 119, 218, 0.22);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
   --color-status-amber: #966114;
@@ -334,9 +334,9 @@
   --color-status-green: #087a57;
   --color-status-green-bg: rgba(8, 122, 87, 0.08);
   --color-status-green-border: rgba(8, 122, 87, 0.22);
-  --color-status-blue: #166886;
-  --color-status-blue-bg: rgba(22, 104, 134, 0.08);
-  --color-status-blue-border: rgba(22, 104, 134, 0.22);
+  --color-status-blue: #075eb4;
+  --color-status-blue-bg: rgba(7, 94, 180, 0.08);
+  --color-status-blue-border: rgba(7, 94, 180, 0.22);
   --color-status-purple: #6a44bf;
   --color-status-purple-bg: rgba(106, 68, 191, 0.08);
   --color-status-purple-border: rgba(106, 68, 191, 0.2);

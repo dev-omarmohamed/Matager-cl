@@ -29,6 +29,9 @@ import { FeatureConfigModule } from './modules/feature-config/feature-config.mod
 import { ReportsModule } from './modules/reports/reports.module';
 import { StorefrontModule } from './modules/storefront/storefront.module';
 import { BarcodeModule } from './modules/barcode/barcode.module';
+import { StudioModule } from './modules/studio/studio.module';
+import { EcosystemModule } from './modules/ecosystem/ecosystem.module';
+import { MarketingModule } from './modules/marketing/marketing.module';
 
 /**
  * Root NestJS Modular Monolith (`AppModule`)
@@ -76,6 +79,9 @@ import { BarcodeModule } from './modules/barcode/barcode.module';
     ReportsModule,
     StorefrontModule,
     BarcodeModule,
+    StudioModule,
+    EcosystemModule,
+    MarketingModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },

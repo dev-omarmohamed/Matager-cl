@@ -154,7 +154,7 @@ export class AuthService {
     const nowIso = new Date().toISOString();
     const refreshToken = generateOpaqueToken(48);
     const tokenHash = sha256Hex(refreshToken);
-    const rememberDevice = meta?.rememberDevice !== undefined ? Boolean(meta.rememberDevice) : true;
+    const rememberDevice = meta?.rememberDevice === true;
     const rememberedTtlDays = this.config.get<number>('JWT_REFRESH_TTL_DAYS', 30);
     const sessionTtlHours = this.config.get<number>('JWT_SESSION_TTL_HOURS', 12);
     const ttlMs = rememberDevice
@@ -289,25 +289,64 @@ export class AuthService {
       const existingSub = await this.firestore.findOne(
         FIRESTORE_COLLECTIONS.STORES,
         'subdomain',
-        `${baseSlug}.matager.com`,
+        `${baseSlug}.matager.eg`,
       );
       const subdomain = existingSub
-        ? `${baseSlug}-${Date.now().toString(36).slice(-4)}.matager.com`
-        : `${baseSlug}.matager.com`;
+        ? `${baseSlug}-${Date.now().toString(36).slice(-4)}.matager.eg`
+        : `${baseSlug}.matager.eg`;
 
       const storeId = `store_${uid}`;
-      const plan = (dto.selectedPlan || 'starter').toLowerCase();
-      const defaultPos = plan === 'starter' ? 1 : plan === 'pro' ? 2 : 4;
-      // Cap POS terminals per registration to protect Firestore batch limits and prevent abuse
-      const posCount = Math.min(Math.max(1, Number(dto.posCount || defaultPos)), 25);
-      // Authoritative server-side plan price (never trust arbitrary client tierPrice)
-      const PLAN_BASE_PRICES: Record<string, number> = {
-        starter: 570,
-        pro: 980,
-        growth: 980,
-        enterprise: 1650,
+      const rawPlan = (dto.selectedPlan || 'tier_3').toLowerCase();
+      const pricingMode: 'catalog' | 'pos_only' =
+        dto.pricingMode === 'pos_only' || rawPlan === 'pos_only' ? 'pos_only' : 'catalog';
+      const billingCycle: 'monthly' | 'yearly' =
+        dto.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+
+      const LEGACY_PLAN_MAP: Record<string, string> = {
+        starter: 'tier_1',
+        pro: 'tier_3',
+        growth: 'tier_4',
+        enterprise: 'tier_5',
       };
-      const serverTierPrice = PLAN_BASE_PRICES[plan] ?? 570;
+      const plan = pricingMode === 'pos_only' ? 'pos_only' : LEGACY_PLAN_MAP[rawPlan] || rawPlan;
+
+      // Authoritative server-side plan pricing (mirrors SubscriptionsService; never trust client tierPrice)
+      const TIER_CATALOG: Record<string, { baseMonthly: number; freePos: number }> = {
+        tier_1: { baseMonthly: 170, freePos: 0 },
+        tier_2: { baseMonthly: 270, freePos: 0 },
+        tier_3: { baseMonthly: 570, freePos: 0 },
+        tier_4: { baseMonthly: 970, freePos: 0 },
+        tier_5: { baseMonthly: 1500, freePos: 2 },
+      };
+      const POS_TERMINAL_PRICE = 150;
+      const POS_ONLY_TERMINAL_PRICE = 200;
+      const YEARLY_DISCOUNT = 0.1;
+
+      const requestedPosCount =
+        dto.posCount !== undefined && Number.isFinite(Number(dto.posCount))
+          ? Math.max(0, Math.min(25, Math.floor(Number(dto.posCount))))
+          : pricingMode === 'pos_only'
+            ? 1
+            : plan === 'tier_5'
+              ? 2
+              : 0;
+
+      // Provision at least 1 default register so POS workspace is immediately usable, capped at 25
+      const posCount = Math.min(Math.max(1, requestedPosCount), 25);
+
+      let grossMonthly = 0;
+      if (pricingMode === 'pos_only') {
+        const billableTerms = Math.max(1, requestedPosCount);
+        grossMonthly = billableTerms * POS_ONLY_TERMINAL_PRICE;
+      } else {
+        const tierDef = TIER_CATALOG[plan] || TIER_CATALOG.tier_3;
+        const billablePos = Math.max(0, requestedPosCount - tierDef.freePos);
+        grossMonthly = tierDef.baseMonthly + billablePos * POS_TERMINAL_PRICE;
+      }
+      const serverTierPrice =
+        billingCycle === 'yearly'
+          ? Math.round(grossMonthly * (1 - YEARLY_DISCOUNT))
+          : grossMonthly;
       const currency =
         dto.currency ||
         (dto.country === 'Saudi Arabia'
@@ -396,18 +435,20 @@ export class AuthService {
       }
 
       const subId = `sub_${storeId}_1`;
+      const periodDays = billingCycle === 'yearly' ? 365 : 30;
       batch.set(this.firestore.collection(FIRESTORE_COLLECTIONS.SUBSCRIPTIONS).doc(subId), {
         id: subId,
         storeId,
         planCode: plan,
+        pricingMode,
         volumeTier: storeDoc.expectedVolume,
-        billingCycle: 'monthly',
+        billingCycle,
         status: 'ACTIVE',
         price: storeDoc.tierPrice,
         currency,
-        posCount,
+        posCount: requestedPosCount,
         currentPeriodStart: now,
-        currentPeriodEnd: new Date(Date.now() + 30 * 86400000).toISOString(),
+        currentPeriodEnd: new Date(Date.now() + periodDays * 86400000).toISOString(),
         createdAt: now,
       });
 
@@ -505,7 +546,7 @@ export class AuthService {
           userAgent: meta?.userAgent,
           ipAddress: meta?.ipAddress,
           surface: 'storefront',
-          rememberDevice: true,
+          rememberDevice: false,
         },
       );
 
@@ -839,7 +880,7 @@ export class AuthService {
     }
 
     // 4. Issue NestJS JWT access + rotating refresh token honoring rememberDevice
-    const rememberDevice = dto.rememberDevice !== undefined ? Boolean(dto.rememberDevice) : true;
+    const rememberDevice = dto.rememberDevice === true;
     const tokens = await this.issueSession(
       {
         id: user.id,

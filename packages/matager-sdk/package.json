@@ -1,0 +1,14 @@
+{
+  "name": "@matager/sdk",
+  "version": "1.0.0",
+  "description": "Official Matager EG Developer SDK & CLI for OAuth 2.0 + PKCE, Open API v1, and HMAC Webhook Verification",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "bin": {
+    "matager": "./bin/matager-cli.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

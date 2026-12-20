@@ -57,7 +57,7 @@ export class LoginDto {
 
   @ApiPropertyOptional({
     description: 'Persist session cookie for 30 days on this trusted device; when false, issues a browser-session cookie capped at 12 hours',
-    default: true,
+    default: false,
   })
   @IsOptional()
   @IsBoolean()
@@ -133,10 +133,20 @@ export class RegisterStoreOwnerDto {
   @IsString()
   address?: string;
 
-  @ApiPropertyOptional({ default: 'starter' })
+  @ApiPropertyOptional({ default: 'tier_3' })
   @IsOptional()
   @IsString()
   selectedPlan?: string;
+
+  @ApiPropertyOptional({ enum: ['catalog', 'pos_only'], default: 'catalog' })
+  @IsOptional()
+  @IsIn(['catalog', 'pos_only'])
+  pricingMode?: 'catalog' | 'pos_only';
+
+  @ApiPropertyOptional({ enum: ['monthly', 'yearly'], default: 'monthly' })
+  @IsOptional()
+  @IsIn(['monthly', 'yearly'])
+  billingCycle?: 'monthly' | 'yearly';
 
   @ApiPropertyOptional()
   @IsOptional()

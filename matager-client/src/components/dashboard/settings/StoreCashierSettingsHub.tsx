@@ -14,13 +14,16 @@ import { TeamRbacTab } from "./TeamRbacTab";
 import { AdTrackingTab } from "./AdTrackingTab";
 import { PlanQuotaTab } from "./PlanQuotaTab";
 import { SecurityDevicesTab } from "./SecurityDevicesTab";
+import { FeatureConfigPanel } from "../FeatureConfigPanel";
 
 export type SettingsTabId =
+  | "overview"
   | "profile"
   | "pos"
   | "cashier"
   | "storefront"
   | "team"
+  | "access"
   | "tracking"
   | "security"
   | "plan";
@@ -35,7 +38,7 @@ interface SettingsTabMeta {
 export const StoreCashierSettingsHub: React.FC = () => {
   const { tr } = useDash();
   const { storeConfig, storeId, uid, branches, posNodes, teamMembers } = useStoreOwnerData();
-  const [activeTab, setActiveTab] = useState<SettingsTabId>("profile");
+  const [activeTab, setActiveTab] = useState<SettingsTabId>("overview");
 
   useEffect(() => {
     const onSelectTab = (event: Event) => {
@@ -49,6 +52,8 @@ export const StoreCashierSettingsHub: React.FC = () => {
   const resolvedStoreId = storeId || (uid ? `store_${uid.replace(/^store_/, "")}` : undefined);
 
   const tabs: SettingsTabMeta[] = [
+    { id: "overview", icon: "bi-grid-1x2", label: tr("Control center", "مركز التحكم") },
+    { id: "access", icon: "bi-shield-check", label: tr("Feature permissions", "صلاحيات الميزات") },
     { id: "profile", icon: "bi-building-gear", label: tr("Business Profile & Tax", "هوية المتجر والضريبة") },
     { id: "pos", icon: "bi-pc-display", label: tr("Branches & POS", "الفروع ونقاط البيع"), badge: posNodes.length },
     { id: "cashier", icon: "bi-receipt-cutoff", label: tr("Cashier & Shifts", "سياسات الكاشير والورديات") },
@@ -61,7 +66,7 @@ export const StoreCashierSettingsHub: React.FC = () => {
 
   return (
     <section
-      aria-label={tr("Store and Cashier Settings", "إعدادات المتجر والكاشير")}
+      aria-label={tr("Store experience and operations control center", "مركز التحكم في تجربة المتجر والعمليات")}
       className="space-y-4 sm:space-y-5"
     >
       {/* Unified Header */}
@@ -74,7 +79,7 @@ export const StoreCashierSettingsHub: React.FC = () => {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
-                  {tr("Store & Cashier Settings", "إعدادات المتجر والكاشير")}
+                  {tr("Store experience & operations", "تجربة المتجر والعمليات")}
                 </h2>
                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] border border-[var(--color-status-green-border)]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-status-green)] animate-pulse" />
@@ -152,11 +157,30 @@ export const StoreCashierSettingsHub: React.FC = () => {
 
       {/* Active Domain Panel */}
       <div key={activeTab} className="animate-in fade-in duration-150">
+        {activeTab === "overview" && (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[
+              { id: "storefront" as const, icon: "bi-shop", title: tr("Online store experience", "تجربة المتجر الإلكتروني"), detail: tr("Storefront presentation, theme, brand, payments, shipping and customer-facing notices.", "واجهة المتجر والمظهر والعلامة التجارية والدفع والشحن والإعلانات للعملاء.") },
+              { id: "cashier" as const, icon: "bi-receipt-cutoff", title: tr("POS & cashier", "نقاط البيع والكاشير"), detail: tr("Checkout rules, shifts, receipts, scanner behavior and cashier policies.", "قواعد الدفع والورديات والفواتير وإعدادات الماسح وسياسات الكاشير.") },
+              { id: "profile" as const, icon: "bi-database-gear", title: tr("Business data", "بيانات النشاط التجاري"), detail: tr("Business identity, tax, currency, branches, terminals and store profile.", "هوية النشاط والضرائب والعملة والفروع وأجهزة نقاط البيع وبيانات المتجر.") },
+              { id: "team" as const, icon: "bi-people", title: tr("Team & roles", "الفريق والأدوار"), detail: tr("Manage staff accounts, role assignments and terminal scope.", "إدارة حسابات الفريق وتعيين الأدوار ونطاق أجهزة نقاط البيع.") },
+              { id: "access" as const, icon: "bi-shield-check", title: tr("Feature permissions", "صلاحيات الميزات"), detail: tr("Control which dashboard and POS capabilities each role can use.", "تحديد إمكانات لوحة التحكم ونقاط البيع المتاحة لكل دور.") },
+              { id: "security" as const, icon: "bi-shield-lock", title: tr("Security & devices", "الأمان والأجهزة"), detail: tr("Review active sessions and protect access to your store.", "مراجعة الجلسات النشطة وحماية الوصول إلى متجرك.") },
+              { id: "plan" as const, icon: "bi-award", title: tr("Plan & limits", "الباقة والحدود"), detail: tr("Review subscription, usage and available capacity.", "مراجعة الاشتراك والاستخدام والسعة المتاحة.") },
+            ].map((item) => (
+              <button key={item.id} type="button" onClick={() => setActiveTab(item.id)} className={`text-start rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 hover:border-[var(--color-primary-light)] hover:bg-[var(--color-surface-elevated)] transition-colors ${focusRing}`}>
+                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]"><i className={`bi ${item.icon} text-[var(--color-primary-light)]`} aria-hidden="true" />{item.title}</span>
+                <span className="mt-2 block text-xs leading-relaxed text-[var(--color-text-secondary)]">{item.detail}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {activeTab === "profile" && <BusinessProfileTab />}
         {activeTab === "pos" && <BranchesPosTab />}
         {activeTab === "cashier" && <CashierPolicyTab />}
         {activeTab === "storefront" && <StorefrontDeliveryTab />}
         {activeTab === "team" && <TeamRbacTab />}
+        {activeTab === "access" && <FeatureConfigPanel />}
         {activeTab === "tracking" && <AdTrackingTab />}
         {activeTab === "security" && <SecurityDevicesTab />}
         {activeTab === "plan" && <PlanQuotaTab />}

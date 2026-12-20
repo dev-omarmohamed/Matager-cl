@@ -90,6 +90,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/commerce", labelEn: "Catalog, POS & Orders", labelAr: "المنتجات ونقاط البيع والطلبات", icon: Package, permission: "orders:view" },
       { href: "/admin/marketplace", labelEn: "Wholesaler Marketplace", labelAr: "سوق الجملة B2B", icon: Globe, permission: "marketplace:view" },
+      { href: "/admin/ecosystem", labelEn: "Developer Ecosystem & Apps", labelAr: "منظومة المطورين والتطبيقات", icon: Settings, permission: "marketplace:view" },
     ],
   },
   {

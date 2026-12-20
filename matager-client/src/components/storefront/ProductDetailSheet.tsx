@@ -223,8 +223,6 @@ export function ProductDetailSheet({
                 <Store className="w-4 h-4 text-[var(--store-accent,var(--color-primary-light))] shrink-0" />
                 <span className="text-xs font-semibold truncate">{product.storeName}</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
-                  }`}
-                >
                   {product.category}
                 </span>
               </div>
@@ -298,7 +296,7 @@ export function ProductDetailSheet({
               {/* Title, Genuine Rating & Stock Badge */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[var(--store-accent,#2f5bff)]">
+                  <span className="text-xs font-bold text-[var(--store-accent,#0877da)]">
                     {product.brand || product.category}
                     {product.sku ? ` · ${dict.product.sku}: ${activeVariant?.sku || product.sku}` : ""}
                   </span>
@@ -328,7 +326,7 @@ export function ProductDetailSheet({
                 {/* Price */}
                 <div className="flex items-baseline gap-2.5 pt-1">
                   {product.hidePrice || product.askForPrice ? (
-                    <span className="text-sm font-black text-[var(--store-accent,#2f5bff)]">
+                    <span className="text-sm font-black text-[var(--store-accent,#0877da)]">
                       {dict.product.askForPrice}
                     </span>
                   ) : (
@@ -356,7 +354,7 @@ export function ProductDetailSheet({
               {realColors.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-white/10">
                   <p className="text-xs font-bold">
-                    {dict.product.selectColor}: <span className="text-[var(--store-accent,#2f5bff)]">{selectedColor}</span>
+                    {dict.product.selectColor}: <span className="text-[var(--store-accent,#0877da)]">{selectedColor}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {realColors.map((c) => {
@@ -368,7 +366,7 @@ export function ProductDetailSheet({
                           onClick={() => setSelectedColor(c.name)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 border ${
                             active
-                              ? "border-[var(--store-accent,#2f5bff)] bg-[color-mix(in_srgb,var(--store-accent,#2f5bff)_15%,transparent)] text-[var(--store-accent,#2f5bff)]"
+                              ? "border-[var(--store-accent,#0877da)] bg-[color-mix(in_srgb,var(--store-accent,#0877da)_15%,transparent)] text-[var(--store-accent,#0877da)]"
                               : isDark
                                 ? "border-white/10 bg-white/5"
                                 : "border-[var(--color-border)] bg-[var(--color-canvas)]"
@@ -391,7 +389,7 @@ export function ProductDetailSheet({
               {realSizes.length > 0 && (
                 <div className="space-y-2 pt-2 border-t border-white/10">
                   <p className="text-xs font-bold">
-                    {dict.product.selectOption}: <span className="text-[var(--store-accent,#2f5bff)]">{selectedSize}</span>
+                    {dict.product.selectOption}: <span className="text-[var(--store-accent,#0877da)]">{selectedSize}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {realSizes.map((s) => {
@@ -403,7 +401,7 @@ export function ProductDetailSheet({
                           onClick={() => setSelectedSize(s)}
                           className={`min-w-[48px] px-3 py-2 rounded-xl text-xs font-bold border ${
                             active
-                              ? "bg-[var(--store-accent,#2f5bff)] text-white border-[var(--store-accent,#2f5bff)]"
+                              ? "bg-[var(--store-accent,#0877da)] text-white border-[var(--store-accent,#0877da)]"
                               : isDark
                                 ? "border-white/10 bg-white/5"
                                 : "border-[var(--color-border)] bg-[var(--color-canvas)]"

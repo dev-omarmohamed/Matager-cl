@@ -24,6 +24,7 @@ export function middleware(request: NextRequest) {
     !pathname.startsWith("/store/") &&
     !pathname.startsWith("/api/") &&
     !pathname.startsWith("/dashboard") &&
+    !pathname.startsWith("/studio") &&
     !pathname.startsWith("/cashier") &&
     !pathname.startsWith("/admin") &&
     !pathname.startsWith("/marketplace") &&

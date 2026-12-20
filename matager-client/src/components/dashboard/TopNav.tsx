@@ -4,7 +4,7 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from "react"
 import { useSearchParams } from "next/navigation";
 import { MatagerLogo } from "@/components/brand/MatagerLogo";
 import { useTheme } from "@/theme/useTheme";
-import { APP_ROUTES, buildStorefrontUrl, buildCashierUrl } from "@/config/routes";
+import { APP_ROUTES, buildStorefrontUrl, buildCashierUrl, buildStudioUrl } from "@/config/routes";
 import { getStoreProfile } from "@/lib/store-registry";
 import { useStoreOwnerData } from "@/lib/useStoreOwnerData";
 import { useAuth } from "@/context/AuthContext";
@@ -122,7 +122,9 @@ export const TopNav: React.FC<TopNavProps> = React.memo(
       { label: tr("Finance", "المالية"), icon: "bi-bar-chart", href: "#finance", section: "finance", featureKey: "dashboard.finance", tone: "text-[var(--color-status-amber)] bg-[var(--color-status-amber-bg)]" },
       { label: tr("Reports", "التقارير"), icon: "bi-printer", href: "#reports", section: "reports", featureKey: "dashboard.reports", tone: "text-[var(--color-primary-light)] bg-[var(--color-status-blue-bg)]" },
       { label: tr("Permissions", "الصلاحيات"), icon: "bi-shield-lock", href: "#features", section: "features", featureKey: "dashboard.feature_config", tone: "text-[var(--color-status-purple)] bg-[var(--color-status-purple-bg)]" },
+      { label: tr("Builder", "الباني والبيانات"), icon: "bi-layers-half", href: "#builder", section: "builder", featureKey: "dashboard.store", tone: "text-[var(--color-status-blue)] bg-[var(--color-status-blue-bg)]" },
       { label: tr("Cashier", "الكاشير"), icon: "bi-pc-display", href: buildCashierUrl(storeId), featureKey: "pos.enabled", tone: "text-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)]", external: true },
+      { label: tr("Fullscreen Studio", "استوديو متاجر"), icon: "bi-layers", href: buildStudioUrl(storeId), tone: "text-[var(--color-status-purple)] bg-[var(--color-status-purple-bg)]", external: true },
       { label: tr("Store", "المتجر"), icon: "bi-gear", href: "#store", section: "store", featureKey: "dashboard.store", tone: "text-[var(--color-text-secondary)] bg-[var(--color-surface-elevated)]" },
     ];
     const quickLinks = allQuickLinks.filter((item) => !item.featureKey || can(item.featureKey));

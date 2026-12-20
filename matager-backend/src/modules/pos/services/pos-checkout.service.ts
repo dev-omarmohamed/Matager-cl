@@ -1012,9 +1012,12 @@ export class PosCheckoutService {
       throw new NotFoundException('POS transaction not found');
     }
 
-    const [store, settings] = await Promise.all([
+    const [store, settings, studioPosConfig] = await Promise.all([
       this.firestore.getById<any>(FIRESTORE_COLLECTIONS.STORES, storeId),
       this.settingsService.getSettings(storeId),
+      this.firestore
+        .getById<any>(FIRESTORE_COLLECTIONS.STUDIO_POS_CONFIGS, `pos_cfg_${storeId}`)
+        .catch(() => null),
     ]);
 
     let reprintCount = Number(order.receiptReprintCount || 0);
@@ -1052,15 +1055,26 @@ export class PosCheckoutService {
         taxRegistrationNumber: settings.taxRegistrationNumber || null,
       },
       receiptSettings: {
-        paperWidth: settings.receiptPaperWidth,
-        showTaxOnReceipt: settings.showTaxOnReceipt,
-        showQrOnReceipt: settings.showQrOnReceipt,
-        header: settings.receiptHeader,
-        headerAr: settings.receiptHeaderAr,
-        footer: settings.receiptFooter,
-        footerAr: settings.receiptFooterAr,
-        returnPolicy: settings.returnPolicy,
-        returnPolicyAr: settings.returnPolicyAr,
+        paperWidth: studioPosConfig?.receipt?.paperWidth || settings.receiptPaperWidth,
+        showLogo: studioPosConfig?.receipt?.showLogo !== false,
+        showStoreAddress: studioPosConfig?.receipt?.showStoreAddress !== false,
+        showCashierName: studioPosConfig?.receipt?.showCashierName !== false,
+        showTerminalCode: studioPosConfig?.receipt?.showTerminalCode !== false,
+        showBarcode: studioPosConfig?.receipt?.showBarcode !== false,
+        showTaxOnReceipt:
+          studioPosConfig?.receipt?.showTaxBreakdown !== undefined
+            ? Boolean(studioPosConfig.receipt.showTaxBreakdown)
+            : settings.showTaxOnReceipt,
+        showQrOnReceipt:
+          studioPosConfig?.receipt?.showQrCode !== undefined
+            ? Boolean(studioPosConfig.receipt.showQrCode)
+            : settings.showQrOnReceipt,
+        header: studioPosConfig?.receipt?.headerEn ?? settings.receiptHeader,
+        headerAr: studioPosConfig?.receipt?.headerAr ?? settings.receiptHeaderAr,
+        footer: studioPosConfig?.receipt?.footerEn ?? settings.receiptFooter,
+        footerAr: studioPosConfig?.receipt?.footerAr ?? settings.receiptFooterAr,
+        returnPolicy: studioPosConfig?.receipt?.legalNoticeEn ?? settings.returnPolicy,
+        returnPolicyAr: studioPosConfig?.receipt?.legalNoticeAr ?? settings.returnPolicyAr,
       },
     };
   }

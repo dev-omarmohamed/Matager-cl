@@ -65,6 +65,13 @@ export interface TranslationDictionary {
     signIn: string;
     getStarted: string;
     workspace: string;
+    goToDashboard: string;
+    adminConsole: string;
+    posTerminal: string;
+    wholesalerPortal: string;
+    openStorefront: string;
+    signedInAs: string;
+    signOut: string;
     customerStore: string;
     langToggle: string;
   };
@@ -461,6 +468,13 @@ export const translations: Record<Locale, TranslationDictionary> = {
       signIn: "Log in",
       getStarted: "Create your account",
       workspace: "Workspace",
+      goToDashboard: "Go to Dashboard",
+      adminConsole: "Admin Console",
+      posTerminal: "Open POS",
+      wholesalerPortal: "Wholesaler Portal",
+      openStorefront: "Open Storefront",
+      signedInAs: "Signed in as",
+      signOut: "Sign out",
       customerStore: "Storefront Demo",
       langToggle: "العربية",
     },
@@ -876,6 +890,13 @@ export const translations: Record<Locale, TranslationDictionary> = {
       signIn: "تسجيل الدخول",
       getStarted: "إنشاء حساب",
       workspace: "لوحة التحكم",
+      goToDashboard: "لوحة التحكم",
+      adminConsole: "لوحة الإدارة",
+      posTerminal: "نقطة البيع",
+      wholesalerPortal: "بوابة الجملة",
+      openStorefront: "المتجر الإلكتروني",
+      signedInAs: "مسجل الدخول باسم",
+      signOut: "تسجيل الخروج",
       customerStore: "متجر العملاء",
       langToggle: "English",
     },

@@ -44,7 +44,7 @@ export const StorefrontDeliveryTab: React.FC = () => {
   const [universalCart, setUniversalCart] = useState(true);
   const [domain, setDomain] = useState("");
   const [theme, setTheme] = useState("midnight");
-  const [brandColor, setBrandColor] = useState("#0c6158");
+  const [brandColor, setBrandColor] = useState("#0877da");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [announcementEnabled, setAnnouncementEnabled] = useState(false);
   const [announcementEn, setAnnouncementEn] = useState("");
