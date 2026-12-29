@@ -22,32 +22,46 @@ const CAPACITY = 500;
 const PAGE_SIZE_TABLE = 10;
 const PAGE_SIZE_GRID = 12;
 
+const BLUE_PRIMARY = "var(--color-primary-light)";
+const BLUE_TINT_BG = "color-mix(in srgb, var(--color-primary-light) 12%, transparent)";
+const BLUE_TINT_BORDER = "color-mix(in srgb, var(--color-primary-light) 28%, transparent)";
+
 const getStockState = (qty: number): "in_stock" | "low" | "out" => {
   if (qty <= 0) return "out";
   if (qty < 5) return "low";
   return "in_stock";
 };
 
-const stockPillClasses = {
-  in_stock:
-    "text-[var(--color-status-green)] bg-[var(--color-status-green-bg)] border-[var(--color-status-green-border)]",
-  low:
-    "text-[var(--color-status-amber)] bg-[var(--color-status-amber-bg)] border-[var(--color-status-amber-border)]",
-  out:
-    "text-[var(--color-status-red)] bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)]",
+const stockPillStyle = (state: "in_stock" | "low" | "out"): React.CSSProperties => {
+  if (state === "in_stock") {
+    return {
+      color: BLUE_PRIMARY,
+      backgroundColor: "color-mix(in srgb, var(--color-primary-light) 15%, transparent)",
+      borderColor: "color-mix(in srgb, var(--color-primary-light) 35%, transparent)",
+    };
+  }
+  if (state === "low") {
+    return {
+      color: BLUE_PRIMARY,
+      backgroundColor: BLUE_TINT_BG,
+      borderColor: BLUE_TINT_BORDER,
+    };
+  }
+  return {
+    color: "color-mix(in srgb, var(--color-primary-light) 72%, var(--color-text-muted))",
+    backgroundColor: "color-mix(in srgb, var(--color-primary-light) 6%, transparent)",
+    borderColor: "var(--color-border-subtle)",
+  };
 };
 
-const stockDotClasses = {
-  in_stock: "bg-[var(--color-status-green)]",
-  low: "bg-[var(--color-status-amber)]",
-  out: "bg-[var(--color-status-red)]",
-};
-
-const stockBarClasses = {
-  in_stock: "bg-[var(--color-status-green)]",
-  low: "bg-[var(--color-status-amber)]",
-  out: "bg-[var(--color-status-red)]",
-};
+const stockDotStyle = (state: "in_stock" | "low" | "out"): React.CSSProperties => ({
+  backgroundColor:
+    state === "in_stock"
+      ? BLUE_PRIMARY
+      : state === "low"
+        ? "color-mix(in srgb, var(--color-primary-light) 65%, transparent)"
+        : "color-mix(in srgb, var(--color-primary-light) 35%, transparent)",
+});
 
 export const InventoryPanel: React.FC<{
   externalFilter?: string;
@@ -71,7 +85,6 @@ export const InventoryPanel: React.FC<{
   const [findScannerOpen, setFindScannerOpen] = useState(false);
 
   const activeStoreId = resolveRealStoreOwnerUid(storeOwnerUid || uid || "");
-
   const currency = storeConfig?.currency || "EGP";
 
   const metrics = useMemo(() => {
@@ -110,18 +123,11 @@ export const InventoryPanel: React.FC<{
     };
 
     const list = products.filter((p: any) => {
-      if (!matchesNeedle(p, externalFilter) || !matchesNeedle(p, search)) {
-        return false;
-      }
-
-      if (hideOutOfStock && p.stockQty <= 0 && filter !== "out") {
-        return false;
-      }
-
+      if (!matchesNeedle(p, externalFilter) || !matchesNeedle(p, search)) return false;
+      if (hideOutOfStock && p.stockQty <= 0 && filter !== "out") return false;
       if (filter === "in_stock" && p.stockQty < 5) return false;
       if (filter === "low" && !(p.stockQty > 0 && p.stockQty < 5)) return false;
       if (filter === "out" && p.stockQty > 0) return false;
-
       if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
 
       if (channelFilter !== "all") {
@@ -129,7 +135,6 @@ export const InventoryPanel: React.FC<{
         if (channelFilter === "online" && ch !== "online" && ch !== "both") return false;
         if (channelFilter === "pos" && ch !== "pos" && ch !== "both") return false;
       }
-
       return true;
     });
 
@@ -174,8 +179,8 @@ export const InventoryPanel: React.FC<{
       entity: "product",
       title: tr("Add New Product", "إضافة منتج جديد"),
       description: tr(
-        "Complete the 4-step wizard to configure your product, media, variants, and bundles.",
-        "أكمل المعالج المكون من 4 خطوات لتكوين منتجك والوسائط والمتغيرات والباقات."
+        "Complete the 5-step wizard to configure your product, media, variants, and bundles.",
+        "أكمل المعالج المكون من 5 خطوات لتكوين منتجك والوسائط والمتغيرات والباقات."
       ),
       hideFooter: true,
       children: (
@@ -224,26 +229,25 @@ export const InventoryPanel: React.FC<{
 
   const renderChannelBadge = (channelRaw?: string) => {
     const ch = String(channelRaw || "both").toLowerCase();
-    if (ch === "pos") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
-          <i className="bi bi-pc-display text-[10px] text-[var(--color-primary-light)]" aria-hidden="true" />
-          <span>{tr("POS Only", "كاشير فقط")}</span>
-        </span>
-      );
-    }
-    if (ch === "online") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
-          <i className="bi bi-globe2 text-[10px] text-[var(--color-status-green)]" aria-hidden="true" />
-          <span>{tr("Online", "أونلاين")}</span>
-        </span>
-      );
-    }
+    const label =
+      ch === "pos"
+        ? tr("POS Only", "كاشير فقط")
+        : ch === "online"
+          ? tr("Online", "أونلاين")
+          : tr("Online + POS", "أونلاين وكاشير");
+    const icon = ch === "pos" ? "bi-pc-display" : ch === "online" ? "bi-globe2" : "bi-layers";
+
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
-        <i className="bi bi-layers text-[10px] text-[var(--color-primary-light)]" aria-hidden="true" />
-        <span>{tr("Online + POS", "أونلاين وكاشير")}</span>
+      <span
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border"
+        style={{
+          backgroundColor: BLUE_TINT_BG,
+          borderColor: BLUE_TINT_BORDER,
+          color: BLUE_PRIMARY,
+        }}
+      >
+        <i className={`bi ${icon} text-[10px]`} aria-hidden="true" />
+        <span>{label}</span>
       </span>
     );
   };
@@ -254,52 +258,58 @@ export const InventoryPanel: React.FC<{
     return tr(`${qty} in stock`, `${qty} متوفر`);
   };
 
-  const stockTabs: { id: StockFilter; label: string; count: number; dot?: string }[] = [
-    { id: "all", label: tr("All Products", "جميع المنتجات"), count: metrics.total },
-    { id: "in_stock", label: tr("In Stock", "متوفر"), count: metrics.inStock, dot: "bg-[var(--color-status-green)]" },
-    { id: "low", label: tr("Low Stock", "مخزون منخفض"), count: metrics.lowStock, dot: "bg-[var(--color-status-amber)]" },
-    { id: "out", label: tr("Out of Stock", "نفد المخزون"), count: metrics.depleted, dot: "bg-[var(--color-status-red)]" },
+  const stockTabs: { id: StockFilter; label: string; count: number; alpha: number }[] = [
+    { id: "all", label: tr("All Products", "جميع المنتجات"), count: metrics.total, alpha: 1 },
+    { id: "in_stock", label: tr("In Stock", "متوفر"), count: metrics.inStock, alpha: 0.9 },
+    { id: "low", label: tr("Low Stock", "مخزون منخفض"), count: metrics.lowStock, alpha: 0.55 },
+    { id: "out", label: tr("Out of Stock", "نفد المخزون"), count: metrics.depleted, alpha: 0.3 },
   ];
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-200">
-      {/* ── Page Header ── */}
+    <div className="space-y-4 animate-in fade-in duration-200">
+      {/* ── Header + Combined Action Group ── */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold font-heading tracking-tight text-[var(--color-text-primary)]">
               {t.inventory.title}
             </h1>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)]">
+            <span
+              className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums border"
+              style={{
+                backgroundColor: BLUE_TINT_BG,
+                borderColor: BLUE_TINT_BORDER,
+                color: BLUE_PRIMARY,
+              }}
+            >
               {metrics.total}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mt-0.5">
             {t.inventory.subtitle}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex flex-wrap items-center divide-x rtl:divide-x-reverse divide-[var(--color-border)] rounded-[var(--radius-md)] bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden shadow-[var(--shadow-xs)]">
           <button
             type="button"
             onClick={() => setFindScannerOpen(true)}
-            className={btnGhost}
-            title={tr("Scan barcode to locate product", "امسح الباركود للبحث عن منتج")}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-primary-light)] transition-colors ${focusRing}`}
           >
-            <i className="bi bi-upc-scan" aria-hidden="true" />
+            <i className="bi bi-upc-scan text-xs text-[var(--color-primary-light)]" aria-hidden="true" />
             <span>{tr("Scan to Find", "مسح للبحث")}</span>
           </button>
           <button
             type="button"
             onClick={() => setScanOpsOpen(true)}
-            className={btnGhost}
-            title={tr("Stock count, receiving, adjustments & transfers", "جرد واستلام وتعديل وتحويل المخزون")}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-primary-light)] transition-colors ${focusRing}`}
           >
-            <i className="bi bi-box-arrow-in-down" aria-hidden="true" />
-            <span>{tr("Stock Scan Ops", "عمليات المخزون بالباركود")}</span>
+            <i className="bi bi-box-arrow-in-down text-xs text-[var(--color-primary-light)]" aria-hidden="true" />
+            <span>{tr("Stock Ops", "عمليات المخزون")}</span>
           </button>
           <button
             type="button"
+            disabled={filtered.length === 0}
             onClick={() => {
               const bulk: PrintableLabelItem[] = filtered.slice(0, 100).map((p: any) => ({
                 id: String(p.id),
@@ -313,49 +323,42 @@ export const InventoryPanel: React.FC<{
               }));
               setPrintItems(bulk);
             }}
-            disabled={filtered.length === 0}
-            className={btnGhost}
-            title={tr("Bulk print labels for visible products", "طباعة ملصقات مجمعة للمنتجات")}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-primary-light)] disabled:opacity-40 transition-colors ${focusRing}`}
           >
-            <i className="bi bi-printer" aria-hidden="true" />
-            <span>{tr("Print Labels", "طباعة الملصقات")}</span>
+            <i className="bi bi-printer text-xs text-[var(--color-primary-light)]" aria-hidden="true" />
+            <span>{tr("Labels", "الملصقات")}</span>
           </button>
           <button
             type="button"
             onClick={openAdd}
-            className={btnPrimary}
-            aria-label={tr("Add Product", "إضافة منتج")}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[var(--color-btn-primary-bg)] text-[var(--color-btn-primary-text)] hover:brightness-110 transition-all ${focusRing}`}
           >
-            <i className="bi bi-plus-lg" aria-hidden="true" />
+            <i className="bi bi-plus-lg text-xs" aria-hidden="true" />
             <span>{tr("Add Product", "إضافة منتج")}</span>
           </button>
         </div>
       </div>
 
-      {/* ── Executive Inventory KPI Strip ── */}
+      {/* ── Combined 4-Tile KPI Strip (Blue-Unified) ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px overflow-hidden rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-border)] shadow-[var(--shadow-glass-card)]">
-        {/* KPI 1: Catalog Capacity */}
         <button
           type="button"
           onClick={() => {
             setFilter("all");
             setPage(1);
           }}
-          className={`p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
-            filter === "all"
-              ? "bg-[var(--color-surface-elevated)] shadow-[inset_0_2px_0_var(--color-primary-light)]"
+          className={`p-4 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${filter === "all"
+              ? "bg-[color-mix(in_srgb,var(--color-primary-light)_7%,var(--color-surface-elevated))] shadow-[inset_0_2px_0_var(--color-primary-light)]"
               : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
-          }`}
+            }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Catalog SKUs", "منتجات الكتالوج")}
             </span>
-            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-primary-light)]">
-              <i className="bi bi-box-seam text-xs" aria-hidden="true" />
-            </span>
+            <i className="bi bi-box-seam text-xs text-[var(--color-primary-light)]" aria-hidden="true" />
           </div>
-          <div className="mt-3 w-full space-y-2">
+          <div className="mt-3 w-full space-y-1.5">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
                 {metrics.total}
@@ -374,17 +377,14 @@ export const InventoryPanel: React.FC<{
           </div>
         </button>
 
-        {/* KPI 2: Inventory Retail Value */}
-        <div className="bg-[var(--color-surface)] p-4 sm:p-5 flex flex-col justify-between">
+        <div className="bg-[var(--color-surface)] p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Inventory Value", "قيمة المخزون")}
             </span>
-            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-status-green)]">
-              <i className="bi bi-wallet2 text-xs" aria-hidden="true" />
-            </span>
+            <i className="bi bi-wallet2 text-xs text-[var(--color-primary-light)]" aria-hidden="true" />
           </div>
-          <div className="mt-3.5 flex items-baseline justify-between gap-2">
+          <div className="mt-3 flex items-baseline justify-between gap-2">
             <span dir="ltr" className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)] truncate">
               {currency} {metrics.inventoryValue.toLocaleString()}
             </span>
@@ -394,85 +394,71 @@ export const InventoryPanel: React.FC<{
           </div>
         </div>
 
-        {/* KPI 3: Low Stock */}
         <button
           type="button"
           onClick={() => {
             setFilter((cur) => (cur === "low" ? "all" : "low"));
             setPage(1);
           }}
-          className={`p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
-            filter === "low"
-              ? "bg-[var(--color-surface-elevated)] shadow-[inset_0_2px_0_var(--color-status-amber)]"
+          className={`p-4 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${filter === "low"
+              ? "bg-[color-mix(in_srgb,var(--color-primary-light)_7%,var(--color-surface-elevated))] shadow-[inset_0_2px_0_var(--color-primary-light)]"
               : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
-          }`}
+            }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Low Stock", "مخزون منخفض")}
             </span>
-            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-status-amber-bg)] border border-[var(--color-status-amber-border)] text-[var(--color-status-amber)]">
-              <i className="bi bi-exclamation-triangle text-xs" aria-hidden="true" />
-            </span>
+            <i className="bi bi-exclamation-triangle text-xs text-[var(--color-primary-light)]" aria-hidden="true" />
           </div>
-          <div className="mt-3.5 flex items-baseline justify-between gap-2 w-full">
+          <div className="mt-3 flex items-baseline justify-between gap-2 w-full">
             <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
               {metrics.lowStock}
             </span>
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                metrics.lowStock > 0
-                  ? "bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
-                  : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
-              }`}
+              className="px-2 py-0.5 rounded-full text-[11px] font-semibold border"
+              style={stockPillStyle(metrics.lowStock > 0 ? "low" : "in_stock")}
             >
-              {metrics.lowStock > 0 ? tr("Restock soon", "يحتاج إعادة تعبئة") : tr("Healthy", "مستقر")}
+              {metrics.lowStock > 0 ? tr("Restock soon", "تعبئة قريبة") : tr("Healthy", "مستقر")}
             </span>
           </div>
         </button>
 
-        {/* KPI 4: Out of Stock */}
         <button
           type="button"
           onClick={() => {
             setFilter((cur) => (cur === "out" ? "all" : "out"));
             setPage(1);
           }}
-          className={`p-4 sm:p-5 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${
-            filter === "out"
-              ? "bg-[var(--color-surface-elevated)] shadow-[inset_0_2px_0_var(--color-status-red)]"
+          className={`p-4 flex flex-col justify-between text-start transition-colors cursor-pointer ${focusRing} ${filter === "out"
+              ? "bg-[color-mix(in_srgb,var(--color-primary-light)_7%,var(--color-surface-elevated))] shadow-[inset_0_2px_0_var(--color-primary-light)]"
               : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)]"
-          }`}
+            }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[10.5px] font-semibold ltr:uppercase ltr:tracking-[0.09em] text-[var(--color-text-muted)]">
               {tr("Out of Stock", "نفد المخزون")}
             </span>
-            <span className="w-7 h-7 rounded-md flex items-center justify-center bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)]">
-              <i className="bi bi-x-octagon text-xs" aria-hidden="true" />
-            </span>
+            <i className="bi bi-x-octagon text-xs text-[var(--color-primary-light)]" aria-hidden="true" />
           </div>
-          <div className="mt-3.5 flex items-baseline justify-between gap-2 w-full">
+          <div className="mt-3 flex items-baseline justify-between gap-2 w-full">
             <span className="text-2xl font-semibold font-mono tabular-nums tracking-[-0.03em] text-[var(--color-text-primary)]">
               {metrics.depleted}
             </span>
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                metrics.depleted > 0
-                  ? "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
-                  : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
-              }`}
+              className="px-2 py-0.5 rounded-full text-[11px] font-semibold border"
+              style={stockPillStyle(metrics.depleted > 0 ? "out" : "in_stock")}
             >
-              {metrics.depleted > 0 ? tr("Unavailable", "غير متاح") : tr("All stocked", "متوفر بالكامل")}
+              {metrics.depleted > 0 ? tr("Unavailable", "غير متاح") : tr("All stocked", "متوفر")}
             </span>
           </div>
         </button>
       </div>
 
-      {/* ── Main Catalog Workspace Container ── */}
-      <section className="rounded-[var(--radius-cards)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-glass-card)] overflow-hidden">
-        {/* Stock Status Tabs + View Toggle */}
-        <div className="flex items-center justify-between gap-2 px-3 sm:px-4 pt-2.5 border-b border-[var(--color-border-subtle)]">
+      {/* ── Main Catalog Workspace ── */}
+      <section className="rounded-[var(--radius-cards)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-glass-card)] overflow-hidden divide-y divide-[var(--color-border-subtle)]">
+        {/* Tabs + View Switcher */}
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-4 pt-2">
           <div
             role="tablist"
             aria-label={tr("Inventory status filter", "تصفية حالة المخزون")}
@@ -490,20 +476,25 @@ export const InventoryPanel: React.FC<{
                     setFilter(tab.id);
                     setPage(1);
                   }}
-                  className={`relative shrink-0 flex items-center gap-2 px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${focusRing} ${
-                    active
-                      ? "text-[var(--color-text-primary)]"
+                  className={`relative shrink-0 flex items-center gap-2 px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${focusRing} ${active
+                      ? "text-[var(--color-primary-light)]"
                       : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
-                  }`}
+                    }`}
                 >
-                  {tab.dot && <span className={`w-1.5 h-1.5 rounded-full ${tab.dot}`} />}
+                  <span
+                    className="w-1.5 h-1.5 rounded-full"
+                    style={{
+                      backgroundColor: `color-mix(in srgb, ${BLUE_PRIMARY} ${Math.round(tab.alpha * 100)}%, transparent)`,
+                    }}
+                  />
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
+                    className="px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums"
+                    style={
                       active
-                        ? "bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)]"
-                        : "bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
-                    }`}
+                        ? { backgroundColor: BLUE_TINT_BG, color: BLUE_PRIMARY }
+                        : undefined
+                    }
                   >
                     {tab.count}
                   </span>
@@ -515,8 +506,7 @@ export const InventoryPanel: React.FC<{
             })}
           </div>
 
-          {/* Table / Grid Switcher */}
-          <div className="hidden sm:inline-flex items-center rounded-xl bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] p-0.5 mb-1.5 shrink-0">
+          <div className="hidden sm:inline-flex items-center rounded-lg bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] p-0.5 mb-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -524,12 +514,10 @@ export const InventoryPanel: React.FC<{
                 setPage(1);
               }}
               aria-label={tr("Table view", "عرض جدول")}
-              title={tr("Table view", "عرض جدول")}
-              className={`px-2.5 py-1 rounded-lg text-xs transition-colors cursor-pointer ${
-                viewMode === "table"
-                  ? "bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-xs font-semibold"
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer ${viewMode === "table"
+                  ? "bg-[var(--color-primary-light)] text-white font-semibold"
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-              }`}
+                }`}
             >
               <i className="bi bi-list-ul" aria-hidden="true" />
             </button>
@@ -540,12 +528,10 @@ export const InventoryPanel: React.FC<{
                 setPage(1);
               }}
               aria-label={tr("Grid view", "عرض بطاقات")}
-              title={tr("Grid view", "عرض بطاقات")}
-              className={`px-2.5 py-1 rounded-lg text-xs transition-colors cursor-pointer ${
-                viewMode === "grid"
-                  ? "bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-xs font-semibold"
+              className={`px-2.5 py-1 rounded-md text-xs transition-colors cursor-pointer ${viewMode === "grid"
+                  ? "bg-[var(--color-primary-light)] text-white font-semibold"
                   : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-              }`}
+                }`}
             >
               <i className="bi bi-grid" aria-hidden="true" />
             </button>
@@ -553,7 +539,7 @@ export const InventoryPanel: React.FC<{
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="p-3 sm:p-4 border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_30%,transparent)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="p-3 sm:px-4 bg-[color-mix(in_srgb,var(--color-primary-light)_3%,var(--color-surface))] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <div className="relative flex-1 max-w-md">
             <i
               className="bi bi-search absolute start-3 top-1/2 -translate-y-1/2 text-xs text-[var(--color-text-muted)] pointer-events-none"
@@ -568,8 +554,7 @@ export const InventoryPanel: React.FC<{
                 setPage(1);
               }}
               placeholder={t.inventory.liveList.searchPlaceholder}
-              aria-label={t.inventory.liveList.searchPlaceholder}
-              className="w-full rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] py-2 ps-9 pe-8 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] font-ui transition-all focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)]"
+              className="w-full rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] py-1.5 ps-9 pe-8 text-xs text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-primary-light)]"
             />
             {search && (
               <button
@@ -587,7 +572,6 @@ export const InventoryPanel: React.FC<{
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Category Filter */}
             {categories.length > 0 && (
               <select
                 value={categoryFilter}
@@ -595,8 +579,7 @@ export const InventoryPanel: React.FC<{
                   setCategoryFilter(e.target.value);
                   setPage(1);
                 }}
-                aria-label={tr("Filter by category", "تصفية حسب الفئة")}
-                className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary-light)] cursor-pointer max-w-[160px]"
+                className="rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary-light)] max-w-[160px]"
               >
                 <option value="all">{tr("All Categories", "كل الفئات")}</option>
                 {categories.map((cat) => (
@@ -607,30 +590,26 @@ export const InventoryPanel: React.FC<{
               </select>
             )}
 
-            {/* Channel Filter */}
             <select
               value={channelFilter}
               onChange={(e) => {
                 setChannelFilter(e.target.value);
                 setPage(1);
               }}
-              aria-label={tr("Filter by channel", "تصفية حسب القناة")}
-              className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary-light)] cursor-pointer"
+              className="rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary-light)]"
             >
               <option value="all">{tr("All Channels", "كل القنوات")}</option>
               <option value="online">{tr("Online Store", "المتجر الإلكتروني")}</option>
               <option value="pos">{tr("POS Terminal", "نقاط البيع")}</option>
             </select>
 
-            {/* Sort Selector */}
             <select
               value={sortBy}
               onChange={(e) => {
                 setSortBy(e.target.value as SortOption);
                 setPage(1);
               }}
-              aria-label={tr("Sort products", "ترتيب المنتجات")}
-              className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary-light)] cursor-pointer"
+              className="rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary-light)]"
             >
               <option value="default">{tr("Default order", "الترتيب الافتراضي")}</option>
               <option value="name_asc">{tr("Name (A–Z)", "الاسم (أ–ي)")}</option>
@@ -639,8 +618,7 @@ export const InventoryPanel: React.FC<{
               <option value="stock_asc">{tr("Stock: Lowest first", "المخزون: الأقل أولاً")}</option>
             </select>
 
-            {/* Hide Out of Stock Toggle */}
-            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-medium text-[var(--color-text-secondary)] cursor-pointer select-none">
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-medium text-[var(--color-text-secondary)] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={hideOutOfStock}
@@ -654,11 +632,7 @@ export const InventoryPanel: React.FC<{
             </label>
 
             {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className={`${btnGhost} !rounded-xl !py-1.5`}
-              >
+              <button type="button" onClick={resetFilters} className={`${btnGhost} !rounded-lg !py-1.5`}>
                 <i className="bi bi-arrow-counterclockwise text-xs" aria-hidden="true" />
                 <span>{tr("Reset", "إعادة ضبط")}</span>
               </button>
@@ -666,45 +640,34 @@ export const InventoryPanel: React.FC<{
           </div>
         </div>
 
-        {/* Product Content */}
+        {/* Content */}
         {shown.length === 0 ? (
-          <div className="px-6 py-14 flex flex-col items-center justify-center text-center gap-2.5">
-            <span className="w-11 h-11 rounded-[var(--radius-cards)] flex items-center justify-center bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
-              <i className="bi bi-box-seam text-xl" aria-hidden="true" />
+          <div className="px-6 py-12 flex flex-col items-center justify-center text-center gap-2">
+            <span
+              className="w-10 h-10 rounded-xl flex items-center justify-center border"
+              style={{ backgroundColor: BLUE_TINT_BG, borderColor: BLUE_TINT_BORDER, color: BLUE_PRIMARY }}
+            >
+              <i className="bi bi-box-seam text-lg" aria-hidden="true" />
             </span>
             <p className="text-sm font-bold text-[var(--color-text-primary)]">
               {hasActiveFilters
                 ? tr("No matching products found", "لا توجد منتجات مطابقة")
                 : tr("Your catalog is empty", "كتالوج المنتجات فارغ")}
             </p>
-            <p className="text-xs text-[var(--color-text-muted)] max-w-xs">
-              {hasActiveFilters
-                ? tr(
-                    "Try adjusting your search keywords, category, or stock filter.",
-                    "جرّب تعديل كلمات البحث أو الفئة أو تصفية المخزون."
-                  )
-                : tr(
-                    "Add your first product with photos, variants, and pricing to start selling online and via POS.",
-                    "أضف أول منتج بالصور والمتغيرات والأسعار لتبدأ البيع عبر المتجر ونقاط البيع."
-                  )}
-            </p>
-            <div className="mt-2">
+            <div className="mt-1">
               {hasActiveFilters ? (
                 <button type="button" onClick={resetFilters} className={btnGhost}>
-                  <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
-                  <span>{tr("Reset Filters", "إعادة ضبط التصفية")}</span>
+                  {tr("Reset Filters", "إعادة ضبط التصفية")}
                 </button>
               ) : (
                 <button type="button" onClick={openAdd} className={btnPrimary}>
-                  <i className="bi bi-plus-circle" aria-hidden="true" />
-                  <span>{tr("Add First Product", "إضافة أول منتج")}</span>
+                  {tr("Add First Product", "إضافة أول منتج")}
                 </button>
               )}
             </div>
           </div>
         ) : viewMode === "grid" ? (
-          /* ── Card Grid View ── */
-          <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
             {shown.map((p: any) => {
               const state = getStockState(p.stockQty);
               const barPct = p.stockQty <= 0 ? 0 : Math.min(100, Math.max(8, Math.round((p.stockQty / 25) * 100)));
@@ -713,37 +676,32 @@ export const InventoryPanel: React.FC<{
               return (
                 <article
                   key={p.id}
-                  className="group rounded-[var(--radius-cards)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)] hover:border-[var(--color-border-hover)] transition-all overflow-hidden flex flex-col"
+                  className="group rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-elevated)] transition-all overflow-hidden flex flex-col"
                 >
                   <div className="relative aspect-[4/3] bg-[var(--color-surface-elevated)] overflow-hidden border-b border-[var(--color-border-subtle)]">
                     {p.image ? (
-                      <img
-                        src={p.image}
-                        alt={p.name}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                      />
+                      <img src={p.image} alt={p.name} className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[var(--color-text-muted)]">
                         <i className="bi bi-box-seam text-3xl opacity-40" aria-hidden="true" />
                       </div>
                     )}
                     <span
-                      className={`absolute top-2.5 start-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border backdrop-blur-md ${stockPillClasses[state]}`}
+                      className="absolute top-2 start-2 inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full border backdrop-blur-md"
+                      style={stockPillStyle(state)}
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${stockDotClasses[state]}`} />
+                      <span className="w-1.5 h-1.5 rounded-full" style={stockDotStyle(state)} />
                       <span>{renderStockLabel(p.stockQty)}</span>
                     </span>
                   </div>
 
-                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
-                    <div className="space-y-1">
+                  <div className="p-3 flex-1 flex flex-col justify-between gap-2.5">
+                    <div className="space-y-0.5">
                       <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--color-text-muted)]">
                         <span className="truncate font-medium">{p.category}</span>
                         <span dir="ltr" className="font-mono shrink-0">{p.sku}</span>
                       </div>
-                      <h3 className="text-sm font-bold text-[var(--color-text-primary)] line-clamp-1">
-                        {p.name}
-                      </h3>
+                      <h3 className="text-sm font-bold text-[var(--color-text-primary)] line-clamp-1">{p.name}</h3>
                       {variantCount > 0 && (
                         <p className="text-[11px] text-[var(--color-text-muted)]">
                           {variantCount} {tr("variants", "متغيرات")}
@@ -751,55 +709,29 @@ export const InventoryPanel: React.FC<{
                       )}
                     </div>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                       <div className="h-1.5 w-full rounded-full overflow-hidden bg-[var(--color-surface-elevated)]">
-                        <div
-                          className={`h-full rounded-full ${stockBarClasses[state]}`}
-                          style={{ width: `${barPct}%` }}
-                        />
+                        <div className="h-full rounded-full bg-[var(--color-primary-light)]" style={{ width: `${barPct}%` }} />
                       </div>
-
-                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--color-border-subtle)]">
-                        <div>
-                          {p.askForPrice ? (
-                            <span className="text-xs font-semibold text-[var(--color-primary-light)]">
-                              {tr("Ask for price", "السعر عند الطلب")}
-                            </span>
-                          ) : (
-                            <span dir="ltr" className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
-                              {Number(p.price || 0).toLocaleString()}{" "}
-                              <span className="text-[10px] font-medium text-[var(--color-text-muted)]">
-                                {p.currency || currency}
-                              </span>
-                            </span>
-                          )}
-                        </div>
+                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--color-border-subtle)]">
+                        {p.askForPrice ? (
+                          <span className="text-xs font-semibold text-[var(--color-primary-light)]">
+                            {tr("Ask for price", "السعر عند الطلب")}
+                          </span>
+                        ) : (
+                          <span dir="ltr" className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
+                            {Number(p.price || 0).toLocaleString()}{" "}
+                            <span className="text-[10px] font-medium text-[var(--color-text-muted)]">{p.currency || currency}</span>
+                          </span>
+                        )}
                         <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setBarcodeProduct(p)}
-                            className={btnIcon}
-                            title={tr("Barcodes & QR Codes", "الباركود ورموز QR")}
-                            aria-label={tr("Barcodes & QR", "الباركود")}
-                          >
+                          <button type="button" onClick={() => setBarcodeProduct(p)} className={btnIcon} aria-label="Barcodes">
                             <i className="bi bi-upc-scan" aria-hidden="true" />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => openEdit(p)}
-                            className={btnIcon}
-                            title={tr("Edit product", "تعديل المنتج")}
-                            aria-label={tr("Edit", "تعديل")}
-                          >
+                          <button type="button" onClick={() => openEdit(p)} className={btnIcon} aria-label="Edit">
                             <i className="bi bi-pencil" aria-hidden="true" />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => openDelete(p)}
-                            className={btnIconDanger}
-                            title={tr("Delete product", "حذف المنتج")}
-                            aria-label={tr("Delete", "حذف")}
-                          >
+                          <button type="button" onClick={() => openDelete(p)} className={btnIconDanger} aria-label="Delete">
                             <i className="bi bi-trash3" aria-hidden="true" />
                           </button>
                         </div>
@@ -812,29 +744,16 @@ export const InventoryPanel: React.FC<{
           </div>
         ) : (
           <>
-            {/* ── Desktop Data Table ── */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_50%,transparent)] text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
-                    <th className="py-3 px-4 text-start font-semibold">
-                      {tr("Product", "المنتج")}
-                    </th>
-                    <th className="py-3 px-4 text-start font-semibold">
-                      {tr("SKU & Category", "الرمز والفئة")}
-                    </th>
-                    <th className="py-3 px-4 text-start font-semibold">
-                      {tr("Channel", "قناة البيع")}
-                    </th>
-                    <th className="py-3 px-4 text-start font-semibold">
-                      {tr("Stock Level", "مستوى المخزون")}
-                    </th>
-                    <th className="py-3 px-4 text-end font-semibold">
-                      {tr("Price", "السعر")}
-                    </th>
-                    <th className="py-3 px-4 text-end font-semibold w-[96px]">
-                      {tr("Actions", "إجراءات")}
-                    </th>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-primary-light)_4%,var(--color-surface-elevated))] text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <th className="py-2.5 px-4 text-start">{tr("Product", "المنتج")}</th>
+                    <th className="py-2.5 px-4 text-start">{tr("SKU & Category", "الرمز والفئة")}</th>
+                    <th className="py-2.5 px-4 text-start">{tr("Channel", "قناة البيع")}</th>
+                    <th className="py-2.5 px-4 text-start">{tr("Stock Level", "مستوى المخزون")}</th>
+                    <th className="py-2.5 px-4 text-end">{tr("Price", "السعر")}</th>
+                    <th className="py-2.5 px-4 text-end w-[96px]">{tr("Actions", "إجراءات")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -844,14 +763,10 @@ export const InventoryPanel: React.FC<{
                     const variantCount = Array.isArray(p.variants) ? p.variants.length : 0;
 
                     return (
-                      <tr
-                        key={p.id}
-                        className="group transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_45%,transparent)]"
-                      >
-                        {/* Product Thumbnail & Name */}
-                        <td className="py-3 px-4 align-middle max-w-[280px]">
+                      <tr key={p.id} className="group transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-light)_4%,var(--color-surface-elevated))]">
+                        <td className="py-2.5 px-4 align-middle max-w-[280px]">
                           <div className="flex items-center gap-3 min-w-0">
-                            <span className="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center overflow-hidden bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
+                            <span className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center overflow-hidden bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
                               {p.image ? (
                                 <img src={p.image} alt="" className="w-full h-full object-cover" />
                               ) : (
@@ -859,64 +774,48 @@ export const InventoryPanel: React.FC<{
                               )}
                             </span>
                             <div className="min-w-0">
-                              <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
-                                {p.name}
-                              </p>
-                              <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[var(--color-text-muted)]">
+                              <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">{p.name}</p>
+                              <div className="flex items-center gap-2 mt-0.5 text-[10.5px] text-[var(--color-text-muted)]">
                                 {p.brand && <span className="truncate">{p.brand}</span>}
                                 {variantCount > 0 && (
-                                  <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-[var(--color-surface-elevated)] text-[10px] font-medium">
+                                  <span className="px-1.5 rounded bg-[var(--color-surface-elevated)] font-medium">
                                     {variantCount} {tr("variants", "متغيرات")}
                                   </span>
-                                )}
-                                {!p.brand && variantCount === 0 && (
-                                  <span>{tr("Standard item", "منتج قياسي")}</span>
                                 )}
                               </div>
                             </div>
                           </div>
                         </td>
 
-                        {/* SKU & Category */}
-                        <td className="py-3 px-4 align-middle whitespace-nowrap">
-                          <div className="flex flex-col gap-1">
-                            <span
-                              dir="ltr"
-                              className="text-xs font-mono font-medium text-[var(--color-text-primary)] text-start"
-                            >
+                        <td className="py-2.5 px-4 align-middle whitespace-nowrap">
+                          <div className="flex flex-col gap-0.5">
+                            <span dir="ltr" className="text-xs font-mono font-medium text-[var(--color-text-primary)] text-start">
                               {p.sku}
                             </span>
-                            <span className="text-[11px] text-[var(--color-text-muted)] truncate max-w-[150px]">
-                              {p.category}
-                            </span>
+                            <span className="text-[11px] text-[var(--color-text-muted)] truncate max-w-[150px]">{p.category}</span>
                           </div>
                         </td>
 
-                        {/* Channel */}
-                        <td className="py-3 px-4 align-middle whitespace-nowrap">
+                        <td className="py-2.5 px-4 align-middle whitespace-nowrap">
                           {renderChannelBadge(p.sellingChannel)}
                         </td>
 
-                        {/* Stock Level */}
-                        <td className="py-3 px-4 align-middle whitespace-nowrap">
-                          <div className="flex flex-col gap-1.5 w-36">
+                        <td className="py-2.5 px-4 align-middle whitespace-nowrap">
+                          <div className="flex flex-col gap-1 w-36">
                             <span
-                              className={`inline-flex items-center gap-1.5 w-fit text-[11px] font-semibold px-2 py-0.5 rounded-full border leading-none ${stockPillClasses[state]}`}
+                              className="inline-flex items-center gap-1.5 w-fit text-[10.5px] font-semibold px-2 py-0.5 rounded-full border leading-none"
+                              style={stockPillStyle(state)}
                             >
-                              <span className={`w-1.5 h-1.5 rounded-full ${stockDotClasses[state]}`} />
+                              <span className="w-1.5 h-1.5 rounded-full" style={stockDotStyle(state)} />
                               <span>{renderStockLabel(p.stockQty)}</span>
                             </span>
                             <div className="h-1.5 w-full rounded-full overflow-hidden bg-[var(--color-surface-elevated)]">
-                              <div
-                                className={`h-full rounded-full ${stockBarClasses[state]}`}
-                                style={{ width: `${barPct}%` }}
-                              />
+                              <div className="h-full rounded-full bg-[var(--color-primary-light)]" style={{ width: `${barPct}%` }} />
                             </div>
                           </div>
                         </td>
 
-                        {/* Price */}
-                        <td className="py-3 px-4 align-middle text-end whitespace-nowrap">
+                        <td className="py-2.5 px-4 align-middle text-end whitespace-nowrap">
                           {p.askForPrice ? (
                             <span className="text-xs font-semibold text-[var(--color-primary-light)]">
                               {tr("Ask for price", "عند الطلب")}
@@ -925,9 +824,7 @@ export const InventoryPanel: React.FC<{
                             <div className="flex flex-col items-end">
                               <span dir="ltr" className="text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
                                 {Number(p.price || 0).toLocaleString()}{" "}
-                                <span className="text-[10px] font-normal text-[var(--color-text-muted)]">
-                                  {p.currency || currency}
-                                </span>
+                                <span className="text-[10px] font-normal text-[var(--color-text-muted)]">{p.currency || currency}</span>
                               </span>
                               {p.hidePrice && (
                                 <span className="text-[10px] text-[var(--color-text-muted)]">
@@ -938,34 +835,15 @@ export const InventoryPanel: React.FC<{
                           )}
                         </td>
 
-                        {/* Actions */}
-                        <td className="py-3 px-4 align-middle text-end whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setBarcodeProduct(p)}
-                              className={btnIcon}
-                              title={tr("Barcodes, QR & Labels", "الباركود و QR والملصقات")}
-                              aria-label={tr("Barcodes & QR", "الباركود")}
-                            >
+                        <td className="py-2.5 px-4 align-middle text-end whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <button type="button" onClick={() => setBarcodeProduct(p)} className={btnIcon} aria-label="Barcodes">
                               <i className="bi bi-upc-scan" aria-hidden="true" />
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => openEdit(p)}
-                              className={btnIcon}
-                              title={tr("Edit product", "تعديل المنتج")}
-                              aria-label={tr("Edit", "تعديل")}
-                            >
+                            <button type="button" onClick={() => openEdit(p)} className={btnIcon} aria-label="Edit">
                               <i className="bi bi-pencil" aria-hidden="true" />
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => openDelete(p)}
-                              className={btnIconDanger}
-                              title={tr("Delete product", "حذف المنتج")}
-                              aria-label={tr("Delete", "حذف")}
-                            >
+                            <button type="button" onClick={() => openDelete(p)} className={btnIconDanger} aria-label="Delete">
                               <i className="bi bi-trash3" aria-hidden="true" />
                             </button>
                           </div>
@@ -977,24 +855,16 @@ export const InventoryPanel: React.FC<{
               </table>
             </div>
 
-            {/* ── Mobile Card List ── */}
             <ul className="md:hidden divide-y divide-[var(--color-border-subtle)]">
               {shown.map((p: any) => {
                 const state = getStockState(p.stockQty);
                 return (
-                  <li key={p.id} className="p-3.5 flex items-center gap-3">
-                    <span className="w-12 h-12 rounded-xl shrink-0 flex items-center justify-center overflow-hidden bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-muted)]">
-                      {p.image ? (
-                        <img src={p.image} alt="" className="w-full h-full object-cover" />
-                      ) : (
-                        <i className="bi bi-box-seam text-lg opacity-60" aria-hidden="true" />
-                      )}
+                  <li key={p.id} className="p-3 flex items-center gap-3">
+                    <span className="w-11 h-11 rounded-lg shrink-0 flex items-center justify-center overflow-hidden bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)]">
+                      {p.image ? <img src={p.image} alt="" className="w-full h-full object-cover" /> : <i className="bi bi-box-seam text-lg opacity-60" />}
                     </span>
-
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-xs font-bold text-[var(--color-text-primary)] truncate">
-                        {p.name}
-                      </p>
+                      <p className="text-xs font-bold text-[var(--color-text-primary)] truncate">{p.name}</p>
                       <p className="text-[11px] text-[var(--color-text-muted)] truncate">
                         <span dir="ltr" className="font-mono">{p.sku}</span> · {p.category}
                       </p>
@@ -1002,30 +872,17 @@ export const InventoryPanel: React.FC<{
                         <span dir="ltr" className="text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
                           {Number(p.price || 0).toLocaleString()} {p.currency || currency}
                         </span>
-                        <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${stockPillClasses[state]}`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${stockDotClasses[state]}`} />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border" style={stockPillStyle(state)}>
+                          <span className="w-1.5 h-1.5 rounded-full" style={stockDotStyle(state)} />
                           {renderStockLabel(p.stockQty)}
                         </span>
                       </div>
                     </div>
-
-                    <div className="flex flex-col gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(p)}
-                        className={btnIcon}
-                        aria-label={tr("Edit", "تعديل")}
-                      >
+                    <div className="flex flex-col gap-1 shrink-0">
+                      <button type="button" onClick={() => openEdit(p)} className={btnIcon} aria-label="Edit">
                         <i className="bi bi-pencil" aria-hidden="true" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => openDelete(p)}
-                        className={btnIconDanger}
-                        aria-label={tr("Delete", "حذف")}
-                      >
+                      <button type="button" onClick={() => openDelete(p)} className={btnIconDanger} aria-label="Delete">
                         <i className="bi bi-trash3" aria-hidden="true" />
                       </button>
                     </div>
@@ -1036,9 +893,8 @@ export const InventoryPanel: React.FC<{
           </>
         )}
 
-        {/* Pagination Footer */}
         {shown.length > 0 && (
-          <div className="px-4 py-3 border-t border-[var(--color-border-subtle)] bg-[color-mix(in_srgb,var(--color-surface-elevated)_25%,transparent)] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="px-4 py-2.5 bg-[color-mix(in_srgb,var(--color-primary-light)_2%,var(--color-surface))] flex flex-wrap items-center justify-between gap-3 text-xs">
             <span className="text-[var(--color-text-muted)] tabular-nums">
               {tr(
                 `Showing ${startIndex + 1}–${Math.min(startIndex + pageSize, filtered.length)} of ${filtered.length} products`,
@@ -1052,19 +908,19 @@ export const InventoryPanel: React.FC<{
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className={`${btnGhost} !px-2.5 !py-1`}
+                  className={`${btnGhost} !rounded-lg !px-2.5 !py-1`}
                 >
                   <i className="bi bi-chevron-left rtl:rotate-180 text-[10px]" aria-hidden="true" />
                   <span>{tr("Prev", "السابق")}</span>
                 </button>
-                <span className="px-2.5 py-1 text-[11px] font-semibold text-[var(--color-text-secondary)] tabular-nums">
+                <span className="px-2.5 py-1 text-[11px] font-semibold text-[var(--color-primary-light)] tabular-nums">
                   {safePage} / {totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className={`${btnGhost} !px-2.5 !py-1`}
+                  className={`${btnGhost} !rounded-lg !px-2.5 !py-1`}
                 >
                   <span>{tr("Next", "التالي")}</span>
                   <i className="bi bi-chevron-right rtl:rotate-180 text-[10px]" aria-hidden="true" />
@@ -1084,9 +940,7 @@ export const InventoryPanel: React.FC<{
           setBarcodeProduct(null);
           setPrintItems(items);
         }}
-        onChanged={() => {
-          void refresh();
-        }}
+        onChanged={() => void refresh()}
       />
 
       <LabelPrintModal
@@ -1101,9 +955,7 @@ export const InventoryPanel: React.FC<{
         open={scanOpsOpen}
         onClose={() => setScanOpsOpen(false)}
         storeId={activeStoreId || null}
-        onCompleted={() => {
-          void refresh();
-        }}
+        onCompleted={() => void refresh()}
       />
 
       <UniversalScannerModal

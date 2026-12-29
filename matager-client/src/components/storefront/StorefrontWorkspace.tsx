@@ -13,6 +13,7 @@ import { StorefrontCartDrawer } from "./StorefrontCartDrawer";
 import { StorefrontCheckoutModal } from "./StorefrontCheckoutModal";
 import { StorefrontOrdersModal } from "./StorefrontOrdersModal";
 import { StorefrontSwitcherModal } from "./StorefrontSwitcherModal";
+import { StoreRail, useStoreSwipe } from "./StoreSwipe";
 import { StorefrontAnnouncementBar, StorefrontFooter } from "./StorefrontThemeShell";
 import {
   fetchLiveStorefront,
@@ -105,19 +106,19 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
     try {
       const savedCart = localStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) setCart(JSON.parse(savedCart));
-    } catch {}
+    } catch { }
     try {
       const savedFavs = localStorage.getItem(FAVORITES_STORAGE_KEY);
       if (savedFavs) setFavorites(JSON.parse(savedFavs));
-    } catch {}
+    } catch { }
     try {
       const savedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
       if (savedOrders) setOrders(JSON.parse(savedOrders));
-    } catch {}
+    } catch { }
     try {
       const savedRecent = localStorage.getItem(RECENT_STORAGE_KEY);
       if (savedRecent) setRecentIds(JSON.parse(savedRecent));
-    } catch {}
+    } catch { }
   }, []);
 
   // Open orders modal automatically when returning from Kashier with ?track=
@@ -151,6 +152,8 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
   useEffect(() => {
     if (!resolvedStoreKey) return;
     if (initialStore && (initialStore.id === resolvedStoreKey || routeStoreSlug === resolvedStoreKey)) {
+      setStore(initialStore);
+      setLoadingStore(false);
       trackStorefrontEvent(initialStore.id, { eventType: "store_view" });
       return;
     }
@@ -182,14 +185,14 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
     setCart(nextCart);
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(nextCart));
-    } catch {}
+    } catch { }
     try {
       if (typeof window !== "undefined" && "BroadcastChannel" in window) {
         const bc = new BroadcastChannel("matager_pos_sync");
         bc.postMessage({ type: "CART_UPDATED" });
         bc.close();
       }
-    } catch {}
+    } catch { }
   }, []);
 
   const sfCan = useCallback(
@@ -271,17 +274,11 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
   }, [recentIds, effectiveProducts]);
 
   const cartCount = useMemo(
-    () =>
-      Object.values(cart).reduce(
-        (sum, grp) => sum + grp.items.reduce((s, it) => s + it.qty, 0),
-        0,
-      ),
-    [cart],
+    () => cart[store.id]?.items.reduce((s, it) => s + it.qty, 0) ?? 0,
+    [cart, store.id],
   );
   const cartSubtotal = useMemo(() => {
-    const activeGrp = store.id ? cart[store.id] : undefined;
-    if (activeGrp) return activeGrp.subtotal;
-    return Object.values(cart).reduce((sum, grp) => sum + grp.subtotal, 0);
+    return cart[store.id]?.subtotal ?? 0;
   }, [cart, store.id]);
 
   const handleOpenProduct = useCallback(
@@ -292,7 +289,7 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
         const next = [product.id, ...prev.filter((id) => id !== product.id)].slice(0, 8);
         try {
           localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
-        } catch {}
+        } catch { }
         return next;
       });
     },
@@ -306,7 +303,7 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
         const next = exists ? prev.filter((id) => id !== productId) : [...prev, productId];
         try {
           localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(next));
-        } catch {}
+        } catch { }
         if (!exists) {
           trackStorefrontEvent(store.id, { eventType: "add_to_wishlist", productId });
         }
@@ -466,7 +463,7 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
       setOrders(nextOrders);
       try {
         localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(nextOrders));
-      } catch {}
+      } catch { }
       // Clear only the checked-out store's cart items
       const nextCart: UniversalCart = { ...cart };
       delete nextCart[order.storeId];
@@ -493,7 +490,7 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
           });
           bc.close();
         }
-      } catch {}
+      } catch { }
     },
     [orders, cart, persistCart],
   );
@@ -508,7 +505,7 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
         );
         try {
           localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(next));
-        } catch {}
+        } catch { }
         return next;
       });
     },
@@ -521,7 +518,7 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
         const next = prev.map((o) => (o.id === orderId ? { ...o, status: "CANCELLED" } : o));
         try {
           localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(next));
-        } catch {}
+        } catch { }
         return next;
       });
     },
@@ -540,6 +537,29 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
     },
     [router, routeStoreSlug],
   );
+
+  // Filters, open product and promo belong to one store only.
+  useEffect(() => {
+    setSearchQuery("");
+    setActiveCategory("All");
+    setSelectedBrand("");
+    setMinPrice("");
+    setMaxPrice("");
+    setShowFavoritesOnly(false);
+    setSelectedProduct(null);
+    setPromoCode("");
+    setPromoDiscount(0);
+    setPromoMessage("");
+  }, [store.id]);
+
+  const canSwitch = sfCan("storefront.store_switcher");
+  const swipeHandlers = useStoreSwipe({
+    stores: directory,
+    currentStoreId: store.id,
+    isAr,
+    enabled: canSwitch && !loadingStore,
+    onSelectStore: handleSwitchStore,
+  });
 
   const effectiveSlug =
     routeStoreSlug ||
@@ -586,7 +606,16 @@ export function StorefrontWorkspace({ initialStore, routeStoreSlug }: Storefront
         onToggleLocale={toggleLocale}
       />
 
-      <div className="flex-1">
+      {canSwitch && (
+        <StoreRail
+          stores={directory}
+          currentStoreId={store.id}
+          isAr={isAr}
+          onSelectStore={handleSwitchStore}
+        />
+      )}
+
+      <div className="flex-1" {...swipeHandlers}>
         {!sfCan("storefront.enabled") ? (
           <div className="max-w-lg mx-auto my-20 p-8 rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] text-center space-y-3 shadow-[var(--shadow-glass-card)]">
             <h2 className="text-lg font-heading font-semibold">{dict.states.storePausedTitle}</h2>

@@ -212,13 +212,13 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
       key: Exclude<SearchCategory, "all">;
       label: string;
     }> = [
-      { key: "orders", label: tr("Orders", "الطلبات") },
-      { key: "products", label: tr("Products & Catalog", "المنتجات والكتالوج") },
-      { key: "customers", label: tr("Customers", "العملاء") },
-      { key: "discounts", label: tr("Discount Codes", "أكواد الخصم") },
-      { key: "operations", label: tr("Team & POS Terminals", "الفريق ونقاط البيع") },
-      { key: "actions", label: tr("Navigation & Quick Actions", "التنقل والإجراءات السريعة") },
-    ];
+        { key: "orders", label: tr("Orders", "الطلبات") },
+        { key: "products", label: tr("Products & Catalog", "المنتجات والكتالوج") },
+        { key: "customers", label: tr("Customers", "العملاء") },
+        { key: "discounts", label: tr("Discount Codes", "أكواد الخصم") },
+        { key: "operations", label: tr("Team & POS Terminals", "الفريق ونقاط البيع") },
+        { key: "actions", label: tr("Navigation & Quick Actions", "التنقل والإجراءات السريعة") },
+      ];
 
     const groups: Array<{
       key: Exclude<SearchCategory, "all">;
@@ -304,9 +304,9 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
         title: tr(`Order ${ord.id}`, `الطلب ${ord.id}`),
         description: ord.created_at
           ? new Date(ord.created_at).toLocaleString(isRtl ? "ar-EG" : "en-US", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })
+            dateStyle: "medium",
+            timeStyle: "short",
+          })
           : tr("Order details & fulfillment status.", "تفاصيل الطلب وحالة التنفيذ."),
         hideFooter: true,
         children: (
@@ -347,13 +347,13 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
           : tr("Add New Product", "إضافة منتج جديد"),
         description: product
           ? tr(
-              "Update product basics, media gallery, variants, and publishing bundles.",
-              "تحديث أساسيات المنتج ومعرض الوسائط والمتغيرات وباقات النشر."
-            )
+            "Update product basics, media gallery, variants, and publishing bundles.",
+            "تحديث أساسيات المنتج ومعرض الوسائط والمتغيرات وباقات النشر."
+          )
           : tr(
-              "Complete the 4-step wizard to configure your product, media, variants, and bundles.",
-              "أكمل المعالج المكون من 4 خطوات لتكوين منتجك والوسائط والمتغيرات والباقات."
-            ),
+            "Complete the 4-step wizard to configure your product, media, variants, and bundles.",
+            "أكمل المعالج المكون من 4 خطوات لتكوين منتجك والوسائط والمتغيرات والباقات."
+          ),
         hideFooter: true,
         children: (
           <ProductWizardModal
@@ -708,23 +708,21 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setCategory(tab.id)}
-                className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${focusRing} ${
-                  active
+                className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${focusRing} ${active
                     ? "bg-[var(--color-primary-light)] text-white shadow-sm"
                     : dimmed
                       ? "text-[color-mix(in_srgb,var(--color-text-muted)_50%,transparent)] hover:text-[var(--color-text-muted)]"
                       : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)]"
-                }`}
+                  }`}
               >
                 <i className={`bi ${tab.icon} text-[11px]`} aria-hidden="true" />
                 <span>{tab.label}</span>
                 {(query.trim() || tab.id !== "all") && count > 0 && (
                   <span
-                    className={`min-w-4 h-4 px-1 rounded-full text-[9px] leading-4 text-center font-bold ${
-                      active
+                    className={`min-w-4 h-4 px-1 rounded-full text-[9px] leading-4 text-center font-bold ${active
                         ? "bg-white/20 text-white"
                         : "bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
-                    }`}
+                      }`}
                   >
                     {count}
                   </span>
@@ -808,11 +806,10 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
                           data-search-idx={flatIndex}
                           onMouseEnter={() => setActiveIndex(flatIndex)}
                           onClick={() => handleSelect(item, false)}
-                          className={`group w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl cursor-pointer transition-colors ${
-                            isActive
+                          className={`group w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl cursor-pointer transition-colors ${isActive
                               ? "bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--color-primary-light)_35%,transparent)]"
                               : "hover:bg-[color-mix(in_srgb,var(--color-surface-elevated)_70%,transparent)]"
-                          }`}
+                            }`}
                         >
                           {/* Thumbnail or Icon */}
                           {item.thumbnail ? (
@@ -873,11 +870,10 @@ export const DashboardCommandSearch: React.FC<DashboardCommandSearchProps> = ({
                               </button>
                             )}
                             <i
-                              className={`bi ${isRtl ? "bi-arrow-left-short" : "bi-arrow-right-short"} text-base transition-transform ${
-                                isActive
+                              className={`bi ${isRtl ? "bi-arrow-left-short" : "bi-arrow-right-short"} text-base transition-transform ${isActive
                                   ? "text-[var(--color-primary-light)] translate-x-0"
                                   : "text-[color-mix(in_srgb,var(--color-text-muted)_50%,transparent)]"
-                              }`}
+                                }`}
                               aria-hidden="true"
                             />
                           </div>

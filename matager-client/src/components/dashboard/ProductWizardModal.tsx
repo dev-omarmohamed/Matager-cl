@@ -54,6 +54,8 @@ const ORDERED_INTERVALS: Record<string, string[]> =
       clothingSizes: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL"],
     };
 
+type WizardStep = 1 | 2 | 3 | 4 | 5;
+
 const getTargetDb = () => {
   try {
     const app = getApp();
@@ -373,8 +375,13 @@ export interface ProductWizardData {
   name: string;
   brand: string;
   price: number | string;
+  cost?: number | string;
+  netProfit?: number;
+  profitMarginPercent?: number;
   hidePrice?: boolean;
   askForPrice?: boolean;
+  allowDropshipping?: boolean;
+  isPublicCatalog?: boolean;
   stockQty: number;
   sellingChannel: "both" | "pos" | "storefront";
   baseCategory: string;
@@ -446,9 +453,9 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
         DEFAULT_STORE_OWNER_UID
       ) || DEFAULT_STORE_OWNER_UID
     );
-    // Re-evaluate reactively whenever authUid hydrates or props change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authUid, storeOwnerUid, targetUid]);
+
   const storageKey = `${STORAGE_DRAFT_KEY}_${effectiveOwnerUid}`;
   const { tr, isRtl } = useDash();
 
@@ -466,10 +473,10 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
 
   const seed = initialData || restoredSnapshot?.data || {};
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(
+  const [step, setStep] = useState<WizardStep>(
     !initialData &&
-      [1, 2, 3, 4].includes(Number(restoredSnapshot?.step))
-      ? (Number(restoredSnapshot.step) as 1 | 2 | 3 | 4)
+      [1, 2, 3, 4, 5].includes(Number(restoredSnapshot?.step))
+      ? (Number(restoredSnapshot.step) as WizardStep)
       : 1
   );
   const [restoredFromStorage, setRestoredFromStorage] = useState<boolean>(
@@ -518,15 +525,51 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
     return { base: parts[0] || "", sub: parts[1] || "" };
   }, [seed?.category]);
 
-  const [name, setName] = useState(seed?.name || "");
-  const [brand, setBrand] = useState(seed?.brand || "");
-  const [price, setPrice] = useState<number | string>(seed?.price ?? "");
-  const [hidePrice, setHidePrice] = useState<boolean>(!!seed?.hidePrice);
-  const [askForPrice, setAskForPrice] = useState<boolean>(!!seed?.askForPrice);
+  // Step 1: Channel & Dropshipping
   const [sellingChannel, setSellingChannel] = useState<
     "both" | "pos" | "storefront"
   >(seed?.sellingChannel || "both");
+  const [allowDropshipping, setAllowDropshipping] = useState<boolean>(
+    Boolean(seed?.allowDropshipping ?? seed?.isPublicCatalog ?? false)
+  );
 
+  // Step 2: Name, Brand, Price, Cost, Hide/Show Price
+  const [name, setName] = useState(seed?.name || "");
+  const [brand, setBrand] = useState(seed?.brand || "");
+  const [price, setPrice] = useState<number | string>(seed?.price ?? "");
+  const [cost, setCost] = useState<number | string>(seed?.cost ?? "");
+  const [hidePrice, setHidePrice] = useState<boolean>(!!seed?.hidePrice);
+  const [askForPrice, setAskForPrice] = useState<boolean>(!!seed?.askForPrice);
+
+  const profitStats = useMemo(() => {
+    const p = Number(price) || 0;
+    const c = Number(cost) || 0;
+    const hasCost = cost !== "" && !Number.isNaN(c) && c >= 0;
+    const hasPrice = !hidePrice && !askForPrice && p > 0;
+    if (!hasPrice || !hasCost) {
+      return { hasStats: false, netProfit: 0, marginPct: 0, isLoss: false };
+    }
+    const netProfit = p - c;
+    const marginPct = p > 0 ? (netProfit / p) * 100 : 0;
+    return {
+      hasStats: true,
+      netProfit: Math.round(netProfit * 100) / 100,
+      marginPct: Math.round(marginPct * 10) / 10,
+      isLoss: netProfit < 0,
+    };
+  }, [price, cost, hidePrice, askForPrice]);
+
+  // Step 3: Media
+  const [images, setImages] = useState<string[]>(() => {
+    if (Array.isArray(seed?.images) && seed.images.length > 0) return seed.images;
+    if (typeof seed?.image === "string" && seed.image.trim())
+      return [seed.image.trim()];
+    return [];
+  });
+  const [imageUrlInput, setImageUrlInput] = useState("");
+  const [isDraggingMedia, setIsDraggingMedia] = useState(false);
+
+  // Step 4: Category & Variants
   const [baseCategory, setBaseCategory] = useState<string>(() => {
     const candidate = seed?.baseCategory || parsedLegacyCategory.base;
     if (candidate && availableMains.includes(candidate)) return candidate;
@@ -548,18 +591,9 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
     )
   );
   const [userSubs, setUserSubs] = useState<string[]>([]);
-
   const [isAddingSubCategory, setIsAddingSubCategory] = useState(false);
   const [newSubCategoryInput, setNewSubCategoryInput] = useState("");
   const [isSavingSubCategory, setIsSavingSubCategory] = useState(false);
-
-  const [images, setImages] = useState<string[]>(() => {
-    if (Array.isArray(seed?.images) && seed.images.length > 0) return seed.images;
-    if (typeof seed?.image === "string" && seed.image.trim()) return [seed.image.trim()];
-    return [];
-  });
-  const [imageUrlInput, setImageUrlInput] = useState("");
-  const [isDraggingMedia, setIsDraggingMedia] = useState(false);
 
   const [variants, setVariants] = useState<ProductVariant[]>(() => {
     const initBase =
@@ -603,6 +637,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
     return variants.reduce((sum, v) => sum + (Number(v.stockQty) || 0), 0);
   }, [variants]);
 
+  // Step 5: Extras
   const [notes, setNotes] = useState<string>(() =>
     formatNotesWithLeadingDash(seed?.notes || "")
   );
@@ -657,12 +692,14 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
             savedAt: new Date().toISOString(),
             data: {
               draftId,
+              sellingChannel,
+              allowDropshipping,
               name,
               brand,
               price,
+              cost,
               hidePrice,
               askForPrice,
-              sellingChannel,
               baseCategory,
               subCategory,
               images,
@@ -685,12 +722,14 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
       storageKey,
       step,
       draftId,
+      sellingChannel,
+      allowDropshipping,
       name,
       brand,
       price,
+      cost,
       hidePrice,
       askForPrice,
-      sellingChannel,
       baseCategory,
       subCategory,
       images,
@@ -728,8 +767,8 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
   };
 
   const inputClsR = (err?: boolean, extra = "") =>
-    `${inputCls} !rounded-[10px] transition-all duration-200 ease-out ${err
-      ? "!border-[var(--color-status-red)] !ring-2 !ring-[color-mix(in_srgb,var(--color-status-red)_25%,transparent)] focus:!border-[var(--color-status-red)] focus:!ring-[color-mix(in_srgb,var(--color-status-red)_40%,transparent)] focus:!outline-none focus:!ring-offset-0"
+    `${inputCls} !rounded-lg transition-colors ${err
+      ? "!border-[var(--color-status-red)] !ring-2 !ring-[color-mix(in_srgb,var(--color-status-red)_25%,transparent)]"
       : ""
       } ${extra}`.trim();
 
@@ -814,23 +853,25 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
     ) || /clothing|fashion|apparel/i.test(subCategory);
 
   const isStep1Valid = useMemo(() => {
+    return (
+      (sellingChannel === "pos" && posEnabled) ||
+      (sellingChannel === "storefront" && storefrontEnabled) ||
+      (sellingChannel === "both" && posEnabled && storefrontEnabled)
+    );
+  }, [sellingChannel, posEnabled, storefrontEnabled]);
+
+  const isStep2Valid = useMemo(() => {
     const priceOk =
       hidePrice ||
       askForPrice ||
       (price !== "" && !Number.isNaN(Number(price)) && Number(price) > 0);
-    return (
-      name.trim().length > 0 &&
-      priceOk &&
-      baseCategory.trim().length > 0 &&
-      subCategory.trim().length > 0
-    );
-  }, [name, price, hidePrice, askForPrice, baseCategory, subCategory]);
+    return name.trim().length > 0 && priceOk;
+  }, [name, price, hidePrice, askForPrice]);
 
-  const isStep2Valid = useMemo(() => {
-    return images.length > 0;
-  }, [images]);
+  const isStep3Valid = useMemo(() => images.length > 0, [images]);
 
-  const isStep3Valid = useMemo(() => {
+  const isStep4Valid = useMemo(() => {
+    if (!baseCategory.trim() || !subCategory.trim()) return false;
     if (!variants.length) return false;
     return variants.every((v) => {
       const hasAttr = v.attribute.trim().length > 0;
@@ -840,31 +881,38 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
         Number(v.stockQty) >= 0;
       return hasAttr && hasStock;
     });
-  }, [variants]);
+  }, [baseCategory, subCategory, variants]);
 
   const isCurrentStepNextDisabled = useMemo(() => {
     if (step === 1) return !isStep1Valid;
     if (step === 2) return !isStep2Valid;
     if (step === 3) return !isStep3Valid;
+    if (step === 4) return !isStep4Valid;
     return false;
-  }, [step, isStep1Valid, isStep2Valid, isStep3Valid]);
+  }, [step, isStep1Valid, isStep2Valid, isStep3Valid, isStep4Valid]);
+
+  const canJumpToStep = (target: WizardStep) => {
+    if (target <= step) return true;
+    if (target === 2) return isStep1Valid;
+    if (target === 3) return isStep1Valid && isStep2Valid;
+    if (target === 4) return isStep1Valid && isStep2Valid && isStep3Valid;
+    if (target === 5)
+      return isStep1Valid && isStep2Valid && isStep3Valid && isStep4Valid;
+    return false;
+  };
 
   const handleNextStep = () => {
     setOpenSuggestionMenu(null);
     if (step === 1) {
-      const errs: Record<FieldKey, boolean> = {
-        name: !name.trim(),
-        price:
-          !hidePrice &&
-          !askForPrice &&
-          (price === "" || Number(price) <= 0),
-      };
-      setFieldErrors(errs);
       if (!isStep1Valid) return;
       setStep(2);
       return;
     }
     if (step === 2) {
+      setFieldErrors({
+        name: !name.trim(),
+        price: !hidePrice && !askForPrice && (price === "" || Number(price) <= 0),
+      });
       if (!isStep2Valid) return;
       setStep(3);
       return;
@@ -872,6 +920,11 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
     if (step === 3) {
       if (!isStep3Valid) return;
       setStep(4);
+      return;
+    }
+    if (step === 4) {
+      if (!isStep4Valid) return;
+      setStep(5);
     }
   };
 
@@ -1021,7 +1074,6 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
           }
         })
         .catch(() => {
-          // Graceful fallback only if backend upload is offline during local preview
           const reader = new FileReader();
           reader.onload = () => {
             if (typeof reader.result === "string") {
@@ -1107,8 +1159,8 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
 
     setDuplicateNotice(
       tr(
-        "Variant duplicated — scrolled smoothly to the new variant.",
-        "تم تكرار المتغير — تم الانتقال بسلاسة إلى المتغير الجديد."
+        "Variant duplicated.",
+        "تم تكرار المتغير."
       )
     );
 
@@ -1323,6 +1375,8 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
     );
 
     const priceIsHidden = !!(hidePrice || askForPrice);
+    const numericPrice = priceIsHidden ? 0 : Number(price) || 0;
+    const numericCost = cost === "" ? undefined : Number(cost) || 0;
     const nowIso = new Date().toISOString();
 
     return stripUndefinedDeep({
@@ -1333,10 +1387,21 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
       status: isDraftFlag ? "draft" : "published",
       name: name.trim(),
       brand: brand.trim(),
-      price: priceIsHidden ? 0 : Number(price) || 0,
+      price: numericPrice,
+      cost: numericCost,
+      netProfit:
+        !priceIsHidden && numericCost !== undefined
+          ? Math.round((numericPrice - numericCost) * 100) / 100
+          : undefined,
+      profitMarginPercent:
+        !priceIsHidden && numericCost !== undefined && numericPrice > 0
+          ? Math.round(((numericPrice - numericCost) / numericPrice) * 1000) / 10
+          : undefined,
       hidePrice: priceIsHidden,
       askForPrice: priceIsHidden,
       priceDisplayMode: priceIsHidden ? "ask_for_price" : "fixed",
+      allowDropshipping: !!allowDropshipping,
+      isPublicCatalog: !!allowDropshipping,
       currency: CATALOG_META?.defaults?.currency || "EGP",
       stockQty: computedStock,
       stockText: `${computedStock} in Stock`,
@@ -1402,10 +1467,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
       const db = getTargetDb();
       if (db) {
         await rtdbSet(
-          rtdbRef(
-            db,
-            `stores/${draftOwnerUid}/productDrafts/${payload.id}`
-          ),
+          rtdbRef(db, `stores/${draftOwnerUid}/productDrafts/${payload.id}`),
           stripUndefinedDeep({
             ...payload,
             created_at: payload.created_at || new Date().toISOString(),
@@ -1413,9 +1475,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
         );
       }
       setDraftId(payload.id);
-      setDraftStatusMsg(
-        tr("Draft saved to RTDB.", "تم حفظ المسودة في قاعدة البيانات.")
-      );
+      setDraftStatusMsg(tr("Draft saved to RTDB.", "تم حفظ المسودة."));
       await onSaved(payload);
     } catch (err: any) {
       console.error("Error saving draft:", err);
@@ -1429,7 +1489,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
 
   const handleFinalSubmit = async (e?: React.SyntheticEvent) => {
     e?.preventDefault();
-    if (!isStep1Valid) {
+    if (!isStep2Valid) {
       setFieldErrors({
         name: !name.trim(),
         price:
@@ -1437,7 +1497,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
           !askForPrice &&
           (price === "" || Number(price) <= 0),
       });
-      setStep(1);
+      setStep(2);
       return;
     }
     setIsSubmitting(true);
@@ -1475,19 +1535,31 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
           name: productJson.name,
           sku: productJson.sku || undefined,
           brand: productJson.brand || undefined,
-          category: productJson.category || productJson.subCategory || productJson.baseCategory || "General",
+          category:
+            productJson.category ||
+            productJson.subCategory ||
+            productJson.baseCategory ||
+            "General",
           baseCategory: productJson.baseCategory || undefined,
           subCategory: productJson.subCategory || undefined,
           notes: productJson.notes || undefined,
           price: Number(productJson.price || 0),
+          cost:
+            productJson.cost !== undefined ? Number(productJson.cost) : undefined,
           currency: productJson.currency || "EGP",
           stockQty: Math.max(0, Math.round(Number(productJson.stockQty || 0))),
           sellingChannel: sellingChannelVal,
+          allowDropshipping: Boolean(productJson.allowDropshipping),
+          isPublicCatalog: Boolean(productJson.isPublicCatalog),
           primaryImage: productJson.image || productJson.images?.[0] || undefined,
           images: Array.isArray(productJson.images) ? productJson.images : [],
-          variants: Array.isArray(productJson.variants) ? productJson.variants : undefined,
+          variants: Array.isArray(productJson.variants)
+            ? productJson.variants
+            : undefined,
           bundlesEnabled: Boolean(productJson.bundlesEnabled),
-          bundles: Array.isArray(productJson.bundles) ? productJson.bundles : undefined,
+          bundles: Array.isArray(productJson.bundles)
+            ? productJson.bundles
+            : undefined,
           promoCode: productJson.promoCode || undefined,
           promoDiscountPercent: productJson.promoDiscountPercent
             ? Number(productJson.promoDiscountPercent)
@@ -1513,20 +1585,29 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
           }
           savedViaBackend = true;
         } catch (apiErr) {
-          console.warn("Backend product save failed, falling back to RTDB:", apiErr);
+          console.warn(
+            "Backend product save failed, falling back to RTDB:",
+            apiErr
+          );
         }
       }
 
       const db = getTargetDb();
       if (db) {
         try {
-          await rtdbUpdate(
-            rtdbRef(db, `stores/${submitOwnerUid}/products`),
-            {
-              [productJson.id]: productJson,
-              [`category/${productJson.id}`]: productJson.category,
-            }
-          );
+          await rtdbUpdate(rtdbRef(db, `stores/${submitOwnerUid}/products`), {
+            [productJson.id]: productJson,
+            [`category/${productJson.id}`]: productJson.category,
+          });
+          if (productJson.allowDropshipping) {
+            await rtdbSet(
+              rtdbRef(db, `dropshippingCatalog/${productJson.id}`),
+              stripUndefinedDeep({
+                ...productJson,
+                sourceStoreUid: submitOwnerUid,
+              })
+            );
+          }
         } catch (rtdbErr) {
           if (!savedViaBackend) throw rtdbErr;
         }
@@ -1543,9 +1624,9 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
       setSubmitError(
         isPermDenied
           ? tr(
-              "Permission denied writing to RTDB. Please sign in to publish products to your store.",
-              "تم رفض الإذن للكتابة في قاعدة البيانات. يرجى تسجيل الدخول لنشر المنتجات في متجرك."
-            )
+            "Permission denied writing to RTDB. Please sign in to publish.",
+            "تم رفض الإذن للكتابة. يرجى تسجيل الدخول."
+          )
           : err?.message || tr("Failed to save product.", "فشل في حفظ المنتج.")
       );
     } finally {
@@ -1553,94 +1634,102 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
     }
   };
 
+  const wizardSteps: { id: WizardStep; title: string; icon: string }[] = [
+    { id: 1, title: tr("Channel", "القناة"), icon: "bi-broadcast" },
+    { id: 2, title: tr("Pricing", "السعر"), icon: "bi-tag" },
+    { id: 3, title: tr("Media", "الصور"), icon: "bi-images" },
+    { id: 4, title: tr("Variants", "المتغيرات"), icon: "bi-grid-3x3-gap" },
+    { id: 5, title: tr("Extras", "إضافات"), icon: "bi-stars" },
+  ];
+
   const channelOptions = [
-    {
-      id: "both" as const,
-      label: tr("Both", "الكل"),
-      icon: "bi-shop",
-      disabled: !posEnabled || !storefrontEnabled,
-    },
     {
       id: "pos" as const,
       label: tr("POS", "الكاشير"),
+      desc: tr("Branch cashier only", "الكاشير فقط"),
       icon: "bi-pc-display",
       disabled: !posEnabled,
     },
     {
       id: "storefront" as const,
-      label: tr("Store", "المتجر"),
+      label: tr("Storefront", "المتجر"),
+      desc: tr("Online store only", "المتجر الإلكتروني فقط"),
       icon: "bi-globe",
       disabled: !storefrontEnabled,
+    },
+    {
+      id: "both" as const,
+      label: tr("Both", "الكل"),
+      desc: tr("Live sync POS + Store", "مزامنة الكاشير والمتجر"),
+      icon: "bi-shop",
+      disabled: !posEnabled || !storefrontEnabled,
     },
   ];
 
   const nextStepLabel = useMemo(() => {
-    if (step === 1) return tr("Next: Media", "التالي: الصور");
-    if (step === 2) return tr("Next: Variants", "التالي: المتغيرات");
-    if (step === 3) return tr("Next: Additional", "التالي: الإضافات");
-    return tr("Publish Product", "حفظ ونشر المنتج");
+    if (step === 1) return tr("Next: Pricing", "التالي: السعر");
+    if (step === 2) return tr("Next: Media", "التالي: الصور");
+    if (step === 3) return tr("Next: Variants", "التالي: المتغيرات");
+    if (step === 4) return tr("Next: Extras", "التالي: الإضافات");
+    return tr("Publish", "نشر");
   }, [step, tr]);
 
-  const progressPct = ((step - 1) / 3) * 100;
+  const progressPct = ((step - 1) / 4) * 100;
   const freeShippingTierCount = bundles.filter((b) => b.freeShipping).length;
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden h-full">
       <style>{`
-        .matager-swatch-circle::-webkit-color-swatch-wrapper {
-          padding: 0;
+        .matager-swatch-circle::-webkit-color-swatch-wrapper { padding: 0; }
+        .matager-swatch-circle::-webkit-color-swatch { border: none; border-radius: 9999px; }
+        .matager-swatch-circle::-moz-color-swatch { border: none; border-radius: 9999px; }
+        @keyframes wizardStepIn {
+          from { opacity: 0; transform: translateY(6px); }
+          to { opacity: 1; transform: translateY(0); }
         }
-        .matager-swatch-circle::-webkit-color-swatch {
-          border: none;
-          border-radius: 9999px;
-        }
-        .matager-swatch-circle::-moz-color-swatch {
-          border: none;
-          border-radius: 9999px;
-        }
+        .wizard-step-enter { animation: wizardStepIn 0.22s ease-out forwards; }
       `}</style>
 
-      {/* ─── SLIDER WITHOUT TEXTS ─── */}
-      <div className="px-5 sm:px-8 py-2.5 bg-[var(--color-surface)] shrink-0 sticky top-0 z-10 border-b border-[var(--color-border-subtle)]">
-        <div className="relative flex items-center justify-between py-1">
-          <div className="absolute left-2 right-2 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] overflow-hidden">
+      {/* ─── COMPACT STEPPER BAR ─── */}
+      <div className="px-4 sm:px-7 py-2 bg-[var(--color-surface)] shrink-0 sticky top-0 z-20 border-b border-[var(--color-border-subtle)]">
+        <div className="relative flex items-center justify-between py-0.5">
+          <div className="absolute left-1.5 right-1.5 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[var(--color-primary-light)] transition-all duration-500 ease-out"
+              className="h-full rounded-full bg-[var(--color-primary-light)] transition-all duration-300 ease-out"
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          {[1, 2, 3, 4].map((num) => {
+          {([1, 2, 3, 4, 5] as WizardStep[]).map((num) => {
             const isDone = step > num;
             const isCurrent = step === num;
+            const unlocked = canJumpToStep(num);
             return (
               <button
                 key={num}
                 type="button"
-                onClick={() => num < step && setStep(num as 1 | 2 | 3 | 4)}
-                disabled={num > step}
+                onClick={() => unlocked && setStep(num)}
+                disabled={!unlocked}
                 aria-label={`Step ${num}`}
-                className={`relative z-10 w-3.5 h-3.5 rounded-full transition-all duration-300 ease-out ${isDone || isCurrent
+                className={`relative z-10 w-3 h-3 rounded-full transition-all duration-200 ${isDone || isCurrent
                   ? "bg-[var(--color-primary-light)]"
-                  : "bg-[var(--color-surface)] border-2 border-[var(--color-border-subtle)]"
-                  } ${num < step ? "cursor-pointer" : "cursor-default"}`}
+                  : "bg-[var(--color-surface)] border border-[var(--color-border-subtle)]"
+                  } ${isCurrent ? "scale-125 ring-2 ring-[color-mix(in_srgb,var(--color-primary-light)_28%,transparent)]" : ""
+                  } ${unlocked ? "cursor-pointer" : "cursor-default opacity-50"}`}
               />
             );
           })}
         </div>
       </div>
 
-      {/* ─── BODY ─── */}
+      {/* ─── EDGE-TO-EDGE BODY (NO CARDS, MINIMAL PADDING) ─── */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 min-h-0 overflow-y-auto scroll-smooth overscroll-contain px-4 sm:px-5 py-4 space-y-4 custom-scrollbar"
+        className="flex-1 min-h-0 overflow-y-auto scroll-smooth overscroll-contain px-2.5 py-2 space-y-2.5 custom-scrollbar"
       >
         {restoredFromStorage && (
-          <div className="p-2.5 rounded-[10px] flex items-center justify-between gap-2 text-xs bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] transition-all duration-300 ease-out">
+          <div className="py-1.5 px-2 flex items-center justify-between gap-2 text-[11px] border-b border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
             <span>
-              {tr(
-                "Restored unsaved wizard progress from local storage.",
-                "تمت استعادة البيانات غير المحفوظة تلقائياً من التخزين المحلي."
-              )}
+              {tr("Restored unsaved draft.", "تمت استعادة المسودة.")}
             </span>
             <button
               type="button"
@@ -1648,7 +1737,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                 clearLocalStorageSnapshot();
                 setRestoredFromStorage(false);
               }}
-              className="text-[11px] font-bold text-[var(--color-primary-light)] hover:underline shrink-0 transition-opacity duration-200"
+              className="font-bold text-[var(--color-primary-light)] hover:underline"
             >
               {tr("Clear", "مسح")}
             </button>
@@ -1658,7 +1747,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
         {submitError && (
           <div
             role="alert"
-            className="p-3 rounded-[10px] flex items-center gap-2 text-xs bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)] transition-all duration-300 ease-out"
+            className="py-2 px-2.5 flex items-center gap-2 text-xs border-s-2 border-[var(--color-status-red)] bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
           >
             <i className="bi bi-exclamation-circle shrink-0" />
             <span className="flex-1 font-medium">{submitError}</span>
@@ -1668,12 +1757,9 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
         {draftStatusMsg && (
           <div
             role="status"
-            className="p-2.5 rounded-[10px] flex items-center justify-between gap-2 text-xs bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)] transition-all duration-300 ease-out"
+            className="py-1.5 px-2.5 flex items-center justify-between gap-2 text-xs border-s-2 border-[var(--color-status-green)] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
           >
-            <span className="flex items-center gap-2 font-medium">
-              <i className="bi bi-check-circle-fill shrink-0" />
-              {draftStatusMsg}
-            </span>
+            <span className="font-medium">{draftStatusMsg}</span>
             <button
               type="button"
               onClick={() => setDraftStatusMsg(null)}
@@ -1684,12 +1770,92 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
           </div>
         )}
 
-        {/* ─── STEP 1 ─── */}
+        {/* ─── STEP 1: CHANNEL & DROPSHIPPING ─── */}
         {step === 1 && (
-          <div className="space-y-4 transition-all duration-300 ease-out">
-            <div className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-[var(--color-text-primary)] font-subtitle mb-1">
+          <div
+            key="step-1"
+            className="wizard-step-enter divide-y divide-[var(--color-border-subtle)]"
+          >
+            <div className="pb-3 space-y-2">
+              <span className={eyebrow}>
+                {tr("Selling Channel", "قناة البيع")}
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[var(--color-border-subtle)] border border-[var(--color-border-subtle)] rounded-lg overflow-hidden">
+                {channelOptions.map((ch) => {
+                  const active = sellingChannel === ch.id;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      disabled={ch.disabled}
+                      onClick={() => !ch.disabled && setSellingChannel(ch.id)}
+                      className={`text-start px-3 py-2.5 transition-colors flex items-center gap-2.5 ${active
+                        ? "bg-[color-mix(in_srgb,var(--color-primary-light)_14%,transparent)] text-[var(--color-primary-light)]"
+                        : ch.disabled
+                          ? "opacity-40 cursor-not-allowed"
+                          : "hover:bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]"
+                        }`}
+                    >
+                      <i className={`bi ${ch.icon} text-base shrink-0`} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold truncate">{ch.label}</p>
+                        <p className="text-[10px] text-[var(--color-text-muted)] truncate">
+                          {ch.desc}
+                        </p>
+                      </div>
+                      {active && (
+                        <i className="bi bi-check-circle-fill text-xs shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <label className="py-3 flex items-center justify-between gap-3 cursor-pointer">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <i className="bi bi-globe2 text-base text-[var(--color-primary-light)] shrink-0" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-[var(--color-text-primary)]">
+                      {tr(
+                        "Public for Dropshipping",
+                        "منتج عام للدروب شيبينج"
+                      )}
+                    </span>
+                    <span className="text-[10px] font-mono text-[var(--color-text-muted)]">
+                      {allowDropshipping
+                        ? tr("PUBLIC", "عام")
+                        : tr("PRIVATE", "خاص")}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[var(--color-text-muted)]">
+                    {tr(
+                      "Allow other stores to import and list this item as dropshipping.",
+                      "السماح للمتاجر الأخرى باستيراد المنتج وعرضه كدروب شيبينج."
+                    )}
+                  </p>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={allowDropshipping}
+                onChange={(e) => setAllowDropshipping(e.target.checked)}
+                className="w-4 h-4 rounded accent-[var(--color-primary-light)] cursor-pointer shrink-0"
+              />
+            </label>
+          </div>
+        )}
+
+        {/* ─── STEP 2: NAME, PRICE, COST & PROFIT, HIDE/SHOW PRICE ─── */}
+        {step === 2 && (
+          <div
+            key="step-2"
+            className="wizard-step-enter divide-y divide-[var(--color-border-subtle)]"
+          >
+            <div className="pb-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-bold text-[var(--color-text-primary)] mb-1">
                   {tr("Product Name", "اسم المنتج")}{" "}
                   <span className="text-[var(--color-status-red)]">*</span>
                 </label>
@@ -1710,246 +1876,135 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-text-primary)] font-subtitle mb-1">
-                    {tr("Brand (Optional)", "الماركة (اختياري)")}
-                  </label>
-                  <input
-                    type="text"
-                    value={brand}
-                    onChange={(e) => setBrand(e.target.value)}
-                    placeholder={tr(
-                      "e.g. Matager Collection",
-                      "مثال: تشكيلة متاجر"
-                    )}
-                    className={inputClsR(false)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-text-primary)] font-subtitle mb-1">
-                    {tr("Base Price (EGP)", "السعر الأساسي (ج.م)")}{" "}
-                    {!hidePrice && !askForPrice && (
-                      <span className="text-[var(--color-status-red)]">*</span>
-                    )}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    disabled={hidePrice || askForPrice}
-                    value={hidePrice || askForPrice ? "" : price}
-                    onChange={(e) => {
-                      setPrice(
-                        e.target.value === "" ? "" : Number(e.target.value)
-                      );
-                      clearErr("price");
-                    }}
-                    placeholder={
-                      hidePrice || askForPrice
-                        ? tr("Ask for Price", "اطلب السعر")
-                        : "450"
-                    }
-                    required={!hidePrice && !askForPrice}
-                    aria-invalid={fieldErrors.price}
-                    className={inputClsR(
-                      fieldErrors.price,
-                      hidePrice || askForPrice ? "opacity-50" : ""
-                    )}
-                  />
-                </div>
-              </div>
-
-              <div className="p-3 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-between gap-3 transition-colors duration-200 ease-out">
-                <div>
-                  <p className="text-xs font-bold text-[var(--color-text-primary)]">
-                    {tr(
-                      "Hide Price & Show 'Ask for Price' Button",
-                      "إخفاء السعر وإظهار زر 'اطلب السعر'"
-                    )}
-                  </p>
-                  <p className="text-[11px] text-[var(--color-text-muted)]">
-                    {tr(
-                      "Storefront visitors will see an Ask for Price inquiry option instead of a fixed price.",
-                      "سيظهر للعملاء في المتجر خيار طلب السعر بدلاً من السعر الثابت."
-                    )}
-                  </p>
-                </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[var(--color-text-primary)] mb-1">
+                  {tr("Brand (Optional)", "الماركة (اختياري)")}
+                </label>
                 <input
-                  type="checkbox"
-                  checked={hidePrice || askForPrice}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setHidePrice(checked);
-                    setAskForPrice(checked);
-                    if (checked) clearErr("price");
-                  }}
-                  className="w-5 h-5 rounded accent-[var(--color-primary-light)] cursor-pointer shrink-0 transition-transform duration-200 ease-out"
+                  type="text"
+                  value={brand}
+                  onChange={(e) => setBrand(e.target.value)}
+                  placeholder={tr("Matager Collection", "تشكيلة متاجر")}
+                  className={inputClsR(false)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[var(--color-text-primary)] font-subtitle mb-1.5">
-                  {tr("Selling Channel", "قناة البيع")}
+                <label className="block text-[11px] font-bold text-[var(--color-text-primary)] mb-1">
+                  {tr("Cost (Optional · EGP)", "التكلفة (اختياري · ج.م)")}
                 </label>
-                <div className="p-1 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] grid grid-cols-3 gap-1">
-                  {channelOptions.map((ch) => {
-                    const active = sellingChannel === ch.id;
-                    return (
-                      <button
-                        key={ch.id}
-                        type="button"
-                        disabled={ch.disabled}
-                        onClick={() =>
-                          !ch.disabled && setSellingChannel(ch.id)
-                        }
-                        title={
-                          ch.disabled
-                            ? tr(
-                              "Channel is disabled in store settings.",
-                              "هذه القناة معطلة من إعدادات المتجر."
-                            )
-                            : undefined
-                        }
-                        className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-[8px] text-[11px] font-bold transition-all duration-200 ease-out ${active
-                          ? "bg-[var(--color-primary-light)] text-white shadow-sm"
-                          : ch.disabled
-                            ? "text-[var(--color-text-muted)] opacity-40 cursor-not-allowed"
-                            : "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface)]"
-                          }`}
-                      >
-                        <i className={`bi ${ch.icon} text-xs`} />
-                        <span className="truncate">{ch.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-3 transition-all duration-300 ease-out">
-              <div className="flex items-center justify-between">
-                <span className={eyebrow}>
-                  {tr("Category Architecture", "هيكلية التصنيف")}
-                </span>
-                <span className="text-[10px] font-mono text-[var(--color-text-muted)]">
-                  {availableMains.length} / {CATEGORY_TREE.length}
-                </span>
+                <input
+                  type="number"
+                  min="0"
+                  value={cost}
+                  onChange={(e) =>
+                    setCost(e.target.value === "" ? "" : Number(e.target.value))
+                  }
+                  placeholder="250"
+                  className={inputClsR(false)}
+                />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-text-primary)] font-subtitle mb-1">
-                    {tr("Base Category", "التصنيف الرئيسي")}{" "}
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-bold text-[var(--color-text-primary)] mb-1">
+                  {tr("Price (EGP)", "السعر (ج.م)")}{" "}
+                  {!hidePrice && !askForPrice && (
                     <span className="text-[var(--color-status-red)]">*</span>
-                  </label>
-                  <select
-                    value={baseCategory}
-                    onChange={(e) => setBaseCategory(e.target.value)}
-                    className={inputClsR(false, "!font-semibold")}
-                  >
-                    {availableMains.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-bold text-[var(--color-text-primary)] font-subtitle">
-                      {tr("Sub-Category", "التصنيف الفرعي")}{" "}
-                      <span className="text-[var(--color-status-red)]">*</span>
-                    </label>
-                    {!isAddingSubCategory && (
-                      <button
-                        type="button"
-                        onClick={() => setIsAddingSubCategory(true)}
-                        className="text-[11px] font-bold text-[var(--color-primary-light)] hover:underline flex items-center gap-1 transition-all duration-200 ease-out"
-                      >
-                        <i className="bi bi-plus" />
-                        <span>{tr("+ Add New", "+ إضافة جديد")}</span>
-                      </button>
-                    )}
-                  </div>
-
-                  {isAddingSubCategory ? (
-                    <div className="space-y-1.5 transition-all duration-300 ease-out">
-                      <div className="flex gap-1.5">
-                        <input
-                          type="text"
-                          value={newSubCategoryInput}
-                          onChange={(e) => setNewSubCategoryInput(e.target.value)}
-                          placeholder={tr(
-                            "e.g. Custom sub-category",
-                            "مثال: تصنيف فرعي مخصص"
-                          )}
-                          className={inputClsR(false)}
-                          autoFocus
-                        />
-                        <button
-                          type="button"
-                          onClick={handleAddNewSubCategory}
-                          disabled={
-                            isSavingSubCategory || !newSubCategoryInput.trim()
-                          }
-                          className={`${btnPrimary} !rounded-[10px] !px-3 shrink-0`}
-                        >
-                          {isSavingSubCategory ? (
-                            <i className="bi bi-arrow-repeat animate-spin" />
-                          ) : (
-                            tr("Save", "حفظ")
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsAddingSubCategory(false);
-                            setNewSubCategoryInput("");
-                          }}
-                          className={`${btnGhost} !rounded-[10px] !px-2.5 shrink-0`}
-                        >
-                          <i className="bi bi-x-lg" />
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <select
-                      value={subCategory}
-                      onChange={(e) => setSubCategory(e.target.value)}
-                      className={inputClsR(false)}
-                    >
-                      {subCategories.map((sub) => (
-                        <option key={sub} value={sub}>
-                          {sub}
-                        </option>
-                      ))}
-                    </select>
                   )}
-                </div>
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  disabled={hidePrice || askForPrice}
+                  value={hidePrice || askForPrice ? "" : price}
+                  onChange={(e) => {
+                    setPrice(
+                      e.target.value === "" ? "" : Number(e.target.value)
+                    );
+                    clearErr("price");
+                  }}
+                  placeholder={
+                    hidePrice || askForPrice
+                      ? tr("Ask for Price", "اطلب السعر")
+                      : "450"
+                  }
+                  required={!hidePrice && !askForPrice}
+                  aria-invalid={fieldErrors.price}
+                  className={inputClsR(
+                    fieldErrors.price,
+                    hidePrice || askForPrice ? "opacity-50" : ""
+                  )}
+                />
               </div>
             </div>
+
+            {profitStats.hasStats && (
+              <div
+                className={`py-2 px-2.5 flex items-center justify-between gap-2 text-xs ${profitStats.isLoss
+                  ? "bg-[var(--color-status-red-bg)] text-[var(--color-status-red)]"
+                  : "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]"
+                  }`}
+              >
+                <span className="font-bold">
+                  {profitStats.isLoss
+                    ? tr("Est. Loss:", "خسارة متوقعة:")
+                    : tr("Est. Net Profit:", "صافي الربح:")}{" "}
+                  <span className="font-mono">{profitStats.netProfit} EGP</span>
+                </span>
+                <span className="font-mono font-bold">
+                  {profitStats.marginPct}%
+                </span>
+              </div>
+            )}
+
+            <label className="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[var(--color-text-primary)]">
+                  {tr(
+                    "Hide Price (Show 'Ask for Price')",
+                    "إخفاء السعر (إظهار 'اطلب السعر')"
+                  )}
+                </p>
+                <p className="text-[11px] text-[var(--color-text-muted)]">
+                  {tr(
+                    "Visitors inquire for pricing instead of seeing a fixed tag.",
+                    "يظهر زر الاستفسار عن السعر بدلاً من السعر الثابت."
+                  )}
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={hidePrice || askForPrice}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setHidePrice(checked);
+                  setAskForPrice(checked);
+                  if (checked) clearErr("price");
+                }}
+                className="w-4 h-4 rounded accent-[var(--color-primary-light)] cursor-pointer shrink-0"
+              />
+            </label>
           </div>
         )}
 
-        {/* ─── STEP 2 ─── */}
-        {step === 2 && (
-          <div className="transition-all duration-300 ease-out">
-            <div className="p-4 sm:p-5 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-4">
+        {/* ─── STEP 3: MEDIA GALLERY ─── */}
+        {step === 3 && (
+          <div
+            key="step-3"
+            className="wizard-step-enter divide-y divide-[var(--color-border-subtle)]"
+          >
+            <div className="pb-2.5 space-y-2">
               <div className="flex items-center justify-between">
                 <span className={eyebrow}>
-                  {tr(
-                    "Step 2 · Media Gallery (Drop or Paste URL)",
-                    "الخطوة ٢ · معرض الصور (إفلات أو لصق رابط)"
-                  )}{" "}
+                  {tr("Media Gallery", "معرض الصور")}{" "}
                   <span className="text-[var(--color-status-red)]">*</span>
                 </span>
                 <span className="text-[11px] font-mono text-[var(--color-text-muted)]">
-                  {images.length} {tr("media item(s)", "عنصر وسائط")}
+                  {images.length}
                 </span>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex gap-1.5">
                 <input
                   type="url"
                   value={imageUrlInput}
@@ -1962,8 +2017,8 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                     }
                   }}
                   placeholder={tr(
-                    "Paste image URL(s) here (https://...)",
-                    "الصق رابط الصورة أو عدة روابط هنا (https://...)"
+                    "Paste image URL(s) (https://...)",
+                    "الصق رابط أو عدة روابط (https://...)"
                   )}
                   className={inputClsR(false)}
                 />
@@ -1971,10 +2026,9 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                   type="button"
                   onClick={handleAddImageUrl}
                   disabled={!imageUrlInput.trim()}
-                  className={`${btnPrimary} !rounded-[10px] shrink-0`}
+                  className={`${btnPrimary} !rounded-lg shrink-0`}
                 >
                   <i className="bi bi-plus-lg" />
-                  <span className="hidden sm:inline">{tr("Add", "إضافة")}</span>
                 </button>
               </div>
 
@@ -1986,79 +2040,150 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                 onDragLeave={() => setIsDraggingMedia(false)}
                 onDrop={handleMediaDrop}
                 onPaste={handleMediaPaste}
-                className={`border-2 border-dashed rounded-[10px] p-4 text-center text-xs transition-all duration-200 ease-out ${isDraggingMedia
+                className={`border border-dashed rounded-lg py-3.5 px-3 text-center text-xs transition-colors ${isDraggingMedia
                   ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)]"
                   : "border-[var(--color-border-subtle)] text-[var(--color-text-muted)]"
                   }`}
               >
-                <i className="bi bi-cloud-arrow-up text-xl text-[var(--color-primary-light)] block mb-1" />
-                <p className="font-semibold text-[var(--color-text-secondary)]">
+                <i className="bi bi-cloud-arrow-up text-lg text-[var(--color-primary-light)] me-1.5 align-middle" />
+                <span className="font-semibold text-[var(--color-text-secondary)]">
                   {tr(
-                    "Drag & drop image files or links here, or paste URLs",
-                    "اسحب وأفلت ملفات الصور أو الروابط هنا، أو الصق الروابط"
+                    "Drop files/links or paste URLs",
+                    "اسحب الملفات/الروابط أو الصق الروابط"
                   )}
-                </p>
-                <p className="text-[10px] mt-0.5">
-                  {tr(
-                    "Add at least 1 image to continue to Step 3.",
-                    "أضف صورة واحدة على الأقل للانتقال إلى الخطوة ٣."
-                  )}
-                </p>
+                </span>
               </div>
-
-              {images.length > 0 && (
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5 pt-1 transition-all duration-300 ease-out">
-                  {images.map((img, idx) => (
-                    <div
-                      key={`${img}_${idx}`}
-                      className="relative aspect-square rounded-[10px] overflow-hidden border border-[var(--color-border-subtle)] group bg-[var(--color-surface)] transition-colors duration-200 ease-out hover:border-[var(--color-border)]"
-                    >
-                      <img
-                        src={img}
-                        alt={`Media ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveImage(idx)}
-                        className="absolute top-1 end-1 w-5 h-5 rounded-full bg-[var(--color-status-red-bg)] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-out"
-                        aria-label="Remove image"
-                      >
-                        <i className="bi bi-x text-xs" />
-                      </button>
-                      <span className="absolute bottom-0 inset-x-0 bg-black/65 text-white text-[8px] text-center font-bold py-0.5">
-                        {idx === 0
-                          ? tr("Main #1", "رئيسية #1")
-                          : `#${idx + 1}`}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
+
+            {images.length > 0 && (
+              <div className="pt-2.5 grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-1.5">
+                {images.map((img, idx) => (
+                  <div
+                    key={`${img}_${idx}`}
+                    className="relative aspect-square rounded-md overflow-hidden border border-[var(--color-border-subtle)] group bg-[var(--color-surface)]"
+                  >
+                    <img
+                      src={img}
+                      alt={`Media ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveImage(idx)}
+                      className="absolute top-0.5 end-0.5 w-4 h-4 rounded-full bg-black/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100"
+                      aria-label="Remove image"
+                    >
+                      <i className="bi bi-x text-[10px]" />
+                    </button>
+                    <span className="absolute bottom-0 inset-x-0 bg-black/65 text-white text-[8px] text-center font-bold">
+                      {idx === 0 ? tr("Main", "رئيسية") : `#${idx + 1}`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
-        {/* ─── STEP 3 ─── */}
-        {step === 3 && (
-          <div className="transition-all duration-300 ease-out">
-            <div className="p-4 sm:p-5 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className={eyebrow}>
-                    {tr(
-                      "Step 3 · Dynamic Variant Builder",
-                      "الخطوة ٣ · منشئ المتغيرات الديناميكي"
-                    )}
-                  </span>
-                  <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">
-                    {tr(
-                      `Total Variant Stock: ${totalStockQty}`,
-                      `إجمالي مخزون المتغيرات: ${totalStockQty}`
-                    )}
-                  </p>
+        {/* ─── STEP 4: CATEGORY, SUB-CATEGORY & VARIANTS ─── */}
+        {step === 4 && (
+          <div
+            key="step-4"
+            className="wizard-step-enter divide-y divide-[var(--color-border-subtle)]"
+          >
+            <div className="pb-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] font-bold text-[var(--color-text-primary)] mb-1">
+                  {tr("Base Category", "التصنيف الرئيسي")}{" "}
+                  <span className="text-[var(--color-status-red)]">*</span>
+                </label>
+                <select
+                  value={baseCategory}
+                  onChange={(e) => setBaseCategory(e.target.value)}
+                  className={inputClsR(false, "!font-semibold")}
+                >
+                  {availableMains.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[11px] font-bold text-[var(--color-text-primary)]">
+                    {tr("Sub-Category", "التصنيف الفرعي")}{" "}
+                    <span className="text-[var(--color-status-red)]">*</span>
+                  </label>
+                  {!isAddingSubCategory && (
+                    <button
+                      type="button"
+                      onClick={() => setIsAddingSubCategory(true)}
+                      className="text-[11px] font-bold text-[var(--color-primary-light)] hover:underline"
+                    >
+                      {tr("+ Add", "+ إضافة")}
+                    </button>
+                  )}
                 </div>
-                <div className="flex items-center gap-1.5">
+
+                {isAddingSubCategory ? (
+                  <div className="flex gap-1">
+                    <input
+                      type="text"
+                      value={newSubCategoryInput}
+                      onChange={(e) => setNewSubCategoryInput(e.target.value)}
+                      placeholder={tr("New sub-category", "تصنيف فرعي جديد")}
+                      className={inputClsR(false)}
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddNewSubCategory}
+                      disabled={
+                        isSavingSubCategory || !newSubCategoryInput.trim()
+                      }
+                      className={`${btnPrimary} !rounded-lg !px-2.5 shrink-0`}
+                    >
+                      {isSavingSubCategory ? (
+                        <i className="bi bi-arrow-repeat animate-spin" />
+                      ) : (
+                        tr("Save", "حفظ")
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAddingSubCategory(false);
+                        setNewSubCategoryInput("");
+                      }}
+                      className={`${btnGhost} !rounded-lg !px-2 shrink-0`}
+                    >
+                      <i className="bi bi-x-lg" />
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    value={subCategory}
+                    onChange={(e) => setSubCategory(e.target.value)}
+                    className={inputClsR(false)}
+                  >
+                    {subCategories.map((sub) => (
+                      <option key={sub} value={sub}>
+                        {sub}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-3 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-mono text-[var(--color-text-muted)]">
+                  {tr("Stock:", "المخزون:")} {totalStockQty} · {variants.length}
+                </span>
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -2071,7 +2196,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                       });
                       setCollapsedVariants(nextState);
                     }}
-                    className={`${btnGhost} !rounded-[10px] !px-2.5 !py-1 text-[11px]`}
+                    className={`${btnGhost} !rounded-lg !px-2 !py-1 text-[11px]`}
                   >
                     {variants.every((item) => !!collapsedVariants[item.id])
                       ? tr("Expand All", "توسيع الكل")
@@ -2080,33 +2205,27 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                   <button
                     type="button"
                     onClick={handleAddVariant}
-                    className={`${btnGhost} !rounded-[10px] !px-2.5 !py-1 text-xs shrink-0`}
+                    className={`${btnGhost} !rounded-lg !px-2 !py-1 text-[11px]`}
                   >
-                    <span>{tr("+ Add Variant", "+ إضافة متغير")}</span>
+                    {tr("+ Variant", "+ متغير")}
                   </button>
                 </div>
               </div>
 
               {duplicateNotice && (
-                <div
-                  role="status"
-                  className="p-2.5 rounded-[10px] flex items-center justify-between gap-2 text-xs bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)] transition-all duration-300 ease-out"
-                >
-                  <span className="flex items-center gap-2 font-bold">
-                    <i className="bi bi-check2-circle shrink-0" />
-                    {duplicateNotice}
-                  </span>
+                <div className="py-1 px-2 flex items-center justify-between text-[11px] bg-[var(--color-status-green-bg)] text-[var(--color-status-green)]">
+                  <span>{duplicateNotice}</span>
                   <button
                     type="button"
                     onClick={() => setDuplicateNotice(null)}
-                    className="text-[11px] underline"
+                    className="underline"
                   >
                     {tr("OK", "حسناً")}
                   </button>
                 </div>
               )}
 
-              <div className="space-y-3">
+              <div className="divide-y divide-[var(--color-border-subtle)] border-t border-b border-[var(--color-border-subtle)]">
                 {variants.map((v, vIdx) => {
                   const rangeState = getRangeState(v);
                   const isCollapsed = !!collapsedVariants[v.id];
@@ -2125,44 +2244,36 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                       ref={(el) => {
                         variantCardRefs.current[v.id] = el;
                       }}
-                      className="p-4 rounded-[10px] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] transition-all duration-300 ease-out"
+                      className="py-2.5"
                     >
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--color-border-subtle)]">
-                        <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
                           <button
                             type="button"
                             onClick={() => toggleCollapseVariant(v.id)}
-                            className="w-6 h-6 rounded-[8px] border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] flex items-center justify-center text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] shrink-0 transition-transform duration-200 ease-out"
-                            aria-label={
-                              isCollapsed
-                                ? "Expand variant"
-                                : "Collapse variant"
-                            }
+                            className="w-5 h-5 flex items-center justify-center text-xs text-[var(--color-text-secondary)] shrink-0"
+                            aria-label="Toggle variant"
                           >
                             <i
-                              className={`bi transition-transform duration-300 ease-out ${isCollapsed ? "bi-chevron-down" : "bi-chevron-up"
+                              className={`bi ${isCollapsed
+                                ? "bi-chevron-down"
+                                : "bi-chevron-up"
                                 }`}
                             />
                           </button>
                           <span className="text-[11px] font-bold text-[var(--color-text-primary)] truncate">
-                            {tr(`Variant #${vIdx + 1}`, `متغير #${vIdx + 1}`)}
+                            #{vIdx + 1}
                             {v.attribute ? ` · ${v.attribute}` : ""}
                             {v.color ? ` · ${v.color}` : ""}
                           </span>
                         </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => handleDuplicateVariant(v.id)}
-                            className={`${btnGhost} !rounded-[8px] !px-2.5 !py-1 text-[11px] flex items-center gap-1`}
-                            title={tr(
-                              "Duplicate variant with all values and linked images",
-                              "تكرار المتغير بكل بياناته والصور المرتبطة"
-                            )}
+                            className={`${btnGhost} !rounded-lg !px-2 !py-0.5 text-[11px]`}
                           >
                             <i className="bi bi-copy text-xs" />
-                            <span>{tr("Duplicate", "تكرار")}</span>
                           </button>
                           <button
                             type="button"
@@ -2176,20 +2287,21 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                         </div>
                       </div>
 
-                      {/* Smooth Expand / Collapse Grid Transition */}
                       <div
-                        className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${isCollapsed
+                        className={`grid transition-[grid-template-rows,opacity,margin] duration-200 ${isCollapsed
                           ? "grid-rows-[0fr] opacity-0 mt-0"
-                          : "grid-rows-[1fr] opacity-100 mt-4"
+                          : "grid-rows-[1fr] opacity-100 mt-2.5"
                           }`}
                       >
-                        <div className="overflow-hidden space-y-4">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3.5 items-start">
+                        <div className="overflow-hidden space-y-2.5">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start">
                             {/* Attribute Name */}
-                            <div className="flex flex-col gap-1.5 relative">
-                              <span className="block text-[9px] uppercase font-bold text-[var(--color-text-muted)] h-4 truncate">
-                                {tr("Attribute Name", "اسم الخاصية")}
-                              </span>
+                            <div className="relative">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-[10px] font-bold text-[var(--color-text-muted)]">
+                                  {tr("Attribute", "الخاصية")}
+                                </span>
+                              </div>
                               <input
                                 type="text"
                                 value={v.attributeName}
@@ -2212,13 +2324,13 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                     e.target.value
                                   )
                                 }
-                                placeholder={tr("e.g. Size", "مثال: المقاس")}
-                                className={inputClsR(false, "!py-1.5 !text-xs w-full")}
+                                placeholder={tr("Size", "المقاس")}
+                                className={inputClsR(false, "!py-1.5 !text-xs")}
                               />
                               {openSuggestionMenu?.variantId === v.id &&
                                 openSuggestionMenu?.field === "attrName" &&
                                 attributeNameSuggestions.length > 0 && (
-                                  <div className="absolute top-full inset-x-0 mt-1 z-30 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] shadow-lg p-1.5 max-h-44 overflow-y-auto scroll-smooth space-y-0.5 transition-all duration-200 ease-out">
+                                  <div className="absolute top-full inset-x-0 mt-1 z-30 rounded-lg bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] shadow-lg p-1 max-h-40 overflow-y-auto">
                                     {attributeNameSuggestions.map((s) => (
                                       <button
                                         key={s}
@@ -2232,7 +2344,7 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                           );
                                           setOpenSuggestionMenu(null);
                                         }}
-                                        className="w-full text-start px-2.5 py-1.5 rounded-[7px] text-xs font-medium text-[var(--color-text-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
+                                        className="w-full text-start px-2 py-1 rounded text-xs hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)]"
                                       >
                                         {s}
                                       </button>
@@ -2241,21 +2353,18 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                 )}
                             </div>
 
-                            {/* Value (Single or Knowledge-Base Interval) */}
-                            <div className="flex flex-col gap-1.5 relative">
-                              <div className="flex items-center justify-between h-4">
-                                <span className="block text-[9px] uppercase font-bold text-[var(--color-text-muted)] truncate">
-                                  {tr("Value", "القيمة")}{" "}
-                                  <span className="text-[var(--color-status-red)]">
-                                    *
-                                  </span>
+                            {/* Value / Range */}
+                            <div className="relative">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-[10px] font-bold text-[var(--color-text-muted)]">
+                                  {tr("Value", "القيمة")} *
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => toggleRangeMode(v)}
-                                  className={`text-[9px] font-bold px-2 py-0.5 rounded-[4px] border transition-all duration-200 ease-out leading-none ${rangeState
+                                  className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${rangeState
                                     ? "bg-[var(--color-primary-light)] text-white border-[var(--color-primary-light)]"
-                                    : "bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)] border-[var(--color-border-subtle)] hover:text-[var(--color-text-primary)]"
+                                    : "text-[var(--color-text-muted)] border-[var(--color-border-subtle)]"
                                     }`}
                                 >
                                   {rangeState
@@ -2265,307 +2374,161 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                               </div>
 
                               {rangeState ? (
-                                <div className="space-y-1 transition-all duration-200 ease-out">
-                                  <div className="flex items-center gap-1">
-                                    <div className="relative flex-1">
-                                      <input
-                                        type="text"
-                                        value={rangeState.from}
-                                        onFocus={() =>
-                                          setOpenSuggestionMenu({
-                                            variantId: v.id,
-                                            field: "rangeFrom",
-                                          })
-                                        }
-                                        onBlur={() =>
-                                          setTimeout(
-                                            () => setOpenSuggestionMenu(null),
-                                            140
-                                          )
-                                        }
-                                        onChange={(e) =>
-                                          updateRange(v, "from", e.target.value)
-                                        }
-                                        placeholder={tr(
-                                          "From (e.g. s)",
-                                          "من (مثال: s)"
-                                        )}
-                                        className={inputClsR(
-                                          false,
-                                          "!py-1.5 !text-xs w-full !px-2"
-                                        )}
-                                      />
-                                      {openSuggestionMenu?.variantId === v.id &&
-                                        openSuggestionMenu?.field ===
-                                        "rangeFrom" && (
-                                          <div className="absolute top-full inset-x-0 mt-1 z-30 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] shadow-lg p-1 max-h-36 overflow-y-auto scroll-smooth space-y-0.5 transition-all duration-200 ease-out">
-                                            {attributeValueSuggestions.map(
-                                              (s) => (
-                                                <button
-                                                  key={s}
-                                                  type="button"
-                                                  onMouseDown={(e) => {
-                                                    e.preventDefault();
-                                                    updateRange(v, "from", s);
-                                                    setOpenSuggestionMenu(null);
-                                                  }}
-                                                  className="w-full text-start px-2 py-1 rounded-[6px] text-[11px] font-medium text-[var(--color-text-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
-                                                >
-                                                  {s}
-                                                </button>
-                                              )
-                                            )}
-                                          </div>
-                                        )}
-                                    </div>
-
-                                    <span className="text-[var(--color-text-muted)] text-xs shrink-0">
-                                      –
-                                    </span>
-
-                                    <div className="relative flex-1">
-                                      <input
-                                        type="text"
-                                        value={rangeState.to}
-                                        onFocus={() =>
-                                          setOpenSuggestionMenu({
-                                            variantId: v.id,
-                                            field: "rangeTo",
-                                          })
-                                        }
-                                        onBlur={() =>
-                                          setTimeout(
-                                            () => setOpenSuggestionMenu(null),
-                                            140
-                                          )
-                                        }
-                                        onChange={(e) =>
-                                          updateRange(v, "to", e.target.value)
-                                        }
-                                        placeholder={tr(
-                                          "To (e.g. xl)",
-                                          "إلى (مثال: xl)"
-                                        )}
-                                        className={inputClsR(
-                                          false,
-                                          "!py-1.5 !text-xs w-full !px-2"
-                                        )}
-                                      />
-                                      {openSuggestionMenu?.variantId === v.id &&
-                                        openSuggestionMenu?.field ===
-                                        "rangeTo" && (
-                                          <div className="absolute top-full inset-x-0 mt-1 z-30 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] shadow-lg p-1 max-h-36 overflow-y-auto scroll-smooth space-y-0.5 transition-all duration-200 ease-out">
-                                            {attributeValueSuggestions.map(
-                                              (s) => (
-                                                <button
-                                                  key={s}
-                                                  type="button"
-                                                  onMouseDown={(e) => {
-                                                    e.preventDefault();
-                                                    updateRange(v, "to", s);
-                                                    setOpenSuggestionMenu(null);
-                                                  }}
-                                                  className="w-full text-start px-2 py-1 rounded-[6px] text-[11px] font-medium text-[var(--color-text-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
-                                                >
-                                                  {s}
-                                                </button>
-                                              )
-                                            )}
-                                          </div>
-                                        )}
-                                    </div>
-                                  </div>
-                                  {v.attribute && (
-                                    <p className="text-[10px] font-mono text-[var(--color-primary-light)]">
-                                      {v.attribute}
-                                    </p>
-                                  )}
-                                </div>
-                              ) : (
-                                <div className="relative">
+                                <div className="flex items-center gap-1">
                                   <input
                                     type="text"
-                                    value={v.attribute}
-                                    onFocus={() =>
-                                      setOpenSuggestionMenu({
-                                        variantId: v.id,
-                                        field: "attrValue",
-                                      })
-                                    }
-                                    onBlur={() =>
-                                      setTimeout(
-                                        () => setOpenSuggestionMenu(null),
-                                        140
-                                      )
-                                    }
+                                    value={rangeState.from}
                                     onChange={(e) =>
-                                      handleUpdateVariant(
-                                        v.id,
-                                        "attribute",
-                                        e.target.value
-                                      )
+                                      updateRange(v, "from", e.target.value)
                                     }
-                                    placeholder={tr("e.g. M", "مثال: M")}
+                                    placeholder="S"
                                     className={inputClsR(
                                       false,
-                                      "!py-1.5 !text-xs w-full"
+                                      "!py-1.5 !text-xs !px-2"
                                     )}
                                   />
-                                  {openSuggestionMenu?.variantId === v.id &&
-                                    openSuggestionMenu?.field === "attrValue" &&
-                                    attributeValueSuggestions.length > 0 && (
-                                      <div className="absolute top-full inset-x-0 mt-1 z-30 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] shadow-lg p-1.5 max-h-44 overflow-y-auto scroll-smooth space-y-0.5 transition-all duration-200 ease-out">
-                                        {attributeValueSuggestions.map((s) => (
-                                          <button
-                                            key={s}
-                                            type="button"
-                                            onMouseDown={(e) => {
-                                              e.preventDefault();
-                                              handleUpdateVariant(
-                                                v.id,
-                                                "attribute",
-                                                s
-                                              );
-                                              setOpenSuggestionMenu(null);
-                                            }}
-                                            className="w-full text-start px-2.5 py-1.5 rounded-[7px] text-xs font-medium text-[var(--color-text-primary)] hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] hover:text-[var(--color-primary-light)] transition-colors duration-150 ease-out"
-                                          >
-                                            {s}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    )}
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Color & Image Color Reference Matching Dark Swatch UI */}
-                            <div className="flex flex-col gap-2.5 sm:col-span-2 p-3.5 rounded-[14px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] transition-all duration-200 ease-out">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-[10px] uppercase tracking-wider font-bold text-[var(--color-text-muted)]">
-                                  {tr(
-                                    "Color & Image Color Reference",
-                                    "اللون ومرجع اللون من الصورة"
-                                  )}
-                                </span>
-                                {v.colorRefImage ? (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleUpdateVariant(
-                                        v.id,
-                                        "colorRefImage",
-                                        ""
-                                      )
-                                    }
-                                    className="text-[11px] font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors duration-200 ease-out"
-                                  >
-                                    {tr(
-                                      "Use solid color picker instead",
-                                      "اختيار لون صلب بدلاً من الصورة"
-                                    )}
-                                  </button>
-                                ) : (
-                                  <span className="text-[11px] font-semibold text-[var(--color-text-muted)]">
-                                    {tr("Solid color picker", "منتقي لون صلب")}
+                                  <span className="text-xs text-[var(--color-text-muted)]">
+                                    –
                                   </span>
-                                )}
-                              </div>
-
-                              <div className="flex items-center gap-3">
-                                {v.colorRefImage ? (
-                                  <img
-                                    src={v.colorRefImage}
-                                    alt="Color reference"
-                                    className="w-10 h-10 rounded-full object-cover border border-[var(--color-border-subtle)] shrink-0 transition-transform duration-200 ease-out"
-                                  />
-                                ) : (
                                   <input
-                                    type="color"
-                                    value={v.colorHex || "#0F172A"}
-                                    onChange={(e) => {
-                                      const hex = e.target.value.toUpperCase();
-                                      setVariants((prev) =>
-                                        prev.map((item) =>
-                                          item.id === v.id
-                                            ? {
-                                              ...item,
-                                              colorHex: hex,
-                                              colorRefImage: "",
-                                              color:
-                                                !item.color ||
-                                                  item.color.startsWith("#") ||
-                                                  item.color.includes("(#")
-                                                  ? hex
-                                                  : item.color,
-                                            }
-                                            : item
-                                        )
-                                      );
-                                    }}
-                                    aria-label="Pick solid variant color"
-                                    className="matager-swatch-circle w-10 h-10 rounded-full cursor-pointer border border-[var(--color-border-subtle)] bg-transparent p-0 overflow-hidden shrink-0 transition-colors duration-200 ease-out"
+                                    type="text"
+                                    value={rangeState.to}
+                                    onChange={(e) =>
+                                      updateRange(v, "to", e.target.value)
+                                    }
+                                    placeholder="XL"
+                                    className={inputClsR(
+                                      false,
+                                      "!py-1.5 !text-xs !px-2"
+                                    )}
                                   />
-                                )}
-
+                                </div>
+                              ) : (
                                 <input
                                   type="text"
-                                  value={v.color}
+                                  value={v.attribute}
+                                  onFocus={() =>
+                                    setOpenSuggestionMenu({
+                                      variantId: v.id,
+                                      field: "attrValue",
+                                    })
+                                  }
+                                  onBlur={() =>
+                                    setTimeout(
+                                      () => setOpenSuggestionMenu(null),
+                                      140
+                                    )
+                                  }
                                   onChange={(e) =>
                                     handleUpdateVariant(
                                       v.id,
-                                      "color",
+                                      "attribute",
                                       e.target.value
                                     )
                                   }
-                                  placeholder={tr(
-                                    "Color label or hex",
-                                    "اسم اللون أو الكود"
-                                  )}
-                                  className={`${inputCls} !rounded-[12px] !py-2 !px-3.5 !text-xs font-semibold flex-1 min-w-[120px] transition-all duration-200 ease-out`}
+                                  placeholder="M"
+                                  className={inputClsR(false, "!py-1.5 !text-xs")}
                                 />
-                              </div>
-
-                              {images.length > 0 && (
-                                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                                  <span className="text-[9px] text-[var(--color-text-muted)]">
-                                    {tr(
-                                      "Use image as reference:",
-                                      "استخدام صورة كمرجع:"
-                                    )}
-                                  </span>
-                                  {images.map((img, iIdx) => (
-                                    <button
-                                      key={`${v.id}_cref_${iIdx}`}
-                                      type="button"
-                                      onClick={() =>
-                                        handleUseImageAsColorReference(
-                                          v.id,
-                                          img
-                                        )
-                                      }
-                                      className={`px-2 py-1 rounded-[8px] text-[10px] font-bold border flex items-center gap-1.5 transition-all duration-200 ease-out ${v.colorRefImage === img
-                                        ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)]"
-                                        : "border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
-                                        }`}
-                                    >
-                                      <img
-                                        src={img}
-                                        alt={`Ref ${iIdx + 1}`}
-                                        className="w-4 h-4 rounded-full object-cover shrink-0"
-                                      />
-                                      <span>#{iIdx + 1}</span>
-                                    </button>
-                                  ))}
-                                </div>
                               )}
+                              {!rangeState &&
+                                openSuggestionMenu?.variantId === v.id &&
+                                openSuggestionMenu?.field === "attrValue" &&
+                                attributeValueSuggestions.length > 0 && (
+                                  <div className="absolute top-full inset-x-0 mt-1 z-30 rounded-lg bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] shadow-lg p-1 max-h-40 overflow-y-auto">
+                                    {attributeValueSuggestions.map((s) => (
+                                      <button
+                                        key={s}
+                                        type="button"
+                                        onMouseDown={(e) => {
+                                          e.preventDefault();
+                                          handleUpdateVariant(
+                                            v.id,
+                                            "attribute",
+                                            s
+                                          );
+                                          setOpenSuggestionMenu(null);
+                                        }}
+                                        className="w-full text-start px-2 py-1 rounded text-xs hover:bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)]"
+                                      >
+                                        {s}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
                             </div>
 
-                            {/* Custom Variant Price Toggle Button */}
-                            <div className="flex flex-col gap-1.5">
-                              <span className="block text-[9px] uppercase font-bold text-[var(--color-text-muted)] h-4 truncate">
-                                {tr("Variant Price", "سعر المتغير")}
-                              </span>
+                            {/* Color */}
+                            <div className="sm:col-span-2 flex items-center gap-2 flex-wrap">
+                              {v.colorRefImage ? (
+                                <img
+                                  src={v.colorRefImage}
+                                  alt="Color ref"
+                                  className="w-8 h-8 rounded-full object-cover border border-[var(--color-border-subtle)] shrink-0"
+                                />
+                              ) : (
+                                <input
+                                  type="color"
+                                  value={v.colorHex || "#0F172A"}
+                                  onChange={(e) => {
+                                    const hex = e.target.value.toUpperCase();
+                                    setVariants((prev) =>
+                                      prev.map((item) =>
+                                        item.id === v.id
+                                          ? {
+                                            ...item,
+                                            colorHex: hex,
+                                            colorRefImage: "",
+                                            color:
+                                              !item.color ||
+                                                item.color.startsWith("#") ||
+                                                item.color.includes("(#")
+                                                ? hex
+                                                : item.color,
+                                          }
+                                          : item
+                                      )
+                                    );
+                                  }}
+                                  className="matager-swatch-circle w-8 h-8 rounded-full cursor-pointer border border-[var(--color-border-subtle)] bg-transparent p-0 shrink-0"
+                                />
+                              )}
+                              <input
+                                type="text"
+                                value={v.color}
+                                onChange={(e) =>
+                                  handleUpdateVariant(
+                                    v.id,
+                                    "color",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder={tr("Color", "اللون")}
+                                className={`${inputCls} !rounded-lg !py-1.5 !text-xs flex-1 min-w-[110px]`}
+                              />
+                              {images.map((img, iIdx) => (
+                                <button
+                                  key={`${v.id}_cref_${iIdx}`}
+                                  type="button"
+                                  onClick={() =>
+                                    handleUseImageAsColorReference(v.id, img)
+                                  }
+                                  className={`px-1.5 py-1 rounded text-[10px] font-bold border flex items-center gap-1 ${v.colorRefImage === img
+                                    ? "border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
+                                    : "border-[var(--color-border-subtle)] text-[var(--color-text-muted)]"
+                                    }`}
+                                >
+                                  <img
+                                    src={img}
+                                    alt=""
+                                    className="w-3.5 h-3.5 rounded-full object-cover"
+                                  />
+                                  <span>#{iIdx + 1}</span>
+                                </button>
+                              ))}
+                            </div>
+
+                            {/* Custom Price */}
+                            <div>
                               <button
                                 type="button"
                                 disabled={hidePrice || askForPrice}
@@ -2576,34 +2539,25 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                     !v.useCustomPrice
                                   )
                                 }
-                                className={`w-full py-1.5 px-3 rounded-[10px] border text-xs font-bold flex items-center justify-between gap-2 transition-all duration-200 ease-out ${hidePrice || askForPrice
-                                  ? "opacity-45 cursor-not-allowed border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
+                                className={`w-full py-1.5 px-2.5 rounded-lg border text-xs font-bold flex items-center justify-between ${hidePrice || askForPrice
+                                  ? "opacity-45 cursor-not-allowed border-[var(--color-border-subtle)]"
                                   : v.useCustomPrice
-                                    ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] text-[var(--color-primary-light)]"
-                                    : "border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] hover:border-[var(--color-border)]"
+                                    ? "border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
+                                    : "border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]"
                                   }`}
                               >
                                 <span className="truncate">
-                                  {hidePrice || askForPrice
-                                    ? tr("Ask for Price", "اطلب السعر")
-                                    : v.useCustomPrice
-                                      ? tr(
-                                        "Custom Price Enabled",
-                                        "سعر مخصص مفعل"
-                                      )
-                                      : tr(
-                                        "Add custom price for this variant",
-                                        "إضافة سعر مخصص لهذا المتغير"
-                                      )}
+                                  {v.useCustomPrice
+                                    ? tr("Custom Price", "سعر مخصص")
+                                    : tr("Base Price", "السعر الأساسي")}
                                 </span>
                                 <i
                                   className={`bi ${v.useCustomPrice
                                     ? "bi-check-circle-fill"
                                     : "bi-plus-circle"
-                                    } text-xs shrink-0`}
+                                    } text-xs`}
                                 />
                               </button>
-
                               {!hidePrice && !askForPrice && v.useCustomPrice && (
                                 <input
                                   type="number"
@@ -2619,20 +2573,14 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                   placeholder={String(price || "450")}
                                   className={inputClsR(
                                     false,
-                                    "!py-1.5 !text-xs w-full mt-1"
+                                    "!py-1.5 !text-xs mt-1"
                                   )}
                                 />
                               )}
                             </div>
 
-                            {/* Stock Qty (Placed BEFORE Link Images) */}
-                            <div className="flex flex-col gap-1.5">
-                              <span className="block text-[9px] uppercase font-bold text-[var(--color-text-muted)] h-4 truncate">
-                                {tr("Stock Quantity", "كمية المخزون")}{" "}
-                                <span className="text-[var(--color-status-red)]">
-                                  *
-                                </span>
-                              </span>
+                            {/* Stock */}
+                            <div>
                               <input
                                 type="number"
                                 min="0"
@@ -2646,160 +2594,60 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                       : Number(e.target.value)
                                   )
                                 }
-                                placeholder="0"
-                                className={inputClsR(
-                                  false,
-                                  "!py-1.5 !text-xs w-full"
-                                )}
+                                placeholder={tr("Stock", "المخزون")}
+                                className={inputClsR(false, "!py-1.5 !text-xs")}
                               />
                             </div>
                           </div>
 
-                          {/* Combined Multi-Image Linking & Main Image Selection */}
-                          <div className="pt-2 border-t border-[var(--color-border-subtle)] space-y-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[9px] uppercase font-bold text-[var(--color-text-muted)]">
-                                {tr(
-                                  "Link Images (Multiple Allowed · Click Selected Again for Main)",
-                                  "ربط الصور (عدة صور · اضغط مجدداً على المحددة لتعيينها كرئيسية)"
-                                )}
-                              </span>
-                              <span className="text-[10px] font-mono text-[var(--color-primary-light)] shrink-0">
-                                {linkedImgs.length} {tr("selected", "محددة")}
-                              </span>
-                            </div>
-
-                            {images.length > 0 ? (
-                              <div className="flex flex-wrap gap-2">
-                                {images.map((img, imgIdx) => {
-                                  const isLinked = linkedImgs.includes(img);
-                                  const isMain = isLinked && activeMainImg === img;
-                                  return (
-                                    <button
-                                      key={`${v.id}_img_${imgIdx}`}
-                                      type="button"
-                                      onClick={() =>
-                                        handleClickVariantImageChip(v.id, img)
-                                      }
-                                      title={
-                                        isMain
-                                          ? tr(
-                                            "Main image for this variant",
-                                            "الصورة الرئيسية للمتغير"
-                                          )
-                                          : isLinked
-                                            ? tr(
-                                              "Click again to make this the Main image",
-                                              "اضغط مجدداً لتعيينها كصورة رئيسية"
-                                            )
-                                            : tr(
-                                              "Click to link this image",
-                                              "اضغط لربط هذه الصورة"
-                                            )
-                                      }
-                                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] border text-[11px] font-bold transition-all duration-200 ease-out ${isMain
-                                        ? "bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] border-2 border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
-                                        : isLinked
-                                          ? "bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] border-[var(--color-primary-light)] text-[var(--color-primary-light)]"
-                                          : "bg-[var(--color-surface-elevated)] border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:border-[var(--color-border)]"
-                                        }`}
-                                    >
-                                      <img
-                                        src={img}
-                                        alt={`Thumb ${imgIdx + 1}`}
-                                        className="w-5 h-5 rounded object-cover shrink-0"
-                                      />
-                                      <span>
-                                        {tr(
-                                          `Image #${imgIdx + 1}`,
-                                          `صورة #${imgIdx + 1}`
-                                        )}
+                          {/* Linked Images */}
+                          {images.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                              {images.map((img, imgIdx) => {
+                                const isLinked = linkedImgs.includes(img);
+                                const isMain = isLinked && activeMainImg === img;
+                                return (
+                                  <button
+                                    key={`${v.id}_img_${imgIdx}`}
+                                    type="button"
+                                    onClick={() =>
+                                      handleClickVariantImageChip(v.id, img)
+                                    }
+                                    className={`flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold border ${isMain
+                                      ? "border-[var(--color-primary-light)] bg-[color-mix(in_srgb,var(--color-primary-light)_15%,transparent)] text-[var(--color-primary-light)]"
+                                      : isLinked
+                                        ? "border-[var(--color-primary-light)]/60 text-[var(--color-primary-light)]"
+                                        : "border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]"
+                                      }`}
+                                  >
+                                    <img
+                                      src={img}
+                                      alt=""
+                                      className="w-4 h-4 rounded object-cover"
+                                    />
+                                    <span>#{imgIdx + 1}</span>
+                                    {isMain && (
+                                      <span className="text-[8px] uppercase">
+                                        {tr("Main", "رئيسية")}
                                       </span>
-                                      {isMain && (
-                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-[var(--color-primary)] text-white">
-                                          {tr("Main", "رئيسية")}
-                                        </span>
-                                      )}
-                                      {isLinked && !isMain && (
-                                        <i className="bi bi-check-circle-fill text-xs" />
-                                      )}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            ) : (
-                              <p className="text-[11px] text-[var(--color-text-muted)]">
-                                {tr(
-                                  "No images added in Step 2 yet.",
-                                  "لم تتم إضافة صور في الخطوة ٢ بعد."
-                                )}
-                              </p>
-                            )}
-
-                            {linkedImgs.length > 0 && (
-                              <div className="p-2.5 rounded-[8px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-1.5 transition-all duration-300 ease-out">
-                                <div className="flex items-center justify-between">
-                                  <span className="block text-[9px] uppercase font-bold text-[var(--color-text-muted)]">
-                                    {tr(
-                                      "Linked Variant Images",
-                                      "الصور المرتبطة بهذا المتغير"
                                     )}
-                                  </span>
-                                  <span className="text-[9px] text-[var(--color-text-muted)]">
-                                    {tr(
-                                      "Click thumbnail to set Main",
-                                      "اضغط على الصورة لتعيينها كرئيسية"
-                                    )}
-                                  </span>
-                                </div>
-                                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
-                                  {linkedImgs.map((linkedUrl, lIdx) => {
-                                    const isMain = activeMainImg === linkedUrl;
-                                    return (
-                                      <div
-                                        key={`${v.id}_linked_${lIdx}`}
-                                        onClick={() =>
-                                          handleClickVariantImageChip(
-                                            v.id,
-                                            linkedUrl
-                                          )
-                                        }
-                                        className={`relative aspect-square rounded-[8px] overflow-hidden cursor-pointer bg-[var(--color-surface)] transition-all duration-200 ease-out ${isMain
-                                          ? "border-2 border-[var(--color-primary-light)]"
-                                          : "border border-[var(--color-border-subtle)]"
-                                          }`}
-                                      >
-                                        <img
-                                          src={linkedUrl}
-                                          alt={`Linked ${lIdx + 1}`}
-                                          className="w-full h-full object-cover"
-                                        />
-                                        {isMain && (
-                                          <span className="absolute bottom-0 inset-x-0 bg-[var(--color-primary)] text-white text-[8px] text-center font-bold py-0.5">
-                                            {tr("Main", "رئيسية")}
-                                          </span>
-                                        )}
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleUnlinkVariantImage(
-                                              v.id,
-                                              linkedUrl
-                                            );
-                                          }}
-                                          className="absolute top-0.5 end-0.5 w-4 h-4 rounded-full bg-black/75 text-white flex items-center justify-center transition-opacity duration-200 ease-out"
-                                          aria-label="Unlink image"
-                                        >
-                                          <i className="bi bi-x text-[10px]" />
-                                        </button>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            )}
-                          </div>
+                                  </button>
+                                );
+                              })}
+                              {linkedImgs.map((linkedUrl, lIdx) => (
+                                <button
+                                  key={`${v.id}_un_${lIdx}`}
+                                  type="button"
+                                  onClick={() =>
+                                    handleUnlinkVariantImage(v.id, linkedUrl)
+                                  }
+                                  className="text-[10px] text-[var(--color-status-red)] hover:underline"
+                                >
+                                  ×#{images.indexOf(linkedUrl) + 1}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -2810,87 +2658,56 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
           </div>
         )}
 
-        {/* ─── STEP 4 ─── */}
-        {step === 4 && (
-          <div className="space-y-4 transition-all duration-300 ease-out">
-            <div>
-              <label className="block text-xs font-bold text-[var(--color-text-primary)] font-subtitle mb-1">
-                {tr(
-                  "Notes / Special Instructions (Auto '-' per line)",
-                  "ملاحظات أو تعليمات خاصة (إضافة '-' تلقائياً لكل سطر)"
-                )}
+        {/* ─── STEP 5: EXTRAS & SUMMARY ─── */}
+        {step === 5 && (
+          <div
+            key="step-5"
+            className="wizard-step-enter divide-y divide-[var(--color-border-subtle)]"
+          >
+            <div className="pb-3">
+              <label className="block text-[11px] font-bold text-[var(--color-text-primary)] mb-1">
+                {tr("Notes (Auto '-')", "ملاحظات (تلقائي '-')")}
               </label>
               <textarea
                 ref={notesTextareaRef}
-                rows={4}
+                rows={3}
                 value={notes}
                 onChange={handleNotesChange}
                 onKeyDown={handleNotesKeyDown}
-                placeholder={tr(
-                  "- Wash at 30°C\n- Made from 100% Egyptian cotton",
-                  "- يُغسل على درجة حرارة 30\n- مصنوع من قطن مصري 100%"
-                )}
+                placeholder={tr("- Wash at 30°C", "- يُغسل على 30")}
                 className={inputClsR(false, "resize-none")}
               />
             </div>
 
-            <div className="p-3.5 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] flex items-center justify-between gap-3 transition-colors duration-200 ease-out">
-              <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-[10px] flex items-center justify-center bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] border border-[var(--color-status-green-border)] shrink-0">
-                  <i className="bi bi-truck text-sm" />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-[var(--color-text-primary)]">
-                    {tr(
-                      "Offer Free Delivery on this item",
-                      "توفير شحن وتوصيل مجاني لهذا المنتج"
-                    )}
-                  </p>
-                  <p className="text-[11px] text-[var(--color-text-muted)]">
-                    {tr(
-                      "Item will show a Free Delivery badge on the storefront.",
-                      "سيظهر وسام التوصيل المجاني على صفحة المتجر."
-                    )}
-                  </p>
-                </div>
-              </div>
+            <label className="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+              <span className="text-xs font-bold text-[var(--color-text-primary)]">
+                <i className="bi bi-truck me-2 text-[var(--color-status-green)]" />
+                {tr("Free Delivery", "توصيل مجاني")}
+              </span>
               <input
                 type="checkbox"
                 checked={freeDelivery}
                 onChange={(e) => setFreeDelivery(e.target.checked)}
-                className="w-5 h-5 rounded accent-[var(--color-primary-light)] cursor-pointer"
+                className="w-4 h-4 rounded accent-[var(--color-primary-light)] cursor-pointer"
               />
-            </div>
+            </label>
 
-            {/* ── BUNDLE PACKAGES ── */}
-            <div className="p-3.5 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-3 transition-all duration-300 ease-out">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-[10px] flex items-center justify-center bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] text-[var(--color-primary-light)] border border-[color-mix(in_srgb,var(--color-primary-light)_30%,transparent)] shrink-0">
-                    <i className="bi bi-box-seam text-sm" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold text-[var(--color-text-primary)]">
-                      {tr("Bundle Packages (Max 3)", "حزم البيع (بحد أقصى ٣)")}
-                    </p>
-                    <p className="text-[11px] text-[var(--color-text-muted)]">
-                      {tr(
-                        "Apply to a specific variant or all variants, compare against Qty × Price, and set total pay amount.",
-                        "اختر متغيراً محدداً أو جميع المتغيرات، وقارن مع (الكمية × السعر) وحدد إجمالي الدفع."
-                      )}
-                    </p>
-                  </div>
-                </div>
+            <div className="py-2.5 space-y-2">
+              <label className="flex items-center justify-between gap-3 cursor-pointer">
+                <span className="text-xs font-bold text-[var(--color-text-primary)]">
+                  <i className="bi bi-box-seam me-2 text-[var(--color-primary-light)]" />
+                  {tr("Bundles (Max 3)", "حزم البيع (بحد أقصى ٣)")}
+                </span>
                 <input
                   type="checkbox"
                   checked={bundlesEnabled}
                   onChange={(e) => setBundlesEnabled(e.target.checked)}
-                  className="w-5 h-5 rounded accent-[var(--color-primary-light)] cursor-pointer"
+                  className="w-4 h-4 rounded accent-[var(--color-primary-light)] cursor-pointer"
                 />
-              </div>
+              </label>
 
               {bundlesEnabled && (
-                <div className="space-y-2 transition-all duration-300 ease-out">
+                <div className="divide-y divide-[var(--color-border-subtle)] border-t border-[var(--color-border-subtle)]">
                   {bundles.map((tier, idx) => {
                     const calc = calcBundlePreview(
                       tier.targetVariantId,
@@ -2898,194 +2715,103 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                       tier.payAmount
                     );
                     const isPositive = calc && calc.hasPay && calc.pct > 0;
-                    const isZero = calc && calc.hasPay && calc.pct === 0;
-
                     return (
-                      <div
-                        key={tier.id}
-                        className="p-3 rounded-[10px] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] space-y-3 transition-all duration-200 ease-out"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--color-text-muted)] flex items-center gap-1.5">
-                            {tr(`Tier ${idx + 1}`, `المستوى ${idx + 1}`)}
-                            {tier.freeShipping && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] border border-[var(--color-status-green-border)] text-[9px] font-bold flex items-center gap-1">
-                                <i className="bi bi-truck text-[9px]" />
-                                {tr("Free Shipping", "شحن مجاني")}
-                              </span>
-                            )}
+                      <div key={tier.id} className="py-2 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-bold text-[var(--color-text-muted)]">
+                            #{idx + 1}
                           </span>
                           {bundles.length > 1 && (
                             <button
                               type="button"
                               onClick={() => removeBundleTier(tier.id)}
-                              className="w-6 h-6 rounded-[10px] flex items-center justify-center text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)] transition-colors duration-200 ease-out"
-                              aria-label="Remove tier"
+                              className="text-[var(--color-status-red)]"
                             >
                               <i className="bi bi-trash3 text-xs" />
                             </button>
                           )}
                         </div>
-
-                        <div className="space-y-1.5">
-                          <span className="block text-[10px] font-bold text-[var(--color-text-primary)]">
-                            {tr(
-                              "Apply Bundle To (Variant or All)",
-                              "تطبيق الحزمة على (متغير أو الكل)"
-                            )}
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateBundleTier(tier.id, "targetVariantId", "all")
+                            }
+                            className={`px-2 py-1 rounded text-[10px] font-bold border ${(tier.targetVariantId || "all") === "all"
+                              ? "bg-[var(--color-primary-light)] text-white border-[var(--color-primary-light)]"
+                              : "border-[var(--color-border-subtle)]"
+                              }`}
+                          >
+                            {tr("All", "الكل")}
+                          </button>
+                          {variants.map((vr, vPos) => (
                             <button
+                              key={vr.id}
                               type="button"
                               onClick={() =>
                                 updateBundleTier(
                                   tier.id,
                                   "targetVariantId",
-                                  "all"
+                                  vr.id
                                 )
                               }
-                              className={`px-3 py-1.5 rounded-[8px] text-[11px] font-bold border transition-all duration-200 ease-out ${(tier.targetVariantId || "all") === "all"
-                                ? "bg-[var(--color-primary-light)] text-white border-[var(--color-primary-light)] shadow-xs"
-                                : "bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)] hover:border-[var(--color-border)]"
+                              className={`px-2 py-1 rounded text-[10px] font-bold border ${tier.targetVariantId === vr.id
+                                ? "bg-[var(--color-primary-light)] text-white border-[var(--color-primary-light)]"
+                                : "border-[var(--color-border-subtle)]"
                                 }`}
                             >
-                              {tr("All Variants", "جميع المتغيرات")}
+                              #{vPos + 1} {vr.attribute || vr.color}
                             </button>
-                            {variants.map((vr, vPos) => {
-                              const selected = tier.targetVariantId === vr.id;
-                              return (
-                                <button
-                                  key={vr.id}
-                                  type="button"
-                                  onClick={() =>
-                                    updateBundleTier(
-                                      tier.id,
-                                      "targetVariantId",
-                                      vr.id
-                                    )
-                                  }
-                                  className={`px-3 py-1.5 rounded-[8px] text-[11px] font-bold border transition-all duration-200 ease-out ${selected
-                                    ? "bg-[var(--color-primary-light)] text-white border-[var(--color-primary-light)] shadow-xs"
-                                    : "bg-[var(--color-surface-elevated)] text-[var(--color-text-secondary)] border-[var(--color-border-subtle)] hover:border-[var(--color-border)]"
-                                    }`}
-                                >
-                                  {tr(
-                                    `#${vPos + 1} ${vr.attribute || vr.color || ""}`.trim(),
-                                    `#${vPos + 1} ${vr.attribute || vr.color || ""}`.trim()
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
+                          ))}
                         </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <div>
-                            <label className="block text-[10px] font-bold text-[var(--color-text-primary)] mb-0.5">
-                              {tr("Quantity (Buy X)", "الكمية (اشترِ)")}
-                            </label>
-                            <input
-                              type="number"
-                              min="2"
-                              value={tier.qty}
-                              onChange={(e) =>
-                                updateBundleTier(
-                                  tier.id,
-                                  "qty",
-                                  e.target.value === ""
-                                    ? ""
-                                    : Number(e.target.value)
-                                )
-                              }
-                              placeholder="2"
-                              className={inputClsR(false)}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[10px] font-bold text-[var(--color-text-primary)] mb-0.5">
-                              {tr(
-                                "Total Amount to Pay (EGP)",
-                                "المبلغ الإجمالي للدفع (ج.م)"
-                              )}
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              value={tier.payAmount}
-                              onChange={(e) =>
-                                updateBundleTier(
-                                  tier.id,
-                                  "payAmount",
-                                  e.target.value === ""
-                                    ? ""
-                                    : Number(e.target.value)
-                                )
-                              }
-                              placeholder={calc ? String(calc.original) : "1080"}
-                              className={inputClsR(false)}
-                            />
-                          </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="number"
+                            min="2"
+                            value={tier.qty}
+                            onChange={(e) =>
+                              updateBundleTier(
+                                tier.id,
+                                "qty",
+                                e.target.value === ""
+                                  ? ""
+                                  : Number(e.target.value)
+                              )
+                            }
+                            placeholder={tr("Qty", "الكمية")}
+                            className={inputClsR(false, "!py-1.5 !text-xs")}
+                          />
+                          <input
+                            type="number"
+                            min="0"
+                            value={tier.payAmount}
+                            onChange={(e) =>
+                              updateBundleTier(
+                                tier.id,
+                                "payAmount",
+                                e.target.value === ""
+                                  ? ""
+                                  : Number(e.target.value)
+                              )
+                            }
+                            placeholder={calc ? String(calc.original) : "Pay"}
+                            className={inputClsR(false, "!py-1.5 !text-xs")}
+                          />
                         </div>
-
-                        {calc && (
-                          <div className="p-2 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[11px] flex items-center justify-between gap-2 transition-all duration-200 ease-out">
-                            <span className="font-mono text-[var(--color-text-secondary)]">
-                              {tr(
-                                `Bundle Price (${calc.q} × ${calc.unit}):`,
-                                `سعر الحزمة (${calc.q} × ${calc.unit}):`
-                              )}
-                            </span>
-                            <span className="font-bold text-[var(--color-text-primary)]">
-                              {calc.original} EGP
-                            </span>
-                          </div>
-                        )}
-
                         {calc && calc.hasPay && (
-                          <div
-                            className={`p-2 rounded-[10px] text-[11px] flex items-center justify-between gap-2 transition-all duration-200 ease-out ${isPositive
-                              ? "bg-[var(--color-status-green-bg)] border border-[var(--color-status-green-border)] text-[var(--color-status-green)]"
-                              : isZero
-                                ? "bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]"
-                                : "bg-[var(--color-status-red-bg)] border border-[var(--color-status-red-border)] text-[var(--color-status-red)]"
+                          <p
+                            className={`text-[10px] font-bold ${isPositive
+                              ? "text-[var(--color-status-green)]"
+                              : "text-[var(--color-text-muted)]"
                               }`}
                           >
-                            <span className="font-bold">
-                              {isPositive
-                                ? tr(
-                                  `Buy ${tier.qty} → Pay ${tier.payAmount} EGP (was ${calc.original})`,
-                                  `اشترِ ${tier.qty} → ادفع ${tier.payAmount} ج.م (بدلاً من ${calc.original})`
-                                )
-                                : isZero
-                                  ? tr(
-                                    "No discount on this tier.",
-                                    "لا يوجد خصم في هذا المستوى."
-                                  )
-                                  : tr(
-                                    `Amount exceeds original (${calc.original} EGP).`,
-                                    `المبلغ أكبر من الأصلي (${calc.original} ج.م).`
-                                  )}
-                            </span>
-                            {isPositive && (
-                              <span className="px-2 py-0.5 rounded-full bg-[var(--color-status-green)] text-white font-bold text-[10px] whitespace-nowrap">
-                                −{Math.round(calc.pct)}%
-                              </span>
-                            )}
-                          </div>
+                            {isPositive
+                              ? `Buy ${tier.qty} → ${tier.payAmount} EGP (−${Math.round(calc.pct)}%)`
+                              : `Original: ${calc.original} EGP`}
+                          </p>
                         )}
-
-                        <label
-                          className={`flex items-center justify-between gap-2 p-2 rounded-[10px] border cursor-pointer transition-all duration-200 ease-out ${tier.freeShipping
-                            ? "bg-[var(--color-status-green-bg)] border-[var(--color-status-green-border)]"
-                            : "bg-[var(--color-surface-elevated)] border-[var(--color-border-subtle)] hover:border-[var(--color-border)]"
-                            }`}
-                        >
-                          <span className="text-[11px] font-bold text-[var(--color-text-secondary)]">
-                            {tr(
-                              "Free shipping with this bundle",
-                              "شحن مجاني مع هذه الحزمة"
-                            )}
-                          </span>
+                        <label className="flex items-center justify-between text-[11px] cursor-pointer">
+                          <span>{tr("Free shipping", "شحن مجاني")}</span>
                           <input
                             type="checkbox"
                             checked={tier.freeShipping}
@@ -3096,220 +2822,167 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
                                 e.target.checked
                               )
                             }
-                            className="w-4 h-4 rounded accent-[var(--color-status-green)] cursor-pointer"
+                            className="w-3.5 h-3.5 accent-[var(--color-status-green)]"
                           />
                         </label>
                       </div>
                     );
                   })}
-
                   {bundles.length < MAX_BUNDLES && (
                     <button
                       type="button"
                       onClick={addBundleTier}
-                      className={`${btnGhost} !rounded-[10px] w-full !py-2 text-xs`}
+                      className={`${btnGhost} !rounded-lg w-full !py-1.5 text-xs mt-1`}
                     >
-                      <span>
-                        {tr(
-                          `+ Add Bundle Tier (${bundles.length}/${MAX_BUNDLES})`,
-                          `+ إضافة مستوى (${bundles.length}/${MAX_BUNDLES})`
-                        )}
-                      </span>
+                      + {bundles.length}/{MAX_BUNDLES}
                     </button>
                   )}
                 </div>
               )}
             </div>
 
-            {/* ── PROMO CODE ── */}
-            <div className="p-3.5 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-text-primary)] font-subtitle mb-1">
-                    {tr("Promo Code", "كود الخصم")}
-                  </label>
-                  <input
-                    type="text"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                    placeholder="SUMMER40"
-                    className={inputClsR(false, "font-mono tracking-wider")}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[var(--color-text-primary)] font-subtitle mb-1">
-                    {tr("Discount % (Optional)", "نسبة الخصم % (اختياري)")}
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="100"
-                    value={promoDiscountPercent}
-                    onChange={(e) =>
-                      setPromoDiscountPercent(
-                        e.target.value === "" ? "" : Number(e.target.value)
-                      )
-                    }
-                    placeholder="15"
-                    className={inputClsR(false)}
-                  />
-                </div>
-              </div>
+            <div className="py-2.5 grid grid-cols-1 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2">
+              <input
+                type="text"
+                value={promoCode}
+                onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                placeholder={tr("Promo Code", "كود الخصم")}
+                className={inputClsR(false, "font-mono")}
+              />
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={promoDiscountPercent}
+                onChange={(e) =>
+                  setPromoDiscountPercent(
+                    e.target.value === "" ? "" : Number(e.target.value)
+                  )
+                }
+                placeholder={tr("Discount %", "الخصم %")}
+                className={inputClsR(false)}
+              />
             </div>
 
-            {/* ── ATTACH MANUAL ── */}
-            <div className="p-3.5 rounded-[10px] bg-[var(--color-surface-elevated)] border border-[var(--color-border-subtle)] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--color-text-primary)]">
-                  {tr(
-                    "Attach Size Chart / Manual",
-                    "إرفاق دليل المقاسات أو الكتالوج"
-                  )}
-                </span>
-                {attachedManual ? (
-                  <span className="text-xs font-mono text-[var(--color-status-green)] truncate max-w-[140px]">
-                    {attachedManual}
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={attachedManual}
-                  onChange={(e) => setAttachedManual(e.target.value)}
-                  placeholder={tr(
-                    "e.g. Size-Chart-2026.pdf",
-                    "مثال: دليل-المقاسات-2026.pdf"
-                  )}
-                  className={inputClsR(false)}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!attachedManual)
-                      setAttachedManual("Size-Chart-Standard.pdf");
-                  }}
-                  className={`${btnGhost} !rounded-[10px] shrink-0`}
-                >
-                  <i className="bi bi-paperclip" />
-                  <span className="hidden sm:inline">
-                    {tr("Attach", "إرفاق")}
-                  </span>
-                </button>
-              </div>
+            <div className="py-2.5 flex gap-1.5">
+              <input
+                type="text"
+                value={attachedManual}
+                onChange={(e) => setAttachedManual(e.target.value)}
+                placeholder={tr("Size-Chart.pdf", "دليل-المقاسات.pdf")}
+                className={inputClsR(false)}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!attachedManual)
+                    setAttachedManual("Size-Chart-Standard.pdf");
+                }}
+                className={`${btnGhost} !rounded-lg shrink-0`}
+              >
+                <i className="bi bi-paperclip" />
+              </button>
             </div>
 
-            {/* ── SUMMARY ── */}
-            <div className="p-3 rounded-[10px] bg-[var(--color-surface)] border border-[var(--color-border-subtle)] text-xs space-y-1">
-              <div className="flex justify-between gap-2">
-                <span className="text-[var(--color-text-muted)]">
-                  {tr("Target Path:", "مسار الحفظ:")}
+            <div className="pt-2.5 text-[11px] flex flex-wrap gap-x-4 gap-y-1 text-[var(--color-text-secondary)]">
+              <span>
+                <strong className="text-[var(--color-text-muted)]">
+                  {tr("Channel:", "القناة:")}
+                </strong>{" "}
+                {sellingChannel}
+              </span>
+              <span>
+                <strong className="text-[var(--color-text-muted)]">
+                  {tr("Dropshipping:", "دروب شيبينج:")}
+                </strong>{" "}
+                {allowDropshipping ? tr("Public", "عام") : tr("Private", "خاص")}
+              </span>
+              <span>
+                <strong className="text-[var(--color-text-muted)]">
+                  {tr("Price:", "السعر:")}
+                </strong>{" "}
+                {hidePrice || askForPrice
+                  ? tr("Ask", "اطلب")
+                  : `${Number(price) || 0} EGP`}
+              </span>
+              {profitStats.hasStats && (
+                <span className="text-[var(--color-status-green)] font-bold">
+                  {tr("Profit:", "الربح:")} {profitStats.netProfit} EGP (
+                  {profitStats.marginPct}%)
                 </span>
-                <span className="font-mono text-[10px] text-[var(--color-text-primary)] truncate">
-                  stores/{effectiveOwnerUid}/products/{initialData?.id || "prod_..."}
-                </span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[var(--color-text-muted)]">
-                  {tr("Price Mode:", "وضع السعر:")}
-                </span>
-                <span className="font-bold text-[var(--color-text-primary)]">
-                  {hidePrice || askForPrice
-                    ? tr("Ask for Price", "اطلب السعر")
-                    : `${Number(price) || 0} EGP`}
-                </span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[var(--color-text-muted)]">
-                  {tr("Classification:", "التصنيف:")}
-                </span>
-                <span className="font-bold text-[var(--color-text-primary)] truncate">
-                  {baseCategory} &gt; {subCategory}
-                </span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[var(--color-text-muted)]">
-                  {tr("Total Stock:", "إجمالي المخزون:")}
-                </span>
-                <span className="font-bold text-[var(--color-text-primary)]">
-                  {totalStockQty}
-                </span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[var(--color-text-muted)]">
-                  {tr("Variants:", "المتغيرات:")}
-                </span>
-                <span className="font-bold text-[var(--color-text-primary)]">
-                  {variants.length} {tr("rows", "خيارات")}
-                </span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[var(--color-text-muted)]">
-                  {tr("Bundle Free Shipping:", "شحن مجاني للحزم:")}
-                </span>
-                <span className="font-bold text-[var(--color-text-primary)]">
-                  {bundlesEnabled && freeShippingTierCount > 0
-                    ? `${freeShippingTierCount} ${tr("tier(s)", "مستويات")}`
-                    : tr("None", "بدون")}
-                </span>
-              </div>
+              )}
+              <span>
+                <strong className="text-[var(--color-text-muted)]">
+                  {tr("Cat:", "التصنيف:")}
+                </strong>{" "}
+                {baseCategory} &gt; {subCategory}
+              </span>
+              <span>
+                <strong className="text-[var(--color-text-muted)]">
+                  {tr("Stock:", "المخزون:")}
+                </strong>{" "}
+                {totalStockQty}
+              </span>
+              <span>
+                <strong className="text-[var(--color-text-muted)]">
+                  {tr("Shipping:", "الشحن:")}
+                </strong>{" "}
+                {bundlesEnabled && freeShippingTierCount > 0
+                  ? `${freeShippingTierCount}`
+                  : freeDelivery
+                    ? tr("Free", "مجاني")
+                    : "—"}
+              </span>
             </div>
           </div>
         )}
       </div>
 
-      {/* ─── FOOTER ─── */}
-      <div className="px-4 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-[var(--color-border-subtle)] bg-[var(--color-surface)] flex flex-wrap items-center justify-between gap-2 shrink-0 sticky bottom-0 z-10">
-        <div className="flex items-center gap-2">
+      {/* ─── COMPACT FOOTER ─── */}
+      <div className="px-3 py-2 border-t border-[var(--color-border-subtle)] bg-[var(--color-surface)] flex items-center justify-between gap-2 shrink-0 sticky bottom-0 z-20">
+        <div className="flex items-center gap-1.5">
           {step === 1 ? (
             <button
               type="button"
               onClick={handleCloseWizard}
-              className={`${btnGhost} !rounded-[10px]`}
+              className={`${btnGhost} !rounded-lg !px-2.5 !py-1.5 text-xs`}
             >
               {tr("Cancel", "إلغاء")}
             </button>
           ) : (
             <button
               type="button"
-              onClick={() => setStep((prev) => (prev - 1) as 1 | 2 | 3 | 4)}
+              onClick={() => setStep((prev) => (prev - 1) as WizardStep)}
               disabled={isSubmitting || isSavingDraft}
-              className={`${btnGhost} !rounded-[10px]`}
+              className={`${btnGhost} !rounded-lg !px-2.5 !py-1.5 text-xs`}
             >
               <i
                 className={`bi ${isRtl ? "bi-arrow-right" : "bi-arrow-left"}`}
               />
-              <span>{tr("Back", "الرجوع")}</span>
+              <span>{tr("Back", "رجوع")}</span>
             </button>
           )}
-
           <button
             type="button"
             onClick={handleSaveDraft}
             disabled={isSavingDraft || isSubmitting}
-            className={`${btnGhost} !rounded-[10px] border border-[var(--color-border-subtle)]`}
+            className={`${btnGhost} !rounded-lg !px-2.5 !py-1.5 text-xs`}
           >
             {isSavingDraft ? (
-              <>
-                <i className="bi bi-arrow-repeat animate-spin" />
-                <span>{tr("Drafting...", "حفظ المسودة...")}</span>
-              </>
+              <i className="bi bi-arrow-repeat animate-spin" />
             ) : (
-              <>
-                <i className="bi bi-file-earmark-check" />
-                <span>{tr("Save Draft", "حفظ كمسودة")}</span>
-              </>
+              <i className="bi bi-file-earmark-check" />
             )}
+            <span className="hidden sm:inline">{tr("Draft", "مسودة")}</span>
           </button>
         </div>
 
-        {step < 4 ? (
+        {step < 5 ? (
           <button
             type="button"
             onClick={handleNextStep}
             disabled={isCurrentStepNextDisabled}
-            className={`${btnPrimary} !rounded-[10px] disabled:opacity-45 disabled:cursor-not-allowed transition-all duration-200 ease-out`}
+            className={`${btnPrimary} !rounded-lg !px-3 !py-1.5 text-xs disabled:opacity-45`}
           >
             <span>{nextStepLabel}</span>
             <i
@@ -3321,19 +2994,14 @@ export const ProductWizardModal: React.FC<ProductWizardModalProps> = ({
             type="button"
             onClick={handleFinalSubmit}
             disabled={isSubmitting || isSavingDraft}
-            className={`${btnPrimary} !rounded-[10px] transition-all duration-200 ease-out`}
+            className={`${btnPrimary} !rounded-lg !px-3 !py-1.5 text-xs`}
           >
             {isSubmitting ? (
-              <>
-                <i className="bi bi-arrow-repeat animate-spin" />
-                <span>{tr("Publishing...", "جاري النشر...")}</span>
-              </>
+              <i className="bi bi-arrow-repeat animate-spin" />
             ) : (
-              <>
-                <i className="bi bi-check2-circle" />
-                <span>{tr("Publish Product", "حفظ ونشر المنتج")}</span>
-              </>
+              <i className="bi bi-check2-circle" />
             )}
+            <span>{tr("Publish", "نشر")}</span>
           </button>
         )}
       </div>

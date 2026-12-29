@@ -92,25 +92,25 @@ export function StorefrontHeader({
   const instantProducts =
     normQ.length >= 1
       ? store.products
-          .filter((p) => {
-            const hay = `${p.title} ${p.nameAr || ""} ${p.brand || ""} ${p.category} ${p.sku || ""}`.toLowerCase();
-            return hay.includes(normQ);
-          })
-          .slice(0, 5)
+        .filter((p) => {
+          const hay = `${p.title} ${p.nameAr || ""} ${p.brand || ""} ${p.category} ${p.sku || ""}`.toLowerCase();
+          return hay.includes(normQ);
+        })
+        .slice(0, 5)
       : [];
 
   const instantCategories =
     normQ.length >= 1
       ? Array.from(new Set(store.products.map((p) => p.category)))
-          .filter((c) => c.toLowerCase().includes(normQ))
-          .slice(0, 4)
+        .filter((c) => c.toLowerCase().includes(normQ))
+        .slice(0, 4)
       : [];
 
   const accent = store.storefrontConfig?.brandColor || "var(--color-primary)";
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-canvas)_90%,transparent)] backdrop-blur-xl">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
         {/* Store Brand & Optional Switcher */}
         <div className="flex items-center gap-2 min-w-0">
           {showStoreSwitcher ? (
@@ -164,7 +164,7 @@ export function StorefrontHeader({
 
         {/* Bilingual Search Input with Instant Autocomplete */}
         {showSearch && (
-          <div ref={searchWrapRef} className="flex-1 max-w-md relative">
+          <div ref={searchWrapRef} className="order-last sm:order-none basis-full sm:basis-auto sm:flex-1 sm:max-w-md relative">
             <Search
               className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none text-[var(--color-text-muted)]"
             />
@@ -178,7 +178,7 @@ export function StorefrontHeader({
               }}
               placeholder={dict.header.searchPlaceholder}
               aria-label={dict.header.searchPlaceholder}
-              className="w-full h-10 rounded-md text-xs border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] ps-9 pe-8 transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] hover:border-[var(--color-border-hover)]"
+              className="w-full h-10 rounded-md text-base sm:text-xs border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] ps-9 pe-8 transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)] hover:border-[var(--color-border-hover)]"
             />
             {searchQuery && (
               <button
@@ -298,11 +298,10 @@ export function StorefrontHeader({
               type="button"
               onClick={onToggleFavoritesOnly}
               aria-label={dict.header.favorites}
-              className={`relative w-9 h-9 rounded-md border flex items-center justify-center transition-[background-color,border-color,color] duration-150 ${focusRing} ${
-                showFavoritesOnly
+              className={`relative w-9 h-9 rounded-md border flex items-center justify-center transition-[background-color,border-color,color] duration-150 ${focusRing} ${showFavoritesOnly
                   ? "bg-[var(--color-status-red-bg)] border-[var(--color-status-red-border)] text-[var(--color-status-red)]"
                   : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface-hover)]"
-              }`}
+                }`}
             >
               <Heart className={`w-4 h-4 ${showFavoritesOnly ? "fill-current" : ""}`} />
               {favoritesCount > 0 && (

@@ -35,6 +35,7 @@ import type { ReportType } from "@/lib/report-service";
 import { btnGhost, focusRing, scrollNone } from "@/components/dashboard/ui/styles";
 import { WorkspaceSkeleton } from "@/components/ui/Skeleton";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Tooltip } from "@/components/dashboard/ui/tooltip";
 
 type SectionId =
   | "overview"
@@ -106,6 +107,7 @@ function DashboardWorkspaceInner({
   resolvedStoreId: string;
 }) {
   const { tr, locale } = useDash();
+  const { user } = useAuth();
   const { orders, products, discounts, posNodes, teamMembers, storeConfig } =
     useStoreOwnerData();
   const { can } = useFeatureConfig();
@@ -114,6 +116,24 @@ function DashboardWorkspaceInner({
   const [section, setSection] = useState<SectionId>("overview");
   const [navigationCollapsed, setNavigationCollapsed] = useState(false);
   const [overviewRange, setOverviewRange] = useState<OverviewTimeRange>("30d");
+
+  const storeName = storeConfig?.store_name || tr("My Store", "متجري");
+  const signedEmail = user?.email || storeConfig?.email || "";
+  const storeLogoUrl = useMemo(() => {
+    const cfg = storeConfig as Record<string, unknown> | null | undefined;
+    const candidate = cfg?.logo_url ?? cfg?.logoUrl ?? cfg?.logo ?? cfg?.store_logo;
+    return typeof candidate === "string" && candidate.trim().length > 0 ? candidate.trim() : "";
+  }, [storeConfig]);
+  const storeInitials = useMemo(
+    () =>
+      storeName
+        .split(" ")
+        .map((w: string) => w[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase() || "MS",
+    [storeName]
+  );
 
   const overviewAnalytics = useMemo(
     () =>
@@ -171,7 +191,6 @@ function DashboardWorkspaceInner({
     [tr, pendingOrders, can]
   );
 
-  // Auto-fallback to first permitted section if the active section is hidden by Feature Configuration
   useEffect(() => {
     if (navItems.length > 0 && !navItems.some((item) => item.id === section)) {
       const fallback = navItems[0].id;
@@ -196,35 +215,36 @@ function DashboardWorkspaceInner({
       {/* Mobile / Tablet Section Bar */}
       <nav
         aria-label={tr("Dashboard sections", "أقسام لوحة التحكم")}
-        className="lg:hidden sticky top-14 sm:top-16 z-40 bg-[color-mix(in_srgb,var(--color-canvas)_95%,transparent)] backdrop-blur-xl border-b border-[var(--color-border-subtle)] py-2"
+        className={`lg:hidden sticky top-14 sm:top-16 z-40 bg-[color-mix(in_srgb,var(--color-canvas)_95%,transparent)] backdrop-blur-xl border-b border-[var(--color-border-subtle)] py-2 ${scrollNone}`}
       >
         <div className={`max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center gap-1.5 overflow-x-auto ${scrollNone}`}>
           {navItems.map((it) => {
             const on = it.id === section;
             return (
-              <button
-                key={it.id}
-                type="button"
-                onClick={() => changeSection(it.id)}
-                aria-current={on ? "page" : undefined}
-                className={`relative shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition-colors rounded-md ${focusRing} ${
-                  on
-                    ? "bg-[var(--color-primary)] text-white"
+              <Tooltip key={it.id} label={it.label} placement="bottom">
+                <button
+                  type="button"
+                  onClick={() => changeSection(it.id)}
+                  aria-current={on ? "page" : undefined}
+                  className={`relative shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold transition-colors rounded-xl ${focusRing} ${on
+                    ? "bg-[var(--color-primary-light)] text-white shadow-[0_4px_12px_-2px_rgba(37,99,235,0.4)]"
                     : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-elevated)]"
-                }`}
-              >
-                <i className={`bi ${it.icon} text-[13px]`} aria-hidden="true" />
-                <span>{it.label}</span>
-                {!!it.badge && (
-                  <span
-                    className={`min-w-4 h-4 px-1 rounded-full font-mono text-[9px] leading-4 text-center font-semibold ${
-                      on ? "bg-white text-[var(--color-primary)]" : "bg-[var(--color-status-amber)] text-[#1a1206]"
                     }`}
-                  >
-                    {it.badge}
-                  </span>
-                )}
-              </button>
+                >
+                  <i className={`bi ${it.icon} text-[13px]`} aria-hidden="true" />
+                  <span>{it.label}</span>
+                  {!!it.badge && (
+                    <span
+                      className={`min-w-4 h-4 px-1 rounded-full font-mono text-[9px] leading-4 text-center font-semibold ${on
+                        ? "bg-white/20 text-white"
+                        : "bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)] border border-[var(--color-status-amber-border)]"
+                        }`}
+                    >
+                      {it.badge}
+                    </span>
+                  )}
+                </button>
+              </Tooltip>
             );
           })}
         </div>
@@ -234,29 +254,108 @@ function DashboardWorkspaceInner({
       <div className="mx-auto flex max-w-[var(--layout-content-max)] items-start gap-3 px-3 pt-4 sm:gap-5 sm:px-6 sm:pt-6 lg:px-8">
         <aside
           aria-label={tr("Merchant workspace navigation", "قائمة لوحة التاجر")}
-          className={`hidden lg:flex flex-col shrink-0 sticky top-20 rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2 transition-[width] duration-200 ease-out ${navigationCollapsed ? "w-[var(--layout-nav-rail)]" : "w-[var(--layout-nav-expanded)]"}`}
+          className={`hidden lg:flex flex-col shrink-0 sticky top-20 rounded-[var(--radius-panel)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2 transition-[width] duration-200 ease-out ${navigationCollapsed
+            ? "w-[var(--layout-nav-rail)] items-center"
+            : "w-[var(--layout-nav-expanded)] items-stretch"
+            }`}
         >
-          <button type="button" onClick={() => setNavigationCollapsed((value) => !value)} aria-label={navigationCollapsed ? tr("Expand navigation", "توسيع قائمة التنقل") : tr("Collapse navigation", "طي قائمة التنقل")} title={navigationCollapsed ? tr("Expand navigation", "توسيع قائمة التنقل") : tr("Collapse navigation", "طي قائمة التنقل")} className={`mb-2 flex h-9 items-center rounded-lg text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)] ${navigationCollapsed ? "justify-center" : "justify-end px-2"}`}>
-            {navigationCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-          </button>
-          {/* Active Store Summary */}
-          <div className={`mb-2 overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] ${navigationCollapsed ? "px-1.5 py-2 text-center [&>div>span:last-child]:hidden [&>p]:hidden" : "px-2.5 py-2.5"}`}>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
-                {storeConfig?.store_name || tr("My Store", "متجري")}
-              </span>
-              <span className="inline-flex items-center gap-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--color-status-green)] shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-status-green)]" />
-                {tr("Live", "نشط")}
-              </span>
+          {/* Collapse Toggle */}
+          <Tooltip
+            label={
+              navigationCollapsed
+                ? tr("Expand navigation", "توسيع قائمة التنقل")
+                : tr("Collapse navigation", "طي قائمة التنقل")
+            }
+            placement="side"
+            className={navigationCollapsed ? "flex w-full justify-center" : "w-full"}
+          >
+            <button
+              type="button"
+              onClick={() => setNavigationCollapsed((value) => !value)}
+              aria-label={
+                navigationCollapsed
+                  ? tr("Expand navigation", "توسيع قائمة التنقل")
+                  : tr("Collapse navigation", "طي قائمة التنقل")
+              }
+              className={`mb-2 flex h-9 items-center rounded-xl text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-light)] ${navigationCollapsed
+                ? "mx-auto h-10 w-10 justify-center shrink-0"
+                : "w-full justify-end px-2.5"
+                }`}
+            >
+              {navigationCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
+          </Tooltip>
+
+          {/* Active Store Summary: Logo + Name + Signed Email */}
+          <Tooltip
+            label={signedEmail ? `${storeName} · ${signedEmail}` : storeName}
+            placement="side"
+            disabled={!navigationCollapsed}
+            className={navigationCollapsed ? "flex w-full justify-center" : "w-full"}
+          >
+            <div
+              className={`mb-2 overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] transition-colors duration-150 ${navigationCollapsed
+                ? "mx-auto flex h-10 w-10 items-center justify-center p-0 shrink-0"
+                : "w-full px-2.5 py-2.5"
+                }`}
+            >
+              {navigationCollapsed ? (
+                <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
+                  {storeLogoUrl ? (
+                    <img
+                      src={storeLogoUrl}
+                      alt={storeName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="font-mono text-[10px] font-bold text-[var(--color-text-primary)]">
+                      {storeInitials}
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
+                    {storeLogoUrl ? (
+                      <img
+                        src={storeLogoUrl}
+                        alt={storeName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-mono text-[11px] font-bold text-[var(--color-text-primary)]">
+                        {storeInitials}
+                      </span>
+                    )}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="truncate text-xs font-semibold text-[var(--color-text-primary)]">
+                        {storeName}
+                      </span>
+                    </div>
+                    {signedEmail ? (
+                      <p className="mt-0.5 truncate text-[11px] text-[var(--color-text-secondary)]" title={signedEmail}>
+                        {signedEmail}
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 truncate text-[11px] text-[var(--color-text-muted)]">
+                        {storeConfig?.subdomain || tr("Merchant Workspace", "مساحة عمل التاجر")}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
-            <p className="text-[11px] text-[var(--color-text-muted)] truncate mt-0.5">
-              {storeConfig?.subdomain || tr("Merchant Workspace", "مساحة عمل التاجر")}
-            </p>
-          </div>
+          </Tooltip>
 
           {/* Navigation Groups */}
-          <div className="space-y-3 py-1">
+          <div className={`space-y-3 py-1 ${navigationCollapsed ? "flex w-full flex-col items-center" : "w-full"}`}>
             {(
               [
                 { key: "operations", label: tr("Operations", "العمليات") },
@@ -265,38 +364,77 @@ function DashboardWorkspaceInner({
                 { key: "settings", label: tr("Channels & Team", "القنوات والفريق") },
               ] as const
             ).map((grp) => (
-              <div key={grp.key}>
-                <p className={`${navigationCollapsed ? "mx-auto mb-2 mt-3 h-px w-7 bg-[var(--color-border)] text-[0px]" : "px-2.5 mb-1.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]"}`} aria-hidden={navigationCollapsed}>
-                  {grp.label}
-                </p>
-                <div className="space-y-0.5">
+              <div key={grp.key} className={navigationCollapsed ? "flex w-full flex-col items-center" : "w-full"}>
+                {navigationCollapsed ? (
+                  <div
+                    className="mx-auto my-2 h-px w-6 bg-[var(--color-border-subtle)]"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <p className="mb-1.5 px-2.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
+                    {grp.label}
+                  </p>
+                )}
+
+                <div className={`space-y-1 ${navigationCollapsed ? "flex w-full flex-col items-center" : "w-full"}`}>
                   {navItems
                     .filter((i) => i.group === grp.key)
                     .map((it) => {
                       const on = it.id === section;
                       return (
-                        <button
+                        <Tooltip
                           key={it.id}
-                          type="button"
-                          onClick={() => changeSection(it.id)}
-                          aria-current={on ? "page" : undefined}
-                          title={navigationCollapsed ? it.label : undefined}
-                          className={`relative w-full flex items-center justify-between gap-2 rounded-lg border border-transparent py-2 text-[13px] font-medium transition-[background-color,color,border-color] duration-150 ${focusRing} ${navigationCollapsed ? "justify-center px-1.5" : "px-2.5"} ${
-                            on
-                              ? "border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] font-semibold shadow-[inset_2px_0_0_var(--color-primary-light)] rtl:shadow-[inset_-2px_0_0_var(--color-primary-light)]"
-                              : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
-                          }`}
+                          label={it.label}
+                          placement="side"
+                          disabled={!navigationCollapsed}
+                          className={navigationCollapsed ? "flex w-full justify-center" : "w-full"}
                         >
-                          <span className="flex items-center gap-2.5 min-w-0">
-                            <i className={`bi ${it.icon} text-[15px] shrink-0 ${on ? "text-[var(--color-primary-light)]" : ""}`} aria-hidden="true" />
-                            {!navigationCollapsed && <span className="truncate">{it.label}</span>}
-                          </span>
-                          {!!it.badge && !navigationCollapsed && (
-                            <span className="min-w-5 h-5 px-1.5 rounded-full text-[10px] leading-5 text-center font-bold bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)] border border-[var(--color-status-amber-border)]">
-                              {it.badge}
+                          <button
+                            type="button"
+                            onClick={() => changeSection(it.id)}
+                            aria-current={on ? "page" : undefined}
+                            className={`relative flex items-center rounded-xl text-[13px] transition-colors duration-150 ${focusRing} ${navigationCollapsed
+                              ? "mx-auto h-10 w-10 justify-center p-0 shrink-0"
+                              : "w-full justify-between gap-2 px-3 py-2.5"
+                              } ${on
+                                ? "bg-[var(--color-primary-light)] font-semibold text-white shadow-[0_4px_12px_-2px_rgba(37,99,235,0.4)] hover:brightness-105"
+                                : "font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]"
+                              }`}
+                          >
+                            <span
+                              className={`flex items-center min-w-0 ${navigationCollapsed ? "justify-center" : "gap-2.5"
+                                }`}
+                            >
+                              <i
+                                className={`bi ${it.icon} shrink-0 text-[16px] leading-none ${on ? "text-white" : ""
+                                  }`}
+                                aria-hidden="true"
+                              />
+                              {!navigationCollapsed && (
+                                <span className="truncate">{it.label}</span>
+                              )}
                             </span>
-                          )}
-                        </button>
+
+                            {!!it.badge &&
+                              (navigationCollapsed ? (
+                                <span
+                                  className={`absolute top-1.5 end-1.5 h-2 w-2 rounded-full ring-2 ${on
+                                    ? "bg-white ring-[var(--color-primary-light)]"
+                                    : "bg-[var(--color-status-amber)] ring-[var(--color-surface)]"
+                                    }`}
+                                />
+                              ) : (
+                                <span
+                                  className={`h-5 min-w-5 rounded-full px-1.5 text-center text-[10px] font-bold leading-5 ${on
+                                    ? "bg-white/20 text-white"
+                                    : "border border-[var(--color-status-amber-border)] bg-[var(--color-status-amber-bg)] text-[var(--color-status-amber)]"
+                                    }`}
+                                >
+                                  {it.badge}
+                                </span>
+                              ))}
+                          </button>
+                        </Tooltip>
                       );
                     })}
                 </div>
@@ -305,46 +443,64 @@ function DashboardWorkspaceInner({
           </div>
 
           {/* Quick Channel Launchers */}
-          <div className="mt-auto space-y-1.5 border-t border-[var(--color-border-subtle)] pt-3">
-            <a
-              href={buildStudioUrl(resolvedStoreId)}
-              target="_blank"
-              rel="noreferrer"
-              title={tr("Matager Studio", "استوديو متاجر")}
-              className={`w-full flex items-center justify-between rounded-lg py-2 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)] ${navigationCollapsed ? "justify-center px-1.5 [&>span>span]:hidden [&>i]:hidden" : "px-2.5"}`}
-            >
-              <span className="flex items-center gap-2">
-                <i className="bi bi-layers text-[var(--color-status-purple)]" aria-hidden="true" />
-                <span>{tr("Fullscreen Studio", "استوديو بملء الشاشة")}</span>
-              </span>
-              <i className="bi bi-box-arrow-up-right text-[10px] opacity-60" aria-hidden="true" />
-            </a>
-            <a
-              href={buildCashierUrl(resolvedStoreId)}
-              target="_blank"
-              rel="noreferrer"
-              title={tr("POS Cashier Terminal", "نقطة بيع الكاشير")}
-              className={`w-full flex items-center justify-between rounded-lg py-2 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)] ${navigationCollapsed ? "justify-center px-1.5 [&>span>span]:hidden" : "px-2.5"}`}
-            >
-              <span className="flex items-center gap-2">
-                <i className="bi bi-pc-display text-[var(--color-primary-light)]" aria-hidden="true" />
-                <span>{tr("POS Cashier Terminal", "نقطة بيع الكاشير")}</span>
-              </span>
-              <i className="bi bi-box-arrow-up-right text-[10px] opacity-60" aria-hidden="true" />
-            </a>
-            <a
-              href={buildStorefrontUrl(resolvedStoreId)}
-              target="_blank"
-              rel="noreferrer"
-              title={tr("Live Storefront", "المتجر الإلكتروني")}
-              className={`w-full flex items-center justify-between rounded-lg py-2 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)] ${navigationCollapsed ? "justify-center px-1.5 [&>span>span]:hidden [&>i]:hidden" : "px-2.5"}`}
-            >
-              <span className="flex items-center gap-2">
-                <i className="bi bi-globe2 text-[var(--color-status-green)]" aria-hidden="true" />
-                <span>{tr("Live Storefront", "المتجر الإلكتروني")}</span>
-              </span>
-              <i className="bi bi-box-arrow-up-right text-[10px] opacity-60" aria-hidden="true" />
-            </a>
+          <div className={`mt-auto space-y-1 border-t border-[var(--color-border-subtle)] pt-3 ${navigationCollapsed ? "flex w-full flex-col items-center" : "w-full"}`}>
+            {[
+              {
+                href: buildStudioUrl(resolvedStoreId),
+                tooltip: tr("Matager Studio", "استوديو متاجر"),
+                label: tr("Fullscreen Studio", "استوديو بملء الشاشة"),
+                icon: "bi-layers",
+                iconColor: "text-[var(--color-status-purple)]",
+              },
+              {
+                href: buildCashierUrl(resolvedStoreId),
+                tooltip: tr("POS Cashier Terminal", "نقطة بيع الكاشير"),
+                label: tr("POS Cashier Terminal", "نقطة بيع الكاشير"),
+                icon: "bi-pc-display",
+                iconColor: "text-[var(--color-primary-light)]",
+              },
+              {
+                href: buildStorefrontUrl(resolvedStoreId),
+                tooltip: tr("Live Storefront", "المتجر الإلكتروني"),
+                label: tr("Live Storefront", "المتجر الإلكتروني"),
+                icon: "bi-globe2",
+                iconColor: "text-[var(--color-status-green)]",
+              },
+            ].map((link) => (
+              <Tooltip
+                key={link.label}
+                label={link.tooltip}
+                placement="side"
+                disabled={!navigationCollapsed}
+                className={navigationCollapsed ? "flex w-full justify-center" : "w-full"}
+              >
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`flex items-center rounded-xl text-xs font-medium text-[var(--color-text-secondary)] transition-colors duration-150 hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)] ${navigationCollapsed
+                    ? "mx-auto h-10 w-10 justify-center p-0 shrink-0"
+                    : "w-full justify-between px-3 py-2"
+                    }`}
+                >
+                  <span className={`flex items-center min-w-0 ${navigationCollapsed ? "justify-center" : "gap-2"}`}>
+                    <i
+                      className={`bi ${link.icon} shrink-0 text-[15px] leading-none ${link.iconColor}`}
+                      aria-hidden="true"
+                    />
+                    {!navigationCollapsed && (
+                      <span className="truncate">{link.label}</span>
+                    )}
+                  </span>
+                  {!navigationCollapsed && (
+                    <i
+                      className="bi bi-box-arrow-up-right shrink-0 text-[10px] opacity-60"
+                      aria-hidden="true"
+                    />
+                  )}
+                </a>
+              </Tooltip>
+            ))}
           </div>
         </aside>
 
@@ -367,11 +523,10 @@ function DashboardWorkspaceInner({
                     key={target}
                     type="button"
                     onClick={() => changeSection(target)}
-                    className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                      section === target
-                        ? "bg-[var(--color-primary-light)] text-white"
-                        : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] border border-[var(--color-border-subtle)]"
-                    }`}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors ${section === target
+                      ? "bg-[var(--color-primary-light)] text-white"
+                      : "bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] border border-[var(--color-border-subtle)]"
+                      }`}
                   >
                     {target === "orders"
                       ? tr("Orders", "الطلبات")
@@ -380,14 +535,16 @@ function DashboardWorkspaceInner({
                         : tr("Customers", "العملاء")}
                   </button>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => setGlobalSearch("")}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)] transition-colors"
-                >
-                  <i className="bi bi-x-lg text-[10px]" aria-hidden="true" />
-                  <span>{tr("Clear", "مسح")}</span>
-                </button>
+                <Tooltip label={tr("Clear global search", "مسح البحث الشامل")} placement="top">
+                  <button
+                    type="button"
+                    onClick={() => setGlobalSearch("")}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-[var(--color-status-red)] hover:bg-[var(--color-status-red-bg)] transition-colors"
+                  >
+                    <i className="bi bi-x-lg text-[10px]" aria-hidden="true" />
+                    <span>{tr("Clear", "مسح")}</span>
+                  </button>
+                </Tooltip>
               </div>
             </div>
           )}
@@ -395,16 +552,18 @@ function DashboardWorkspaceInner({
           {/* Contextual Quick Print Bar for Operational Sections */}
           {can("dashboard.reports") && SECTION_DEFAULT_REPORT[section] && (
             <div className="mb-4 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  openReportCenter({ reportType: SECTION_DEFAULT_REPORT[section] })
-                }
-                className={btnGhost}
-              >
-                <i className="bi bi-printer text-[var(--color-primary-light)]" aria-hidden="true" />
-                <span>{tr("Print / Export Section Report", "طباعة / تصدير تقرير القسم")}</span>
-              </button>
+              <Tooltip label={tr("Open report & export center", "فتح مركز التقارير والتصدير")} placement="top">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openReportCenter({ reportType: SECTION_DEFAULT_REPORT[section] })
+                  }
+                  className={btnGhost}
+                >
+                  <i className="bi bi-printer text-[var(--color-primary-light)]" aria-hidden="true" />
+                  <span>{tr("Print / Export Section Report", "طباعة / تصدير تقرير القسم")}</span>
+                </button>
+              </Tooltip>
             </div>
           )}
 
@@ -516,7 +675,6 @@ function DashboardContent() {
     }
   }, [authLoading, user, verifiedParam, syncEmailVerification]);
 
-  /* Strict server-backed Auth / Role Guard */
   useEffect(() => {
     if (authLoading) return;
     if (!user) {

@@ -56,7 +56,9 @@ export function StorefrontCartDrawer({
 
   if (!isOpen) return null;
 
-  const groups = Object.entries(cart).filter(([, g]) => g.items.length > 0);
+  const groups = Object.entries(cart).filter(
+    ([id, g]) => g.items.length > 0 && (!store?.id || id === store.id),
+  );
   const activeGroup = store?.id ? cart[store.id] : undefined;
   const subtotal = activeGroup
     ? activeGroup.subtotal
@@ -94,7 +96,7 @@ export function StorefrontCartDrawer({
       <div onClick={onClose} className="fixed inset-0 bg-[var(--color-overlay-wash)] backdrop-blur-sm" />
       <div
         dir={isAr ? "rtl" : "ltr"}
-        className="relative z-10 w-full max-w-md h-full flex flex-col border-s border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-pop)]"
+        className="relative z-10 w-full max-w-md h-[100dvh] flex flex-col border-s border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-pop)]"
       >
         {/* Header */}
         <div className="px-5 py-4 border-b border-[var(--color-border)] flex items-center justify-between">
@@ -115,9 +117,8 @@ export function StorefrontCartDrawer({
         {/* Free Shipping Progress Bar */}
         {freeShippingThreshold > 0 && groups.length > 0 && (
           <div
-            className={`px-5 py-3 border-b text-xs space-y-1.5 ${
-              isDark ? "bg-white/[0.02] border-white/[0.06]" : "bg-[var(--color-status-blue-bg)] border-[var(--color-border)]"
-            }`}
+            className={`px-5 py-3 border-b text-xs space-y-1.5 ${isDark ? "bg-white/[0.02] border-white/[0.06]" : "bg-[var(--color-status-blue-bg)] border-[var(--color-border)]"
+              }`}
           >
             <div className="flex items-center gap-2 font-semibold">
               <Truck className="w-3.5 h-3.5 text-[var(--color-status-green)] shrink-0" />
@@ -125,9 +126,9 @@ export function StorefrontCartDrawer({
                 {freeShippingRemaining === 0
                   ? dict.cart.freeShippingUnlocked
                   : dict.cart.freeShippingRemaining.replace(
-                      "{amount}",
-                      formatStorefrontPrice(freeShippingRemaining, currency, locale),
-                    )}
+                    "{amount}",
+                    formatStorefrontPrice(freeShippingRemaining, currency, locale),
+                  )}
               </span>
             </div>
             <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
@@ -156,9 +157,8 @@ export function StorefrontCartDrawer({
                 {grp.items.map((item) => (
                   <div
                     key={item.sku}
-                    className={`p-3 rounded-2xl border flex gap-3 ${
-                      isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
-                    }`}
+                    className={`p-3 rounded-2xl border flex gap-3 ${isDark ? "bg-white/[0.03] border-white/[0.08]" : "bg-[var(--color-canvas)] border-[var(--color-border)]"
+                      }`}
                   >
                     <img
                       src={item.image}
@@ -193,9 +193,8 @@ export function StorefrontCartDrawer({
                             type="button"
                             aria-label="Decrease quantity"
                             onClick={() => onUpdateQty(storeId, item.sku, -1)}
-                            className={`w-6 h-6 rounded-lg border flex items-center justify-center ${
-                              isDark ? "border-white/15 hover:bg-white/10" : "border-[var(--color-border)]"
-                            }`}
+                            className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center ${isDark ? "border-white/15 hover:bg-white/10" : "border-[var(--color-border)]"
+                              }`}
                           >
                             <Minus className="w-3 h-3" />
                           </button>
@@ -206,9 +205,8 @@ export function StorefrontCartDrawer({
                             type="button"
                             aria-label="Increase quantity"
                             onClick={() => onUpdateQty(storeId, item.sku, 1)}
-                            className={`w-6 h-6 rounded-lg border flex items-center justify-center ${
-                              isDark ? "border-white/15 hover:bg-white/10" : "border-[var(--color-border)]"
-                            }`}
+                            className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center ${isDark ? "border-white/15 hover:bg-white/10" : "border-[var(--color-border)]"
+                              }`}
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -225,9 +223,8 @@ export function StorefrontCartDrawer({
         {/* Footer Totals & Promo */}
         {groups.length > 0 && (
           <div
-            className={`p-5 border-t space-y-3.5 ${
-              isDark ? "border-white/[0.08] bg-[#0b0e15]" : "border-[var(--color-border)] bg-[var(--color-canvas)]"
-            }`}
+            className={`p-5 border-t space-y-3.5 ${isDark ? "border-white/[0.08] bg-[#0b0e15]" : "border-[var(--color-border)] bg-[var(--color-canvas)]"
+              }`}
           >
             {/* Promo Form */}
             <form onSubmit={handlePromoSubmit} className="flex gap-2">
@@ -239,11 +236,10 @@ export function StorefrontCartDrawer({
                   onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                   placeholder={dict.cart.promoPlaceholder}
                   aria-label={dict.cart.promoPlaceholder}
-                  className={`w-full h-9 ps-8 pe-3 rounded-xl text-xs border focus:outline-none focus:border-[var(--store-accent,#0877da)] ${
-                    isDark
-                      ? "bg-white/[0.04] border-white/10 text-white"
-                      : "bg-white border-[var(--color-border)] text-[var(--color-text-primary)]"
-                  }`}
+                  className={`w-full h-9 ps-8 pe-3 rounded-xl text-xs border focus:outline-none focus:border-[var(--store-accent,#0877da)] ${isDark
+                    ? "bg-white/[0.04] border-white/10 text-white"
+                    : "bg-white border-[var(--color-border)] text-[var(--color-text-primary)]"
+                    }`}
                 />
               </div>
               {promoCode ? (

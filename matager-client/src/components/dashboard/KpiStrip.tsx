@@ -12,12 +12,14 @@ import {
   type OverviewAnalytics,
   type OverviewTimeRange,
 } from "./overview-analytics";
-import { btnGhost, btnPrimary, focusRing } from "./ui/styles";
+import { focusRing } from "./ui/styles";
+
+const SPARKLINE_BLUE = "var(--color-primary-light)";
 
 const MiniSparkline: React.FC<{
   values: number[];
-  strokeColor: string;
-}> = memo(({ values, strokeColor }) => {
+  strokeColor?: string;
+}> = memo(({ values, strokeColor = SPARKLINE_BLUE }) => {
   const safe = values.length >= 2 ? values : [0, ...values, 0];
   const max = Math.max(...safe, 1);
   const min = Math.min(...safe, 0);
@@ -63,12 +65,21 @@ interface KpiTileProps {
   hint: string;
   icon: string;
   sparkValues: number[];
-  accentColor: string;
+  accentColor?: string;
   onClick?: () => void;
 }
 
 const KpiTile: React.FC<KpiTileProps> = memo(
-  ({ title, value, delta, hint, icon, sparkValues, accentColor, onClick }) => {
+  ({
+    title,
+    value,
+    delta,
+    hint,
+    icon,
+    sparkValues,
+    accentColor = SPARKLINE_BLUE,
+    onClick,
+  }) => {
     const deltaStyle =
       delta.direction === "up"
         ? "bg-[var(--color-status-green-bg)] text-[var(--color-status-green)] border border-[var(--color-status-green-border)]"
@@ -102,7 +113,9 @@ const KpiTile: React.FC<KpiTileProps> = memo(
         </div>
 
         <div className="mt-3 pt-2.5 border-t border-[var(--color-border-subtle)] flex items-center justify-between gap-2">
-          <span className="text-[11px] text-[var(--color-text-muted)] truncate">{hint}</span>
+          <span className="text-[11px] text-[var(--color-text-muted)] truncate">
+            {hint}
+          </span>
           <span
             className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums shrink-0 ${deltaStyle}`}
           >
@@ -113,9 +126,10 @@ const KpiTile: React.FC<KpiTileProps> = memo(
       </>
     );
 
-    const cardCls = `bg-[var(--color-surface)] p-4 sm:p-5 min-w-0 flex flex-col justify-between group transition-colors duration-150 text-start ${
-      onClick ? `cursor-pointer hover:bg-[var(--color-surface-elevated)] ${focusRing}` : ""
-    }`;
+    const cardCls = `bg-[var(--color-surface)] p-4 sm:p-5 min-w-0 flex flex-col justify-between group transition-colors duration-150 text-start ${onClick
+        ? `cursor-pointer hover:bg-[var(--color-surface-elevated)] ${focusRing}`
+        : ""
+      }`;
 
     if (onClick) {
       return (
@@ -139,11 +153,23 @@ export interface KpiStripProps {
 }
 
 export const KpiStrip: React.FC<KpiStripProps> = memo(
-  ({ range: controlledRange, onRangeChange, analytics: providedAnalytics, onNavigate }) => {
+  ({
+    range: controlledRange,
+    onRangeChange,
+    analytics: providedAnalytics,
+    onNavigate,
+  }) => {
     const { t, tr, locale } = useDash();
     const { user } = useAuth();
-    const { orders, products, discounts, posNodes, teamMembers, storeConfig, storeId } =
-      useStoreOwnerData();
+    const {
+      orders,
+      products,
+      discounts,
+      posNodes,
+      teamMembers,
+      storeConfig,
+      storeId,
+    } = useStoreOwnerData();
 
     const [internalRange, setInternalRange] = useState<OverviewTimeRange>("30d");
     const [copied, setCopied] = useState(false);
@@ -187,6 +213,7 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
     const resolvedStoreId = storeId || "peacock_store";
     const storefrontUrl = buildStorefrontUrl(resolvedStoreId);
     const cashierUrl = buildCashierUrl(resolvedStoreId);
+    void cashierUrl;
 
     const handleCopyStoreLink = useCallback(() => {
       if (typeof window === "undefined") return;
@@ -201,9 +228,9 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
 
     const welcomeSubtitle = user?.name
       ? tr(
-          `Welcome back, ${user.name} — here is your live store performance`,
-          `أهلاً بك مجدداً، ${user.name} — إليك أداء متجرك المباشر`,
-        )
+        `Welcome back, ${user.name} — here is your live store performance`,
+        `أهلاً بك مجدداً، ${user.name} — إليك أداء متجرك المباشر`,
+      )
       : t.welcome.subtitle;
 
     const rangeOptions: { id: OverviewTimeRange; label: string }[] = [
@@ -214,14 +241,17 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
     ];
 
     const translateDelta = (d: DeltaMetric): DeltaMetric => {
-      if (d.label === "All time") return { ...d, label: tr("All time", "الإجمالي") };
+      if (d.label === "All time")
+        return { ...d, label: tr("All time", "الإجمالي") };
       if (d.label === "New") return { ...d, label: tr("New", "جديد") };
       return d;
     };
 
     const revSpark = analytics.series.map((p) => p.revenue);
     const ordSpark = analytics.series.map((p) => p.orders);
-    const aovSpark = analytics.series.map((p) => (p.orders > 0 ? Math.round(p.revenue / p.orders) : 0));
+    const aovSpark = analytics.series.map((p) =>
+      p.orders > 0 ? Math.round(p.revenue / p.orders) : 0,
+    );
 
     const tiles: KpiTileProps[] = [
       {
@@ -237,7 +267,7 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
         ),
         icon: "bi-cash-coin",
         sparkValues: revSpark,
-        accentColor: "var(--color-status-green)",
+        accentColor: SPARKLINE_BLUE,
         onClick: onNavigate ? () => onNavigate("finance") : undefined,
       },
       {
@@ -250,7 +280,7 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
         ),
         icon: "bi-bag-check",
         sparkValues: ordSpark,
-        accentColor: "var(--color-primary-light)",
+        accentColor: SPARKLINE_BLUE,
         onClick: onNavigate ? () => onNavigate("orders") : undefined,
       },
       {
@@ -263,7 +293,7 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
         ),
         icon: "bi-people",
         sparkValues: ordSpark,
-        accentColor: "var(--color-status-purple)",
+        accentColor: SPARKLINE_BLUE,
         onClick: onNavigate ? () => onNavigate("customers") : undefined,
       },
       {
@@ -276,7 +306,7 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
         ),
         icon: "bi-cart3",
         sparkValues: aovSpark,
-        accentColor: "var(--color-status-amber)",
+        accentColor: SPARKLINE_BLUE,
         onClick: onNavigate ? () => onNavigate("finance") : undefined,
       },
     ];
@@ -286,29 +316,21 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
         {/* Executive Header Row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold font-heading tracking-tight text-[var(--color-text-primary)]">
-                {t.welcome.title}
-              </h1>
-              {storeConfig?.store_name && storeConfig.store_name !== "My Store" && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-status-green)]" />
-                  <span>{storeConfig.store_name}</span>
-                </span>
-              )}
-            </div>
+            <h1 className="text-xl sm:text-2xl font-bold font-heading tracking-tight text-[var(--color-text-primary)]">
+              {t.welcome.title}
+            </h1>
             <p className="text-xs sm:text-sm text-[var(--color-text-secondary)] mt-0.5">
               {welcomeSubtitle}
             </p>
           </div>
 
-          {/* Timeframe Switcher + Quick Actions */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label={tr("Reporting period", "فترة التقرير")}
-              className="inline-flex items-center p-0.5 rounded-[var(--radius-md)] bg-[var(--color-surface)] border border-[var(--color-border)]"
-            >
+          {/* Combined Timeframe Switcher + Share Store + Add Product */}
+          <div
+            role="group"
+            aria-label={tr("Reporting period and actions", "فترة التقرير والإجراءات")}
+            className="inline-flex flex-wrap sm:flex-nowrap items-center divide-x rtl:divide-x-reverse divide-[var(--color-border)] rounded-[var(--radius-md)] bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden shadow-[var(--shadow-xs)] self-start md:self-auto"
+          >
+            <div className="inline-flex items-center p-0.5 gap-0.5">
               {rangeOptions.map((opt) => {
                 const active = opt.id === range;
                 return (
@@ -317,11 +339,10 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleRangeChange(opt.id)}
-                    className={`px-2.5 py-1.5 rounded-[var(--radius-sm)] text-[11px] font-semibold transition-colors ${focusRing} ${
-                      active
-                        ? "bg-[var(--color-btn-primary-bg)] text-[var(--color-btn-primary-text)] shadow-[var(--shadow-xs)]"
+                    className={`px-2.5 py-1.5 rounded-[var(--radius-sm)] text-[11px] font-semibold transition-colors ${focusRing} ${active
+                        ? "bg-[var(--color-btn-primary-bg)] text-[var(--color-btn-primary-text)]"
                         : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-                    }`}
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -332,33 +353,28 @@ export const KpiStrip: React.FC<KpiStripProps> = memo(
             <button
               type="button"
               onClick={handleCopyStoreLink}
-              className={`${btnGhost} !py-1.5 !px-2.5`}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-elevated)] hover:text-[var(--color-text-primary)] transition-colors ${focusRing}`}
               title={tr("Copy Storefront URL", "نسخ رابط المتجر")}
             >
               <i
-                className={`bi ${copied ? "bi-check2 text-[var(--color-status-green)]" : "bi-link-45deg"} text-xs`}
+                className={`bi ${copied
+                    ? "bi-check2 text-[var(--color-status-green)]"
+                    : "bi-link-45deg"
+                  } text-xs`}
                 aria-hidden="true"
               />
               <span className="hidden sm:inline">
-                {copied ? tr("Copied", "تم النسخ") : tr("Share Store", "مشاركة المتجر")}
+                {copied
+                  ? tr("Copied", "تم النسخ")
+                  : tr("Share Store", "مشاركة المتجر")}
               </span>
             </button>
-
-            <a
-              href={cashierUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={`${btnGhost} !py-1.5 !px-2.5`}
-            >
-              <i className="bi bi-pc-display text-xs text-[var(--color-primary-light)]" aria-hidden="true" />
-              <span className="hidden sm:inline">{tr("Open POS", "فتح الكاشير")}</span>
-            </a>
 
             {onNavigate && (
               <button
                 type="button"
                 onClick={() => onNavigate("catalog")}
-                className={`${btnPrimary} !py-1.5 !px-3`}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold bg-[var(--color-btn-primary-bg)] text-[var(--color-btn-primary-text)] hover:brightness-110 transition-all ${focusRing}`}
               >
                 <i className="bi bi-plus-lg text-xs" aria-hidden="true" />
                 <span>{tr("Add Product", "إضافة منتج")}</span>
